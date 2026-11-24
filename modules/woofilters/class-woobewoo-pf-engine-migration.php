@@ -496,7 +496,11 @@ class WooBeWoo_PF_Engine_Migration {
 	}
 
 	public static function autoSwitch() {
-		if ( ! class_exists( 'WooBeWoo_PF_Frontend4' ) || ! apply_filters( 'woobewoo_pf_engine_autoswitch', true ) ) {
+		// Off by default (4.0.0 release): the full 248 URL regression showed that even a filter with default settings answers
+		// some classic links differently on 4.0 (category words, backorder = in stock, price bounds, sort ties, comma = AND
+		// links). The owner switches from the Filters screen, with the preview; `woobewoo_pf_engine_autoswitch` turns the
+		// automatic switch back on.
+		if ( ! class_exists( 'WooBeWoo_PF_Frontend4' ) || ! apply_filters( 'woobewoo_pf_engine_autoswitch', false ) ) {
 			return array();
 		}
 		$done = array();

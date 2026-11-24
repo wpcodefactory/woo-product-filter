@@ -5,7 +5,7 @@ Tags: product filter, WooCommerce product filter, shop filter, e-commerce filter
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -206,6 +206,11 @@ This plugin may communicate with the following third-party services:
 * **Google Fonts** (https://fonts.googleapis.com): loaded only when a Google Font is explicitly selected in the plugin's design settings. No data is sent to Google; the request is a standard CSS font-stylesheet fetch. [Google Privacy Policy](https://policies.google.com/privacy).
 
 == Changelog ==
+
+= 4.0.1 - 24/11/2026 =
+* Fix - /llms.txt: the plugin answered that address on every site and, when it did, crashed with "Class WooBeWoo_PF_Readiness_Model not found" (the model is not loaded on the storefront); `?wpf_llms=1` on any URL reached the same handler and returned a 500. The plugin now serves /llms.txt only when the owner created one in Help > AI readiness and no real file or other plugin (Rank Math, Yoast, AIOSEO, Elementor) already serves it; the handler answers only the /llms.txt path; filter `woobewoo_pf_serve_llms`. Rewrite rules are refreshed on update so the old rule is gone. Thanks to jfkonde for the report.
+* Fix - Automatic switch of classic filters to the 4.0 engine on update is off by default (`woobewoo_pf_engine_autoswitch`): a switched filter answers some classic links differently (comma links, backorders, price bounds, sort ties). Owners switch per filter from the Filters screen, with the preview.
+* Fix - Usage sharing: no counters are written before the owner answered the opt-in notice.
 
 = 4.0.0 - 17/11/2026 =
 * Add - Builder: a "Filter engine" stripe at the top says in plain words which engine runs the filter (New 4.0 or Classic 3.x), switches it in one click and explains which one to pick. The engine choice moved there from Advanced.

@@ -111,7 +111,8 @@ class WooBeWoo_PF_Usage extends WooBeWoo_PF_Module {
 	 * woobewoo_pf_frontend4_response: one request in ten adds ten to the block types the shopper picked.
 	 */
 	public function countPicks( $out, $query = null, $filter = null, $ctx = null ) {
-		if ( ! is_object( $query ) || ! is_array( $filter ) || ! method_exists( $query, 'params' ) || wp_rand( 1, self::SAMPLE ) !== 1 ) {
+		// Only once the owner said yes: no counters are written (and nothing is sent) before that or after a "No".
+		if ( ! self::sharing() || ! is_object( $query ) || ! is_array( $filter ) || ! method_exists( $query, 'params' ) || wp_rand( 1, self::SAMPLE ) !== 1 ) {
 			return $out;
 		}
 		$params = $query->params();

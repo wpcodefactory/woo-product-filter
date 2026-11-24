@@ -323,18 +323,52 @@ class WooBeWoo_PF_Abilities extends WooBeWoo_PF_Module {
 		return $vars;
 	}
 
+	/**
+	 * Serve /llms.txt only when the owner created one in this plugin (Help > AI readiness) and no real file and no
+	 * other plugin (Rank Math, Yoast, AIOSEO, Elementor...) already answers that address.
+	 *
+	 * 4.0.1: never registered by default. 4.0.0 claimed the URL on every site and overwrote other plugins' rule.
+	 */
 	public function llmsRewrite() {
+		if ( ! $this->servesLlms() ) {
+			return;
+		}
+		global $wp_rewrite;
+		if ( is_object( $wp_rewrite ) && ! empty( $wp_rewrite->extra_rules_top ) && isset( $wp_rewrite->extra_rules_top['^llms\.txt$'] ) ) {
+			return; // another plugin registered /llms.txt first: it keeps it.
+		}
 		add_rewrite_rule( '^llms\.txt$', 'index.php?wpf_llms=1', 'top' );
+	}
+
+	/**
+	 * Does this plugin answer /llms.txt? Only with content the owner created here, no real file at the root, and
+	 * unless `woobewoo_pf_serve_llms` says no.
+	 */
+	public function servesLlms() {
+		if ( file_exists( ABSPATH . 'llms.txt' ) ) {
+			return false;
+		}
+		if ( '' === (string) get_option( 'wpf_llms_txt', '' ) ) {
+			return false;
+		}
+		return (bool) apply_filters( 'woobewoo_pf_serve_llms', true );
 	}
 
 	public function maybeServeLlms() {
 		if ( ! get_query_var( 'wpf_llms' ) ) {
 			return;
 		}
-		if ( file_exists( ABSPATH . 'llms.txt' ) ) {
-			return; // The web server serves the real file.
+		// 4.0.1: only the real /llms.txt address, never `?wpf_llms=1` on another URL (that reached this handler on
+		// every page in 4.0.0 and, with the model class not loaded, crashed the page).
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared, not output
+		$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		if ( '' === $path || rtrim( $home, '/' ) . '/llms.txt' !== $path ) {
+			return;
 		}
-		$content = (string) get_option( WooBeWoo_PF_Readiness_Model::LLMS_OPTION, '' );
+		if ( ! $this->servesLlms() ) {
+			return; // a real file, or nothing created here: WordPress answers as it would without the plugin.
+		}
+		$content = (string) get_option( 'wpf_llms_txt', '' );
 		if ( '' === $content ) {
 			global $wp_query;
 			$wp_query->set_404();
