@@ -14,6 +14,9 @@
 * Fix - The plugin now loads when WordPress cron runs from PHP CLI (a system cron calling wp-cron.php), so background index jobs run.
 * Fix - Engine switch check: it now reads every block (it skipped them all), flags blocks the 4.0 engine drops or draws differently (a second block on the same taxonomy, a slider on an attribute, parent categories in "Only these choices"), and no longer counts untouched 3.x defaults as changes. The builder shows "Recommended" for the 4.0 engine only when nothing would be lost. Thanks to @balvan64 for the detailed report.
 * Fix - Filters that 4.0.0 switched to the 4.0 engine on its own and that now work differently are listed in a notice (Dashboard, Plugins and Product Filter screens) with what changed, "Switch back to Classic" (restores the filter as it was before the update; later changes stay in History) and "Keep 4.0".
+* Fix - Security - Structured data (JSON-LD) on filtered shop pages is encoded so no address can break out of it. Reported through Patchstack.
+* Fix - Security - Search text and other filter values from the address are no longer run as shortcodes on pages that show a filter through a block. Reported through Patchstack.
+* Fix - Security - Classic filter AJAX: private products, the third-party prefilter and the page size now follow the saved filter (the prefilter is signed by the server), custom field filters accept only the fields offered as filters, and the page size is capped. Reported through Patchstack.
 
 = 4.0.0 - 17/11/2026 =
 * Add - Builder: a "Filter engine" stripe at the top says in plain words which engine runs the filter (New 4.0 or Classic 3.x), switches it in one click and explains which one to pick. The engine choice moved there from Advanced.

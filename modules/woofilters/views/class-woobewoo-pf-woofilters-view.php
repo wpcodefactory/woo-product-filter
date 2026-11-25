@@ -897,13 +897,16 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 
 		$proAttributes  = WooBeWoo_PF_Dispatcher::applyFilters( 'getProAttributes', '', $settings );
 		$defaultWCQuery = $this->getFilterSetting( $settings, 'third_party_prefilter', false, true ) ? $this->getModule()->defaultWCQuery : '';
+		$defaultQueryJs = ( empty( $defaultWCQuery ) || is_null( $defaultWCQuery ) ) ? '' : WooBeWoo_PF_Utils::jsonEncode( $defaultWCQuery );
 
 		$html = '<div class="wpfMainWrapper" id="' . $filterId .
 				'" data-viewid="' . $viewId .
 				'" data-filter="' . explode( '_', $viewId )[0] .
 				( $forceShowCurrentFilter ? '" data-force="' . $forceShowCurrentFilter : '' ) .
 				'" data-settings="' . $querySettingsStr .
-				'" data-default-query="' . ( empty( $defaultWCQuery ) || is_null( $defaultWCQuery ) ? '' : htmlentities( WooBeWoo_PF_Utils::jsonEncode( $defaultWCQuery ), ENT_COMPAT ) ) .
+				'" data-default-query="' . ( '' === $defaultQueryJs ? '' : htmlentities( $defaultQueryJs, ENT_COMPAT ) ) .
+				// 4.0.1: the AJAX endpoint accepts the prefilter only with this signature.
+				( '' === $defaultQueryJs ? '' : '" data-default-query-sig="' . esc_attr( WooBeWoo_PF_Woofilters::defaultQuerySig( (int) explode( '_', $viewId )[0], $defaultQueryJs ) ) ) .
 				'" data-filter-settings="' . $filterSettings . '" ' . $noWooPageData . $proAttributes .
 				'>';
 

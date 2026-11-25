@@ -12,6 +12,16 @@ defined( 'ABSPATH' ) || exit;
 class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 
 	/**
+	 * 4.0.1: signature of the third-party prefilter query printed in data-default-query. The AJAX endpoint
+	 * honours the prefilter only with a matching signature.
+	 *
+	 * @since 4.0.1
+	 */
+	public static function defaultQuerySig( $filterId, $json ) {
+		return hash_hmac( 'sha256', (int) $filterId . '|' . (string) $json, wp_salt( 'nonce' ) );
+	}
+
+	/**
 	 * Properties.
 	 */
 	public $defaultWCQuery               = null;

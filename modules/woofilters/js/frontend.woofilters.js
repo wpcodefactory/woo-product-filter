@@ -1517,6 +1517,7 @@ function wpfIsThriveEditor() {
 
 			var $filterSettings = $generalSettings === false ? {} : {
 				'wpf_fid': _thisObj.filteringId,
+				'filter_id': parseInt($filterWrapper.attr('data-filter'), 10) || 0,
 				'filter_recount': $generalSettings['settings']['filter_recount'] && ($generalSettings['settings']['filter_recount'] == '1') ? true : false,
 				'filter_recount_price': $generalSettings['settings']['filter_recount_price'] && ($generalSettings['settings']['filter_recount_price'] == '1') ? true : false,
 				'text_no_products': $generalSettings['settings']['text_no_products'] ? $generalSettings['settings']['text_no_products'] : '',
@@ -1546,7 +1547,12 @@ function wpfIsThriveEditor() {
 			}
 
 			$filterSettings['sort_by_title'] = ($generalSettings['settings']['sort_by_title'] != undefined && $generalSettings['settings']['sort_by_title'] == '1' ? true : false);
-			if (typeof $defQuery !== 'undefined' && $defQuery.length) $filterSettings['default_query'] = JSON.parse($defQuery);
+			if (typeof $defQuery !== 'undefined' && $defQuery.length) {
+				$filterSettings['default_query'] = JSON.parse($defQuery);
+				// 4.0.1: the server accepts the prefilter only as printed (raw string) with its signature.
+				$filterSettings['default_query_raw'] = $defQuery;
+				$filterSettings['default_query_sig'] = $filterWrapper.attr('data-default-query-sig') || '';
+			}
 
 			// find woocommerce product loop type ( shortcode, loop )
 			var productContainerSelector = _thisObj.fixSelector($filterSettings['product_container_selector'], ''),
@@ -1734,12 +1740,27 @@ function wpfIsThriveEditor() {
 		if (typeSettings == 'undefined') $generalSettings = '[]';
 		else if (typeSettings != 'string') $generalSettings = JSON.stringify($generalSettings);
 
+		// 4.0.1: the saved filter id and the signed prefilter travel as their own fields; the server reads the
+		// filter's settings from the database and ignores a prefilter without a valid signature.
+		var $sendSettings = ($filterSettings && typeof $filterSettings === 'object') ? jQuery.extend({}, $filterSettings) : $filterSettings,
+			$security = {wpf_filter_id: 0, wpf_dq: '', wpf_dq_sig: ''};
+		if ($sendSettings && typeof $sendSettings === 'object') {
+			$security.wpf_filter_id = $sendSettings['filter_id'] || 0;
+			$security.wpf_dq = $sendSettings['default_query_raw'] || '';
+			$security.wpf_dq_sig = $sendSettings['default_query_sig'] || '';
+			delete $sendSettings['default_query_raw'];
+			delete $sendSettings['default_query_sig'];
+		}
+
 		return {
 			mod: 'woofilters',
 			action: 'woobewoo_pf_filters_frontend',
+			wpf_filter_id: $security.wpf_filter_id,
+			wpf_dq: $security.wpf_dq,
+			wpf_dq_sig: $security.wpf_dq_sig,
 			filtersDataBackend: JSON.stringify($filtersDataBackend),
 			queryvars: $queryVars,
-			filterSettings: JSON.stringify($filterSettings),
+			filterSettings: JSON.stringify($sendSettings),
 			generalSettings: $generalSettings,
 			shortcodeAttr: $shortcodeAttr,
 			woocommerceSettings: JSON.stringify($woocommerceSettings),

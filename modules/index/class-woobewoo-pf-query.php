@@ -109,7 +109,10 @@ class WooBeWoo_PF_Query {
 			if ( is_array( $raw ) ) {
 				$raw = implode( ',', array_map( 'strval', $raw ) );
 			}
-			$raw = trim( (string) $raw );
+			// 4.0.1: no square brackets in visitor values, so text printed back by the filter (chips, search box, data
+			// attributes) is never read as a shortcode when a block's output goes through the_content. Entity encoding
+			// would not hold: core's unescape_invalid_shortcodes() and wp_kses() turn entities back into "[".
+			$raw = trim( str_replace( array( '[', ']' ), '', (string) $raw ) );
 			if ( '' === $raw ) {
 				continue;
 			}

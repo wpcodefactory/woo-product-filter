@@ -222,6 +222,9 @@ This plugin may communicate with the following third-party services:
 * Fix - The plugin now loads when WordPress cron runs from PHP CLI (a system cron calling wp-cron.php), so background index jobs run.
 * Fix - Engine switch check: it now reads every block (it skipped them all), flags blocks the 4.0 engine drops or draws differently (a second block on the same taxonomy, a slider on an attribute, parent categories in "Only these choices"), and no longer counts untouched 3.x defaults as changes. The builder shows "Recommended" for the 4.0 engine only when nothing would be lost. Thanks to @balvan64 for the detailed report.
 * Fix - Filters that 4.0.0 switched to the 4.0 engine on its own and that now work differently are listed in a notice (Dashboard, Plugins and Product Filter screens) with what changed, "Switch back to Classic" (restores the filter as it was before the update; later changes stay in History) and "Keep 4.0".
+* Fix - Security - Structured data (JSON-LD) on filtered shop pages is encoded so no address can break out of it. Reported through Patchstack.
+* Fix - Security - Search text and other filter values from the address are no longer run as shortcodes on pages that show a filter through a block. Reported through Patchstack.
+* Fix - Security - Classic filter AJAX: private products, the third-party prefilter and the page size now follow the saved filter (the prefilter is signed by the server), custom field filters accept only the fields offered as filters, and the page size is capped. Reported through Patchstack.
 
 = 4.0.0 - 17/11/2026 =
 **Highlights:** one click smart setup; a real phone drawer; a new facet index engine (repeat requests in about 10–18 ms up to 100,000 products); a jQuery-free storefront with live counts, chips and swatches; clean and short links with structured data; version history; switch from other filter plugins; a new admin and builder; blocks and elements for every major page builder. Your 3.x filters keep the classic engine until you switch them.
@@ -264,7 +267,7 @@ This plugin may communicate with the following third-party services:
 == Upgrade Notice ==
 
 = 4.0.1 =
-Fixes a fatal error on /llms.txt and on any URL with ?wpf_llms=1 (4.0.0, sites without the Pro plugin) and stops the plugin taking over /llms.txt from Rank Math, Yoast or AIOSEO. Automatic switch of classic filters to the 4.0 engine is now off by default. Update right away.
+Fixes a fatal error on /llms.txt and on any URL with ?wpf_llms=1 (4.0.0, sites without the Pro plugin) and stops the plugin taking over /llms.txt from Rank Math, Yoast or AIOSEO. Automatic switch of classic filters to the 4.0 engine is now off by default. Includes security fixes. Update right away.
 
 = 4.0.0 =
 The biggest release yet: one click smart setup, a phone drawer, a much faster engine and a new admin. Your 3.x filters keep working on the classic engine until you switch them. Back up first, as with any major update.

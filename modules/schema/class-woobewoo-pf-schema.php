@@ -228,7 +228,8 @@ class WooBeWoo_PF_Schema extends WooBeWoo_PF_Module {
 	public function graph() {
 		global $wp_query;
 		$links    = WooBeWoo_PF_Frame::_()->getModule( 'links' );
-		$url      = home_url( add_query_arg( array() ) );
+		// 4.0.1: clean the request URI before it goes into the graph.
+		$url      = esc_url_raw( home_url( add_query_arg( array() ) ) );
 		$base     = $links ? $links->currentBase() : '';
 		$params   = $links ? ( $links->active ? $links->params : $links->canonicalFromQuery( wp_unslash( $_GET ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$name     = wp_get_document_title();
@@ -394,7 +395,7 @@ class WooBeWoo_PF_Schema extends WooBeWoo_PF_Module {
 		if ( empty( $graph ) ) {
 			return;
 		}
-		echo "\n" . '<script type="application/ld+json" class="wpf-schema">' . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON built from escaped values with wp_json_encode.
+		echo "\n" . '<script type="application/ld+json" class="wpf-schema">' . wp_json_encode( $graph, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 4.0.1: encoded for a script context (JSON_HEX_*).
 	}
 
 	/* ------------------------------------------------------------------ sitemap helper */
