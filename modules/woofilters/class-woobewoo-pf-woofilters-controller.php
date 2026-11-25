@@ -854,8 +854,9 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 
 		// Data required for client-side updates.
 		$state = array(
-			'exists'      => $filterItems['exists'],
-			'existsUsers' => $filterItems['existsUsers'],
+			// 4.0.1: getFilterExistsItems() returns false when the filter has no taxonomy blocks; send null as before, without the PHP warning.
+			'exists'      => ( is_array( $filterItems ) && isset( $filterItems['exists'] ) ) ? $filterItems['exists'] : null,
+			'existsUsers' => ( is_array( $filterItems ) && isset( $filterItems['existsUsers'] ) ) ? $filterItems['existsUsers'] : null,
 			'recount'     => $recount,
 			'synchroId'   => $synchroFilterId,
 			'fid'         => $wpfFId,
