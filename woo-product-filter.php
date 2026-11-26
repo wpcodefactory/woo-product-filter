@@ -49,7 +49,8 @@ add_action(
  * @version 3.4.0
  */
 // 4.0.0: also boot under WP-CLI (no REQUEST_URI there) so `wp wpf ...` commands and eval scripts can use the plugin.
-if ( woobewoo_pf_request() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+// 4.0.1: and when WordPress cron runs from PHP CLI (a system cron calling wp-cron.php), or the index jobs never run.
+if ( woobewoo_pf_request() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'DOING_CRON' ) && DOING_CRON ) || 'cli' === PHP_SAPI ) {
 
 	woobewoo_pf_import_class( 'WooBeWoo_PF_Db' );
 	woobewoo_pf_import_class( 'WooBeWoo_PF_Installer' );

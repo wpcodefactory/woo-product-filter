@@ -94,7 +94,15 @@ if ( ! is_array( $wbwCounts ) || ! isset( $wbwCounts['tax'] ) ) {
 			<p class="wbw-engine__lead"><?php esc_html_e( 'The engine is the motor that runs this filter on your shop. Settings that belong to the other engine are greyed out.', 'woo-product-filter' ); ?></p>
 		</div>
 		<div class="wbw-engine__pick" role="radiogroup" aria-labelledby="wpfEngineTitle">
-			<button type="button" role="radio" aria-checked="false" data-engine="4"><strong><?php esc_html_e( 'New 4.0', 'woo-product-filter' ); ?></strong><span><?php esc_html_e( 'Recommended', 'woo-product-filter' ); ?></span></button>
+			<?php
+			// 4.0.1: "Recommended" only when the analysis finds nothing this filter would lose on 4.0.
+			$wbwEngineSafe = true;
+			if ( class_exists( 'WooBeWoo_PF_Engine_Migration' ) && ! empty( $this->filter['id'] ) ) {
+				$wbwAnalysis   = WooBeWoo_PF_Engine_Migration::analyze( array( 'id' => (int) $this->filter['id'], 'title' => $wbwTitle, 'settings' => $this->settings ) );
+				$wbwEngineSafe = ! empty( $wbwAnalysis['auto_ok'] );
+			}
+			?>
+			<button type="button" role="radio" aria-checked="false" data-engine="4"><strong><?php esc_html_e( 'New 4.0', 'woo-product-filter' ); ?></strong><span><?php echo $wbwEngineSafe ? esc_html__( 'Recommended', 'woo-product-filter' ) : esc_html__( 'Check what changes first', 'woo-product-filter' ); ?></span></button>
 			<button type="button" role="radio" aria-checked="false" data-engine="legacy"><strong><?php esc_html_e( 'Classic 3.x', 'woo-product-filter' ); ?></strong><span><?php esc_html_e( 'The old filter', 'woo-product-filter' ); ?></span></button>
 		</div>
 	</div>

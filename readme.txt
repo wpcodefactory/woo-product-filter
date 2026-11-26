@@ -213,6 +213,14 @@ This plugin may communicate with the following third-party services:
 * Fix - Automatic switch of classic filters to the 4.0 engine on update is off by default (`woobewoo_pf_engine_autoswitch`): a switched filter answers some classic links differently (comma links, backorders, price bounds, sort ties). Owners switch per filter from the Filters screen, with the preview.
 * Fix - Usage sharing: no counters are written before the owner answered the opt-in notice.
 * Fix - Classic filters: no more PHP warning "Trying to access array offset on false" during AJAX filtering when a filter has no category, tag or attribute blocks (for example only Price, Stock status or Sort by). Thanks to @mszaitsev for the report.
+* Fix - 4.0 engine: old 3.x category links (`wpf_filter_cat_list_<n>`) filter again instead of showing the category id as a chip.
+* Fix - 4.0 engine: WooCommerce's `orderby` (old links, the theme's sort menu) shows in the Sort by control and keeps its order when filters are picked.
+* Fix - 4.0 engine: the category description no longer disappears on filtered category pages.
+* Fix - 4.0 engine: choices with no products are hidden after a live update also when they show as chips or tabs.
+* Fix - 4.0 engine: choices in non-Latin alphabets (Hebrew, Greek, Cyrillic) get unique HTML ids.
+* Fix - Index health counted only catalogue-visible products, so shops with hidden products stayed at "Needs a rebuild" after a full rebuild.
+* Fix - The plugin now loads when WordPress cron runs from PHP CLI (a system cron calling wp-cron.php), so background index jobs run.
+* Fix - Engine switch check: it now reads every block (it skipped them all), flags blocks the 4.0 engine drops or draws differently (a second block on the same taxonomy, a slider on an attribute, parent categories in "Only these choices"), and no longer counts untouched 3.x defaults as changes. The builder shows "Recommended" for the 4.0 engine only when nothing would be lost. Thanks to @balvan64 for the detailed report.
 
 = 4.0.0 - 17/11/2026 =
 **Highlights:** one click smart setup; a real phone drawer; a new facet index engine (repeat requests in about 10–18 ms up to 100,000 products); a jQuery-free storefront with live counts, chips and swatches; clean and short links with structured data; version history; switch from other filter plugins; a new admin and builder; blocks and elements for every major page builder. Your 3.x filters keep the classic engine until you switch them.

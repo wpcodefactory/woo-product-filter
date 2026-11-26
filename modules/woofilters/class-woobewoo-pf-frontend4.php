@@ -980,7 +980,8 @@ class WooBeWoo_PF_Frontend4 {
 			$q->set( 'posts_per_page', $per * $query->page );
 			$q->set( 'paged', 1 );
 		} else {
-			$q->set( 'paged', max( 1, (int) $query->page ) );
+			// 4.0.1: page 1 keeps paged = 0, as WordPress sets it, so WooCommerce still prints the category description.
+			$q->set( 'paged', $query->page > 1 ? (int) $query->page : 0 );
 		}
 		// Our own price range and stock are applied through post__in; remove WooCommerce's price meta query so a
 		// variable product whose variation matches is not dropped by the parent's min/max price.

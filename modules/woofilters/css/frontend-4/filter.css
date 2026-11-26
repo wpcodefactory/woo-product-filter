@@ -95,12 +95,13 @@
 	white-space: nowrap;
 	border: 0;
 }
+/* 4.0.1: !important so no display rule (chips, tabs, swatches) can show an element the script hid. */
 .wpf4 [hidden],
 .wpf4-drawer[hidden],
 .wpf4-finder[hidden],
 .wpf4-scrim[hidden],
 .wpf4.wpf4 .wpf4-drawerBtn[hidden] {
-	display: none;
+	display: none !important;
 }
 .wpf4__icon {
 	width: 24px;

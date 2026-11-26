@@ -827,7 +827,7 @@ class WooBeWoo_PF_Frontend4_View {
 		$labels = $model->getFilterLabels( 'SortBy' );
 		$s      = $b['block']['settings'];
 		$keys   = ! empty( $s['f_options[]'] ) ? array_map( 'trim', explode( ',', (string) $s['f_options[]'] ) ) : array_keys( $labels );
-		$cur    = $this->query->sort ? $this->query->sort : 'default';
+		$cur    = $this->query->sort ? $this->query->sort : self::legacy_orderby();
 		$id     = $this->fid( 'wpf_sort', $mobile );
 		if ( 'dropdown' === $display ) {
 			$h  = '<label class="wpf4__sr" for="' . esc_attr( $id ) . '">' . esc_html( $b['title'] ) . '</label><select class="wpf4__select" id="' . esc_attr( $id ) . '" name="wpf_sort"' . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control>';
@@ -1024,7 +1024,21 @@ class WooBeWoo_PF_Frontend4_View {
 	 * @since 4.0.0 public
 	 */
 	public function fid( $name, $mobile ) {
-		return $this->uid . '-' . sanitize_html_class( str_replace( array( '[', ']' ), '', $name ) ) . ( $mobile ? '-m' : '' );
+		$raw   = str_replace( array( '[', ']' ), '', $name );
+		$clean = sanitize_html_class( $raw );
+		// 4.0.1: values in other alphabets (%-encoded slugs) sanitise to the same string; a short hash keeps ids unique.
+		if ( $clean !== $raw ) {
+			$clean .= '-' . substr( md5( $raw ), 0, 8 );
+		}
+		return $this->uid . '-' . $clean . ( $mobile ? '-m' : '' );
+	}
+
+	/**
+	 * 4.0.1: WooCommerce's own `orderby` (a 3.x link or the theme's sort dropdown), shown in the sort control.
+	 */
+	private static function legacy_orderby() {
+		$o = ( isset( $_GET['orderby'] ) && is_string( $_GET['orderby'] ) ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only, compared with a fixed list
+		return ( '' !== $o && in_array( $o, WooBeWoo_PF_Query::SORTS, true ) ) ? $o : 'default';
 	}
 
 	/**

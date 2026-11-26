@@ -200,6 +200,69 @@ class WooBeWoo_PF_Engine_Migration {
 	}
 
 	/**
+	 * Blocks of a filter's settings: filters.order (JSON or array), or the filters array of older shapes.
+	 *
+	 * @since 4.0.1
+	 */
+	public static function blocksOf( $s ) {
+		$f = isset( $s['filters'] ) ? $s['filters'] : array();
+		if ( is_array( $f ) && array_key_exists( 'order', $f ) ) {
+			$f = $f['order'];
+		}
+		if ( is_string( $f ) ) {
+			$f = json_decode( $f, true );
+		}
+		return is_array( $f ) ? array_values( array_filter( $f, 'is_array' ) ) : array();
+	}
+
+	/**
+	 * Blocks the 4.0 engine drops or cannot draw as set up: a second block on the same facet (only the first is
+	 * shown), an attribute shown as a slider (drawn as a list), and parent terms in "Only these choices" of a tree
+	 * (their children are not shown).
+	 *
+	 * @since 4.0.1
+	 */
+	public static function unsupportedBlocks( $blocks ) {
+		$out = array();
+		if ( ! class_exists( 'WooBeWoo_PF_Engine' ) || ! class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
+			return $out;
+		}
+		$taken = array();
+		foreach ( (array) $blocks as $i => $b ) {
+			$s = ( isset( $b['settings'] ) && is_array( $b['settings'] ) ) ? $b['settings'] : array();
+			if ( isset( $s['f_enable'] ) && in_array( $s['f_enable'], array( false, '', '0', 0 ), true ) ) {
+				continue;
+			}
+			$title = ( isset( $s['f_title'] ) && '' !== (string) $s['f_title'] ) ? (string) $s['f_title'] : ( isset( $b['id'] ) ? (string) $b['id'] : (string) $i );
+			$nb    = WooBeWoo_PF_Engine::normalize_block( $b );
+			if ( ! $nb ) {
+				continue;
+			}
+			$u = WooBeWoo_PF_Engine::unique_block( $nb, $taken );
+			if ( ! $u ) {
+				$out[] = array( 'key' => 'block', 'block' => (string) $i, 'label' => $title, 'note' => __( 'Another block already filters by the same thing; the 4.0 engine shows only the first one', 'woo-product-filter' ) );
+				continue;
+			}
+			$taken[ $u['key'] ] = $u;
+			if ( 'terms' === $u['kind'] && 'slider' === WooBeWoo_PF_Frontend4::display_type( $b, 'terms' ) ) {
+				$out[] = array( 'key' => 'f_frontend_type', 'block' => (string) $i, 'label' => $title, 'note' => __( 'A slider on an attribute is not available in the 4.0 engine; it shows as a list', 'woo-product-filter' ) );
+			}
+			if ( ! empty( $u['hierarchical'] ) && ! empty( $u['taxonomy'] ) && ! empty( $s['f_show_hierarchical'] ) ) {
+				$mlist = ! empty( $s['f_mlist[]'] ) ? $s['f_mlist[]'] : ( ! empty( $s['f_mlist'] ) ? $s['f_mlist'] : '' );
+				$ids   = array_filter( array_map( 'intval', explode( ',', is_array( $mlist ) ? implode( ',', $mlist ) : (string) $mlist ) ) );
+				foreach ( $ids as $tid ) {
+					$kids = get_term_children( $tid, $u['taxonomy'] );
+					if ( ! is_wp_error( $kids ) && ! empty( $kids ) ) {
+						$out[] = array( 'key' => 'f_mlist[]', 'block' => (string) $i, 'label' => $title, 'note' => __( '"Only these choices" holds parent terms; the 4.0 engine shows them without their children', 'woo-product-filter' ) );
+						break;
+					}
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * What switching one filter to 4.0 changes.
 	 *
 	 * @return array id, title, engine, mapped[], dropped[], css, js, addons[], placement, auto_ok, reasons[]
@@ -246,8 +309,9 @@ class WooBeWoo_PF_Engine_Migration {
 				$out['dropped'][] = array( 'key' => $key, 'label' => $label, 'note' => __( 'Not in the 4.0 engine', 'woo-product-filter' ) );
 			}
 		}
-		// Block level.
-		$blocks = isset( $s['filters'] ) && is_array( $s['filters'] ) ? $s['filters'] : array();
+		// Block level. 4.0.1: saved filters keep their blocks as JSON in filters.order; reading the filters array itself
+		// meant no block was ever checked.
+		$blocks = self::blocksOf( $s );
 		foreach ( $blocks as $bkey => $b ) {
 			if ( ! is_array( $b ) || empty( $b['settings'] ) || ! is_array( $b['settings'] ) ) {
 				continue;
@@ -258,7 +322,9 @@ class WooBeWoo_PF_Engine_Migration {
 				if ( ! array_key_exists( $root, $b['settings'] ) ) {
 					continue;
 				}
-				if ( ! empty( $def['blocks'] ) && is_array( $def['blocks'] ) && ! empty( $b['settings']['f_name'] ) && ! in_array( $b['settings']['f_name'], $def['blocks'], true ) ) {
+				// 4.0.1: the rule's block list holds block types (wpfCategory …); f_name is the block's display name.
+				$btype = isset( $b['id'] ) ? (string) $b['id'] : '';
+				if ( ! empty( $def['blocks'] ) && is_array( $def['blocks'] ) && '' !== $btype && ! in_array( $btype, $def['blocks'], true ) ) {
 					continue;
 				}
 				$used  = self::inUse( $def, $b['settings'][ $root ], isset( $idx['defaults'][ $root ] ) ? $idx['defaults'][ $root ] : null );
@@ -282,6 +348,10 @@ class WooBeWoo_PF_Engine_Migration {
 					$out['dropped'][] = array( 'key' => $root, 'block' => (string) $bkey, 'label' => $label, 'note' => __( 'Not in the 4.0 engine', 'woo-product-filter' ) );
 				}
 			}
+		}
+		// 4.0.1: blocks the 4.0 engine drops or cannot draw as set up.
+		foreach ( self::unsupportedBlocks( $blocks ) as $u ) {
+			$out['dropped'][] = $u;
 		}
 		if ( ! function_exists( 'is_plugin_active' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';

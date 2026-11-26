@@ -198,6 +198,18 @@ return array(
 	'f_dropdown_search' => '0',
 	'f_dropdown_search_text' => 'Search',
 	'f_enable_title' => 'no',
+	// 4.0.1: toggles that are on by default in the 3.4.7 Free/Pro block templates (checkboxToggle checked => 1); without
+	// them the migration counted an untouched block as "uses settings only the classic engine reads".
+	'f_extend_parent_filtering' => '1',
+	'f_attribute_tooltip_show_as' => '1',
+	'f_buttons_multiselect' => '1',
+	'f_multi_extend_parent_select' => '1',
+	'f_price_tooltip_show_as' => '1',
+	'f_range_automatic' => '1',
+	'f_show_inputs' => '1',
+	'f_skin_grid' => '1',
+	'f_skin_labels_fromto' => '1',
+	'f_skin_labels_minmax' => '1',
 	'f_enable_title_mobile' => 'no',
 	'f_exclude_terms' => '',
 	'f_first_instock' => '',

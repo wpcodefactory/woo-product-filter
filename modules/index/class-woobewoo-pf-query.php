@@ -114,7 +114,8 @@ class WooBeWoo_PF_Query {
 				continue;
 			}
 			// Legacy 3.x names first.
-			if ( preg_match( '/^wpf_filter_cat(_\d+)?$/', $key ) || 'wpf_filter_cat_list' === $key ) {
+			// 4.0.1: also wpf_filter_cat_list_<n> (3.x category blocks shown as a list), ids or slugs.
+			if ( preg_match( '/^wpf_filter_cat(_list)?(_\d+)?s?$/', $key ) ) {
 				$q->add_terms( 'category', self::ids_or_slugs_to_slugs( $raw, 'product_cat' ) );
 				continue;
 			}
@@ -252,6 +253,14 @@ class WooBeWoo_PF_Query {
 		foreach ( $q->meta as $mk => $mr ) {
 			if ( null === $mr[0] && null === $mr[1] ) {
 				unset( $q->meta[ $mk ] );
+			}
+		}
+		// 4.0.1: a 3.x link with filters and WooCommerce's own `orderby` keeps that order (the engine sorts filtered
+		// results). Without filters WooCommerce applies `orderby` itself and the query stays empty.
+		if ( ! $q->sort && ! empty( $vars['orderby'] ) && is_string( $vars['orderby'] ) && ! $q->is_empty() ) {
+			$legacySort = sanitize_key( $vars['orderby'] );
+			if ( 'default' !== $legacySort && in_array( $legacySort, self::SORTS, true ) ) {
+				$q->sort = $legacySort;
 			}
 		}
 		return apply_filters( 'woobewoo_pf_query_from_params', $q, $vars );
