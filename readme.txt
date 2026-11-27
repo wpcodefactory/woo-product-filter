@@ -221,6 +221,7 @@ This plugin may communicate with the following third-party services:
 * Fix - Index health counted only catalogue-visible products, so shops with hidden products stayed at "Needs a rebuild" after a full rebuild.
 * Fix - The plugin now loads when WordPress cron runs from PHP CLI (a system cron calling wp-cron.php), so background index jobs run.
 * Fix - Engine switch check: it now reads every block (it skipped them all), flags blocks the 4.0 engine drops or draws differently (a second block on the same taxonomy, a slider on an attribute, parent categories in "Only these choices"), and no longer counts untouched 3.x defaults as changes. The builder shows "Recommended" for the 4.0 engine only when nothing would be lost. Thanks to @balvan64 for the detailed report.
+* Fix - Filters that 4.0.0 switched to the 4.0 engine on its own and that now work differently are listed in a notice (Dashboard, Plugins and Product Filter screens) with what changed, "Switch back to Classic" (restores the filter as it was before the update; later changes stay in History) and "Keep 4.0".
 
 = 4.0.0 - 17/11/2026 =
 **Highlights:** one click smart setup; a real phone drawer; a new facet index engine (repeat requests in about 10–18 ms up to 100,000 products); a jQuery-free storefront with live counts, chips and swatches; clean and short links with structured data; version history; switch from other filter plugins; a new admin and builder; blocks and elements for every major page builder. Your 3.x filters keep the classic engine until you switch them.
