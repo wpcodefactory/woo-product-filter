@@ -19,7 +19,8 @@ class WooBeWoo_PF_Meta_Controller extends WooBeWoo_PF_Controller {
 	 * @version 3.3.0
 	 */
 	public function woobewoo_pf_do_meta_indexing_free() {
-		return $this->woobewoo_pf_do_meta_indexing( false );
+		// 4.0.1: the same nonce as every other admin action; the URL printed on the Settings screen carries it.
+		return $this->woobewoo_pf_do_meta_indexing( true );
 	}
 
 	/**

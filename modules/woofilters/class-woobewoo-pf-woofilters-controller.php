@@ -21,6 +21,13 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 	private $savedPerPage = 0;
 
 	/**
+	 * Whether the saved filter of the current AJAX request has a Sort by block (null outside that request).
+	 *
+	 * @since 4.0.1
+	 */
+	private $savedHasSort = null;
+
+	/**
 	 * Init.
 	 *
 	 * @version 3.1.7
@@ -112,6 +119,11 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 			if ( ! $taxonomy && taxonomy_exists( $key ) ) {
 				// Key itself is taxonomy name, e.g. "product_cat", "product_tag", "pa_color"
 				$taxonomy = $key;
+			}
+			// 4.0.1: a key that is neither a taxonomy nor one of this plugin's filter parameters is ignored; before, any
+			// pair in the address (post_status, posts_per_page, ...) was written into the main query's variables.
+			if ( ! $taxonomy && ! WooBeWoo_PF_Woofilters::isFilterRequestKey( $key ) ) {
+				continue;
 			}
 
 			if ( $taxonomy ) {
@@ -260,6 +272,8 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 	 * @version 3.4.0
 	 */
 	public function woobewoo_pf_save() {
+		// 4.0.1: the nonce and capability check comes first; the cache purge below used to run before it.
+		WooBeWoo_PF_Req::verifyRequest();
 
 		if ( is_plugin_active( 'litespeed-cache/litespeed-cache.php' ) ) {
 			do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
@@ -270,8 +284,6 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 				rocket_clean_domain();
 			}
 		}
-
-		WooBeWoo_PF_Req::verifyRequest();
 
 		$res = new WooBeWoo_PF_Response();
 		$id  = $this->getModel( 'woofilters' )->save( WooBeWoo_PF_Req::get( 'post' ) );
@@ -1011,6 +1023,8 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 		};
 
 		$filterSettings['display_status_private'] = $isOn( 'display_status_private' );
+		$filterSettings['remove_actions']         = $isOn( 'remove_actions' );
+		$this->savedHasSort                       = ! empty( $saved['filters']['order'] ) && is_string( $saved['filters']['order'] ) && false !== strpos( $saved['filters']['order'], '"wpfSortBy"' );
 
 		unset( $filterSettings['default_query'], $filterSettings['default_query_raw'], $filterSettings['default_query_sig'] );
 		$raw = isset( $_POST['wpf_dq'] ) ? (string) wp_unslash( $_POST['wpf_dq'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified against the HMAC below, then JSON-decoded.
@@ -1264,7 +1278,11 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 						break;
 					case 'wpfSortBy':
 						$sortBy = ( is_array( $setting['settings'] ) ) ? $setting['settings'][0] : $setting['settings'];
-						remove_all_filters( 'posts_clauses' );
+						// 4.0.1: other plugins' query clauses are dropped for the sort only when the saved filter has a Sort
+						// block or the sort came from WooCommerce's own dropdown, not for any request naming a sort.
+						if ( null === $this->savedHasSort || $this->savedHasSort || ! empty( $woocommerceSettings['woocommercefSortBy'] ) ) {
+							remove_all_filters( 'posts_clauses' );
+						}
 						switch ( $sortBy ) {
 							case 'title':
 								$args['orderby'] = 'title';

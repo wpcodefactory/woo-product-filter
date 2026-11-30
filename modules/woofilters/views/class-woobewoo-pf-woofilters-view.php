@@ -3629,12 +3629,12 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 						$this->setFilterCss( '#' . self::$blockId . ' [data-term-id="' . $termId . '"] {' . $style . '}' );
 					}
 					$html .=
-						'<option data-term-name="' . $name .
+						'<option data-term-name="' . esc_attr( $name ) .
 						'" value="' . $termId .
-						'" data-term-slug="' . $slug .
+						'" data-term-slug="' . esc_attr( $slug ) .
 						'" data-count="' . $count .
 						'" data-term-id="' . $termId .
-						'" data-slug="' . $slug .
+						'" data-slug="' . esc_attr( $slug ) .
 						'" ' . $selected .
 						' data-img="' . $img .
 						'"' . $addAttrs . '>' . $pre . $displayName . ' ' . $countHtml . '</option>';
@@ -3663,7 +3663,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 					$isBackend             = is_admin() || ( defined( 'WPF_ADMIN_PREVIEW' ) && WPF_ADMIN_PREVIEW );
 					$customLabels          = get_option( 'wpf_category_custom_labels', array() );
 
-					$html .= '<li class="editablecat" data-term-id="' . $filterItem->term_id . '" data-parent="' . $filterItem->parent . '" data-term-slug="' . urldecode( $filterItem->slug ) . '"' . $addAttrs . $hidePageCategoryClass . '>';
+					$html .= '<li class="editablecat" data-term-id="' . $filterItem->term_id . '" data-parent="' . $filterItem->parent . '" data-term-slug="' . esc_attr( urldecode( $filterItem->slug ) ) . '"' . $addAttrs . $hidePageCategoryClass . '>';
 					$html .= "<{$tagWrapper}" . ' class="wpfLiLabel">';
 
 					$checked = '';
@@ -3757,8 +3757,11 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 		$html    = '';
 		$options = WooBeWoo_PF_Frame::_()->getModule( 'options' )->getModel( 'options' )->getAll();
 
+		// 4.0.1: the prices from the address are numbers or nothing; they are printed back into the block.
 		$minValue  = WooBeWoo_PF_Req::getVar( 'wpf_min_price' );
+		$minValue  = is_numeric( $minValue ) ? (string) $minValue : '';
 		$maxValue  = WooBeWoo_PF_Req::getVar( 'wpf_max_price' );
+		$maxValue  = is_numeric( $maxValue ) ? (string) $maxValue : '';
 		$urlRange  = $minValue . ',' . $maxValue;
 		$type      = $filter['settings']['f_frontend_type'];
 		$underOver = $this->getFilterSetting( $filter['settings'], 'f_under_over', false );
@@ -3845,7 +3848,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				$html      .= '<li data-range="' . ( $selected ? $urlRange : '' ) . '"><' . $tagWrapper . ' class="wpfLiLabel">';
 				$html      .= '<span class="wpfCheckbox wpfPriceCheckboxCustom"><input type="checkbox" id="' . $checkId . '"' . ( $selected ? ' checked' : '' ) . '><label aria-label="' . esc_attr( $customText ) . '" for="' . $checkId . '"></label></span>';
 				$html      .= '<span class="wpfDisplay"><span class="wpfValue">' . $customText . '</span></span>';
-				$html      .= '<span class="wpfPriceRangeCustom"><input class="passiveFilter" type="text" name="wpf_custom_min" value="' . ( $selected ? WooBeWoo_PF_Req::getVar( 'wpf_min_price' ) : '' ) . '" aria-label="' . esc_html__( 'Minimum Price', 'woo-product-filter' ) . '"> - <input class="passiveFilter" type="text" name="wpf_custom_max"  value="' . ( $selected ? WooBeWoo_PF_Req::getVar( 'wpf_max_price' ) : '' ) . '" aria-label="' . esc_html__( 'Maximum Price', 'woo-product-filter' ) . '"><i class="fa fa-chevron-right"></i></span>';
+				$html      .= '<span class="wpfPriceRangeCustom"><input class="passiveFilter" type="text" name="wpf_custom_min" value="' . ( $selected ? esc_attr( $minValue ) : '' ) . '" aria-label="' . esc_html__( 'Minimum Price', 'woo-product-filter' ) . '"> - <input class="passiveFilter" type="text" name="wpf_custom_max"  value="' . ( $selected ? esc_attr( $maxValue ) : '' ) . '" aria-label="' . esc_html__( 'Maximum Price', 'woo-product-filter' ) . '"><i class="fa fa-chevron-right"></i></span>';
 				$html      .= '</' . $tagWrapper . '></li>';
 			}
 		} else {

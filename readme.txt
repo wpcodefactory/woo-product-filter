@@ -225,6 +225,10 @@ This plugin may communicate with the following third-party services:
 * Fix - Security - Structured data (JSON-LD) on filtered shop pages is encoded so no address can break out of it. Reported through Patchstack.
 * Fix - Security - Search text and other filter values from the address are no longer run as shortcodes on pages that show a filter through a block. Reported through Patchstack.
 * Fix - Security - Classic filter AJAX: private products, the third-party prefilter and the page size now follow the saved filter (the prefilter is signed by the server), custom field filters accept only the fields offered as filters, and the page size is capped. Reported through Patchstack.
+* Fix - Security - Elementor product grids: page links keep only the filter's own parameters and are escaped. Reported through Patchstack.
+* Fix - Security - Database lookups built from request values (classic search by text, custom field values, slug-format addresses) are escaped and limited to the filter's own keys.
+* Fix - Security - 4.0 engine: the page address and context (search text, title) printed with a filter carry no shortcode brackets; the classic price range prints only numbers; term names and slugs are escaped in the markup.
+* Fix - Security - The index re-run link and the filter "Save" action check the nonce before doing anything; the 4.0 engine cache keeps at most 5,000 rows in wp_options.
 
 = 4.0.0 - 17/11/2026 =
 **Highlights:** one click smart setup; a real phone drawer; a new facet index engine (repeat requests in about 10–18 ms up to 100,000 products); a jQuery-free storefront with live counts, chips and swatches; clean and short links with structured data; version history; switch from other filter plugins; a new admin and builder; blocks and elements for every major page builder. Your 3.x filters keep the classic engine until you switch them.

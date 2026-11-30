@@ -280,7 +280,7 @@ abstract class WooBeWoo_PF_Table {
 		$query  = 'SELECT ' . $fields . ' FROM ' . $tables;
 		$query .= $this->_addJoin();
 		if ( $where ) {
-			$where = trim( $this->_getQueryString( $where, 'AND' ) );
+			$where = trim( $this->_getQueryString( $where, 'AND', false, true ) );
 			if ( ! empty( $where ) ) {
 				if ( ! preg_match( '/^WHERE/i', $where ) ) {
 					$where = 'WHERE ' . $where;
@@ -348,7 +348,7 @@ abstract class WooBeWoo_PF_Table {
 			return false;
 		}
 		if ( ( 'UPDATE' == $method ) && ! empty( $where ) ) {
-			$query .= ' WHERE ' . $this->_getQueryString( $where, 'AND' );
+			$query .= ' WHERE ' . $this->_getQueryString( $where, 'AND', false, true );
 		}
 		if ( WooBeWoo_PF_Db::query( $query ) ) {
 			if ( 'INSERT' == $method ) {
@@ -390,7 +390,7 @@ abstract class WooBeWoo_PF_Table {
 			if ( is_numeric( $where ) ) {
 				$where = array( $this->_id => $where );
 			}
-			$q .= ' WHERE ' . $this->_getQueryString( $where, 'AND' );
+			$q .= ' WHERE ' . $this->_getQueryString( $where, 'AND', false, true );
 		} else {
 			$q = 'TRUNCATE TABLE ' . $this->_table;
 		}
@@ -405,9 +405,11 @@ abstract class WooBeWoo_PF_Table {
 	 *  if key == "additionalCondition" then we will just add value to string
 	 *  if string givven - just return it without changes
 	 * @param string $delim delimiter to use in query, recommended - ',', 'AND', 'OR'
+	 * @param bool   $validate run the field validators
+	 * @param bool   $escape  escape quoted values (4.0.1: every WHERE built from an array; request values reach it)
 	 * @return string query string
 	 */
-	public function _getQueryString( $data, $delim = ',', $validate = false ) {
+	public function _getQueryString( $data, $delim = ',', $validate = false, $escape = false ) {
 		$res = '';
 		if ( is_array( $data ) && ! empty( $data ) ) {
 			foreach ( $data as $k => $v ) {
@@ -442,11 +444,11 @@ abstract class WooBeWoo_PF_Table {
 								$res .= $k . ' = ' . $val . ' ' . $delim . ' ';
 								break;
 							default:
-								$res .= $k . ' = \'' . $val . '\' ' . $delim . ' ';
+								$res .= $k . ' = \'' . $this->_quoted( $val, $escape ) . '\' ' . $delim . ' ';
 								break;
 						}
 					} else {
-						$res .= $k . ' = \'' . $val . '\' ' . $delim . ' ';
+						$res .= $k . ' = \'' . $this->_quoted( $val, $escape ) . '\' ' . $delim . ' ';
 					}
 				} elseif ( 'additionalCondition' == $k ) {    // just add some string to query
 					$res .= $v . ' ' . $delim . ' ';
@@ -457,6 +459,12 @@ abstract class WooBeWoo_PF_Table {
 			$res = $data;
 		}
 		return $res;
+	}
+	/**
+	 * A value for a quoted SQL literal, escaped when asked (4.0.1).
+	 */
+	private function _quoted( $val, $escape ) {
+		return $escape && is_scalar( $val ) ? WooBeWoo_PF_Db::escape( (string) $val ) : $val;
 	}
 	/**
 	 * Add new WooBeWoo_PF_Field for children table (@see class field)

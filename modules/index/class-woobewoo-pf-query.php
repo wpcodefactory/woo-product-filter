@@ -389,6 +389,8 @@ class WooBeWoo_PF_Query {
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
 		$path = preg_replace( '#/page/\d+/?$#', '/', $path );
+		// 4.0.1: the address is printed in markup WordPress may run a second shortcode pass over, so no brackets.
+		$path = str_replace( array( '[', ']' ), '', $path );
 		$qs   = (string) wp_parse_url( $uri, PHP_URL_QUERY );
 		$keep = array();
 		if ( '' !== $qs ) {
@@ -397,7 +399,11 @@ class WooBeWoo_PF_Query {
 				if ( 0 === strpos( $k, 'wpf_' ) || 0 === strpos( $k, 'pr_' ) || 0 === strpos( $k, 'product_tag_' ) || in_array( $k, array( 'paged', 'product-page' ), true ) ) {
 					continue;
 				}
-				$keep[ $k ] = $v;
+				// 4.0.1: plain scalar pairs only, URL-encoded, nothing with shortcode brackets.
+				if ( ! is_scalar( $v ) || false !== strpbrk( $k . $v, '[]' ) ) {
+					continue;
+				}
+				$keep[ rawurlencode( $k ) ] = rawurlencode( (string) $v );
 			}
 		}
 		// REQUEST_URI already holds the home path of a site in a folder (a subdirectory network site, WordPress in

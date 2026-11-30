@@ -244,7 +244,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 
 		if ( is_plugin_active( 'elementor/elementor.php' ) ) {
 			add_action( 'elementor/frontend/before_render', array( $this, 'forceElementorProductFilter' ) );
-			add_filter( 'elementor/widget/render_content', array( $this, 'addElementorParamsToPagenationLinks' ) );
+			add_filter( 'elementor/widget/render_content', array( $this, 'addElementorParamsToPagenationLinks' ), 10, 2 );
 		}
 		add_filter( 'woocommerce_product_object_query_args', array( $this, 'replaceArgsIfBuilderUsed' ) );
 
@@ -541,24 +541,35 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 	 *
 	 * @version 3.4.0
 	 */
-	public function addElementorParamsToPagenationLinks( $widget_content ) {
+	public function addElementorParamsToPagenationLinks( $widget_content, $widget = null ) {
+		// 4.0.1: only the widgets that print a product grid with page links (Elementor Pro products, archive and loop
+		// widgets, and the usual add-on grids). Content widgets such as Text Editor hold what any editor typed and
+		// are left alone. Filter `woobewoo_pf_elementor_pagination_widgets` adds or removes widget names.
+		if ( ! $this->isElementorProductsWidget( $widget ) ) {
+			return $widget_content;
+		}
 		$pattern = '/<a\s+[^>]*class=["\'][^"\']*page-numbers[^"\']*["\'][^>]*href=["\']([^"\']+)["\'][^>]*>/i';
 
 		return preg_replace_callback(
 			$pattern,
 			function ( $matches ) {
 				$originalUrl = $matches[1];
-				$urlParts    = wp_parse_url( html_entity_decode( $originalUrl ) );
+				$urlParts    = wp_parse_url( html_entity_decode( $originalUrl, ENT_QUOTES, 'UTF-8' ) );
+				if ( ! is_array( $urlParts ) ) {
+					return $matches[0];
+				}
 
 				$existingParams = array();
 				if ( isset( $urlParts['query'] ) ) {
 					parse_str( $urlParts['query'], $existingParams );
 				}
 
-				$get = WooBeWoo_PF_Req::get( 'get' );
-				foreach ( $get as $key => $value ) {
-					if ( strpos( $key, 'e-page-' ) === 0 || 'product-page' === $key ) {
-						unset( $get[ $key ] );
+				// 4.0.1: only this plugin's own filter parameters travel into the page links, not every query argument of
+				// the current request.
+				$get = array();
+				foreach ( WooBeWoo_PF_Req::get( 'get' ) as $key => $value ) {
+					if ( self::isFilterRequestKey( $key ) ) {
+						$get[ $key ] = $value;
 					}
 				}
 
@@ -575,11 +586,35 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 				$baseUrl = ( empty( $scheme ) ? '' : $scheme . '://' ) .
 				( isset( $urlParts['host'] ) ? $urlParts['host'] : '' ) .
 				( isset( $urlParts['path'] ) ? $urlParts['path'] : '' );
-				$newUrl  = $baseUrl . '?' . http_build_query( $newParams );
-				return str_replace( $originalUrl, $newUrl, $matches[0] );
+				$newUrl  = $baseUrl . ( $newParams ? '?' . http_build_query( $newParams ) : '' );
+				// 4.0.1: the rebuilt address goes back into the attribute escaped; the decoded value never reaches the HTML.
+				return str_replace( $originalUrl, esc_url( $newUrl ), $matches[0] );
 			},
 			$widget_content
 		);
+	}
+
+	/**
+	 * Elementor widgets whose page links get the filter parameters: product, shop, archive and loop grids.
+	 *
+	 * @since 4.0.1
+	 */
+	private function isElementorProductsWidget( $widget ) {
+		if ( ! is_object( $widget ) || ! method_exists( $widget, 'get_name' ) ) {
+			return false;
+		}
+		$name  = (string) $widget->get_name();
+		$match = (bool) preg_match( '/product|woocommerce|^wc-|loop-grid|loop-carousel|archive|^posts$|shop/i', $name );
+		return (bool) apply_filters( 'woobewoo_pf_elementor_pagination_widgets', $match, $name, $widget );
+	}
+
+	/**
+	 * Request keys that belong to this plugin's filtering (classic and 4.0 engines).
+	 *
+	 * @since 4.0.1
+	 */
+	public static function isFilterRequestKey( $key ) {
+		return (bool) preg_match( '/^(wpf_|pr_|product_tag|filter_cat|all_products_filtering$|orderby$|paged$)/', (string) $key );
 	}
 
 	/**
@@ -4328,7 +4363,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 					'wpfDoActionsAfterLoad(' . $fid . ',' . ( empty( $result['have_posts'] ) ? 0 : 1 ) . ');' :
 					''
 				);
-				$result['existsTermsJS'] = '<div class="wpfExistsTermsJS" data-fid="' . $fid . '"><script type="text/javascript">' . $jsFound . 'wpfShowHideFiltersAtts(' . wp_json_encode( $result['exists'] ) . ', ' . wp_json_encode( $result['existsUsers'] ) . ');</script><script type="text/javascript">wpfChangeFiltersCount(' . wp_json_encode( $result['exists'] ) . ');</script></div>';
+				$result['existsTermsJS'] = '<div class="wpfExistsTermsJS" data-fid="' . $fid . '"><script type="text/javascript">' . $jsFound . 'wpfShowHideFiltersAtts(' . wp_json_encode( $result['exists'], JSON_HEX_TAG | JSON_HEX_AMP ) . ', ' . wp_json_encode( $result['existsUsers'], JSON_HEX_TAG | JSON_HEX_AMP ) . ');</script><script type="text/javascript">wpfChangeFiltersCount(' . wp_json_encode( $result['exists'], JSON_HEX_TAG | JSON_HEX_AMP ) . ');</script></div>';
 			}
 		}
 		return $result;

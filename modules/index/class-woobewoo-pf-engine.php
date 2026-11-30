@@ -297,7 +297,36 @@ class WooBeWoo_PF_Engine {
 			return;
 		}
 		wp_cache_set( $key, $value, self::CACHE_GROUP, self::CACHE_TTL );
+		// 4.0.1: without a persistent object cache every entry is a wp_options row, and a visitor can make new keys at
+		// will (search text, typed prices), so the table keeps at most this many of them until they expire.
+		if ( ! wp_using_ext_object_cache() && ! self::cache_has_room() ) {
+			return;
+		}
 		set_transient( $key, $value, self::CACHE_TTL );
+	}
+
+	/**
+	 * Whether the options table holds fewer engine cache rows than the cap (`woobewoo_pf_engine_cache_rows`, 5000);
+	 * counted once per request, expired rows are removed first when the cap is reached.
+	 *
+	 * @since 4.0.1
+	 */
+	private static function cache_has_room() {
+		static $rows = null;
+		global $wpdb;
+		$cap = (int) apply_filters( 'woobewoo_pf_engine_cache_rows', 5000 );
+		if ( null === $rows ) {
+			$rows = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_wpf4_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( $rows >= $cap && function_exists( 'delete_expired_transients' ) ) {
+				delete_expired_transients( true );
+				$rows = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_wpf4_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+		}
+		if ( $rows >= $cap ) {
+			return false;
+		}
+		++$rows;
+		return true;
 	}
 
 	/* ------------------------------------------------------------------ modes */
