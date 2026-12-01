@@ -176,7 +176,8 @@ var wpfMultySelectedTraslate = typeof wpfMultySelectedTraslate !== 'undefined' ?
 
             // add search box
             if( instance.options.search ) {
-                optionsList.before('<div class="ms-search"><input type="text" value="" placeholder="'+ instance.options.searchOptions['default'] +'" /></div>');
+                // 4.0.2: the placeholder comes from the filter settings; set it as an attribute value, not as markup.
+                optionsList.before( $('<div class="ms-search"></div>').append( $('<input type="text" value="" />').attr( 'placeholder', instance.options.searchOptions['default'] ) ) );
 
                 var search = optionsWrap.find('.ms-search input');
                 search.on('keyup', function(){

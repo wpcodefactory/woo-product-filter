@@ -874,9 +874,16 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				}
 			}
 		}
-		$querySettingsStr = htmlentities( WooBeWoo_PF_Utils::jsonEncode( $querySettings ), ENT_COMPAT );
+		// 4.0.2: '[' and ']' are written as entities in the JSON attributes. They carry request values (the search
+		// term in the prefilter, the current path) and the block output is passed through do_shortcode() again
+		// (widget_block_content, the_content). The browser decodes them back for the script.
+		$jsonAttrBrackets = array(
+			'[' => '&#91;',
+			']' => '&#93;',
+		);
+		$querySettingsStr = strtr( htmlentities( WooBeWoo_PF_Utils::jsonEncode( $querySettings ), ENT_COMPAT ), $jsonAttrBrackets );
 		unset( $filterSettings['settings']['styles'] );
-		$filterSettings = htmlentities( WooBeWoo_PF_Utils::jsonEncode( $filterSettings ), ENT_COMPAT );
+		$filterSettings = strtr( htmlentities( WooBeWoo_PF_Utils::jsonEncode( $filterSettings ), ENT_COMPAT ), $jsonAttrBrackets );
 		$noWooPageData  = '';
 		if ( $noWooPage ) {
 			$noWooPageData = 'data-nowoo="true"';
@@ -904,7 +911,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				'" data-filter="' . explode( '_', $viewId )[0] .
 				( $forceShowCurrentFilter ? '" data-force="' . $forceShowCurrentFilter : '' ) .
 				'" data-settings="' . $querySettingsStr .
-				'" data-default-query="' . ( '' === $defaultQueryJs ? '' : htmlentities( $defaultQueryJs, ENT_COMPAT ) ) .
+				'" data-default-query="' . ( '' === $defaultQueryJs ? '' : strtr( htmlentities( $defaultQueryJs, ENT_COMPAT ), $jsonAttrBrackets ) ) .
 				// 4.0.1: the AJAX endpoint accepts the prefilter only with this signature.
 				( '' === $defaultQueryJs ? '' : '" data-default-query-sig="' . esc_attr( WooBeWoo_PF_Woofilters::defaultQuerySig( (int) explode( '_', $viewId )[0], $defaultQueryJs ) ) ) .
 				'" data-filter-settings="' . $filterSettings . '" ' . $noWooPageData . $proAttributes .
@@ -997,7 +1004,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 			$filter                    = WooBeWoo_PF_Dispatcher::applyFilters( 'controlFilterSettings', $filter );
 			$filter['blockAttributes'] = empty( $filter['blockAttributes'] ) ? '' : ' ' . $filter['blockAttributes'];
 			if ( $useTitleAsSlug ) {
-				$filter['blockAttributes'] .= ' data-title="' . $this->getFilterSetting( $filter['settings'], 'f_title', '' ) . '"';
+				$filter['blockAttributes'] .= ' data-title="' . esc_attr( $this->getFilterSetting( $filter['settings'], 'f_title', '' ) ) . '"';
 			}
 
 			$method = 'generate' . str_replace( 'wpf', '', $filter['id'] ) . 'FilterHtml';
@@ -3153,7 +3160,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 
 				' data-query-logic="' . $logicSlug . $notValues .
 				'" data-radio="' . ( 'radio' === $type ? '1' : '0' ) .
-				'" data-taxonomy="' . $attrName .
+				'" data-taxonomy="' . esc_attr( $attrName ) .
 				'" data-label="' . esc_attr( '' !== $attrLabel ? $attrLabel : $filterNameSlug ) .
 				'" data-hide-active="' . ( $hideEmptyActive ? '1' : '0' ) .
 				'" data-show-all="' . ( (int) $show_all_atts ) .
@@ -3631,7 +3638,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 						$this->setFilterCss( '#' . self::$blockId . ' [data-term-id="' . $termId . '"] {' . $style . '}' );
 					}
 					$html .=
-						'<option data-term-name="' . esc_attr( wp_strip_all_tags( html_entity_decode( (string) $name, ENT_QUOTES, 'UTF-8' ) ) ) .
+						'<option data-term-name="' . htmlspecialchars( wp_strip_all_tags( html_entity_decode( (string) $name, ENT_QUOTES, 'UTF-8' ) ), ENT_QUOTES, 'UTF-8', true ) .
 						'" value="' . esc_attr( $termId ) .
 						'" data-term-slug="' . esc_attr( $slug ) .
 						'" data-count="' . (int) $count .
@@ -4221,12 +4228,12 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 		$filterSlug        = $filterSlug ? $filterSlug : $filerList[ $filter['id'] ]['slug'];
 		$filterContentType = $filerList[ $filter['id'] ]['content_type'];
 
-		return ' data-filter-type="' . $filter['id'] . '"' .
-			' data-get-attribute="' . $filterName . '"' .
-			( $displayType ? ' data-display-type="' . $displayType . '"' : '' ) .
-			( $filterContentType ? ' data-content-type="' . $filterContentType . '"' : '' ) .
-			( $filterSlug ? ' data-slug="' . $filterSlug . '"' : '' ) .
-			( empty( $filter['uniqId'] ) ? '' : ' data-uniq-id="' . $filter['uniqId'] . '"' );
+		return ' data-filter-type="' . esc_attr( $filter['id'] ) . '"' .
+			' data-get-attribute="' . esc_attr( $filterName ) . '"' .
+			( $displayType ? ' data-display-type="' . esc_attr( $displayType ) . '"' : '' ) .
+			( $filterContentType ? ' data-content-type="' . esc_attr( $filterContentType ) . '"' : '' ) .
+			( $filterSlug ? ' data-slug="' . esc_attr( $filterSlug ) . '"' : '' ) .
+			( empty( $filter['uniqId'] ) ? '' : ' data-uniq-id="' . esc_attr( $filter['uniqId'] ) . '"' );
 	}
 
 	/**

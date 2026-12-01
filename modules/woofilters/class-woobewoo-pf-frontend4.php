@@ -1403,7 +1403,10 @@ class WooBeWoo_PF_Frontend4 {
 			foreach ( $slugs as $slug ) {
 				if ( 'author' === $key ) {
 					$u     = ctype_digit( (string) $slug ) ? get_user_by( 'id', (int) $slug ) : get_user_by( 'slug', $slug );
-					$out[] = array( 'key' => $key, 'value' => $slug, 'label' => $u ? $u->display_name : $slug );
+					// 4.0.2: only sellers (a user with published products) are named; any other id or nicename from the
+					// request stays as typed, so the chips and the JSON title never list the store's customers.
+					$seller = $u && count_user_posts( $u->ID, 'product', true ) > 0;
+					$out[]  = array( 'key' => $key, 'value' => $slug, 'label' => $seller ? $u->display_name : $slug );
 					continue;
 				}
 				$term  = $tax ? get_term_by( 'slug', $slug, $tax ) : null;

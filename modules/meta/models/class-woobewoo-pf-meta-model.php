@@ -301,7 +301,7 @@ class WooBeWoo_PF_Meta_Model extends WooBeWoo_PF_Model {
 				if ( ! $calculated ) {
 
 					$query     = '';
-					$whereMeta = $where . " AND m.meta_key='" . $keyName . "'";
+					$whereMeta = $where . " AND m.meta_key='" . esc_sql( $keyName ) . "'";
 					if ( $isMetaVar ) {
 						$keyDataVar = $keysModel->getKeyData( $keyNameVar, true );
 						if ( empty( $keyDataVar ) ) {
@@ -321,7 +321,7 @@ class WooBeWoo_PF_Meta_Model extends WooBeWoo_PF_Model {
 							$join .= ')';
 
 							if ( $isMetaVar ) {
-								$query = $insert . 'val_id) SELECT DISTINCT post_parent,0,' . $keyId . ',v.id' . $from . ' INNER ' . $join . $where . " AND m.meta_key='" . $keyNameVar . "' AND p.post_type='product_variation'";
+								$query = $insert . 'val_id) SELECT DISTINCT post_parent,0,' . $keyId . ',v.id' . $from . ' INNER ' . $join . $where . " AND m.meta_key='" . esc_sql( $keyNameVar ) . "' AND p.post_type='product_variation'";
 							} else {
 								set_time_limit( 300 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
 								WooBeWoo_PF_Db::query( 'SET session wait_timeout=600' );

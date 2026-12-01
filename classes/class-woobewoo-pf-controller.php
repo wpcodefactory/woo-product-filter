@@ -209,7 +209,7 @@ abstract class WooBeWoo_PF_Controller {
 		$model = $this->getModel();
 
 		$page      = (int) WooBeWoo_PF_Req::getVar( 'page' );
-		$rowsLimit = (int) WooBeWoo_PF_Req::getVar( 'rows' );
+		$rowsLimit = max( 1, (int) WooBeWoo_PF_Req::getVar( 'rows' ) ); // 4.0.2: a missing page size divided by zero
 		$orderBy   = WooBeWoo_PF_Req::getVar( 'sidx' );
 		$sortOrder = WooBeWoo_PF_Req::getVar( 'sord' ) == 'asc' ? 'asc' : 'desc';
 
@@ -220,6 +220,9 @@ abstract class WooBeWoo_PF_Controller {
 				$v = trim( $v );
 				if ( empty( $v ) ) {
 					continue;
+				}
+				if ( 'additionalCondition' === $k ) {
+					continue; // raw SQL key of the table class, never from the request
 				}
 				if ( 'text_like' == $k ) {
 					$v = $this->_prepareTextLikeSearch( $v );

@@ -89,7 +89,11 @@ class WooBeWoo_PF_Bot_Cache {
 				return;
 			}
 		}
-		$url       = ( is_ssl() ? 'https://' : 'http://' ) . ( isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '' ) . ( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/' );
+		// 4.0.2: the address is hashed exactly as received, never printed. sanitize_text_field() drops every %XX octet,
+		// so /shop/?wpf_q=red and /shop/?wpf_q=re%20scam shared one key and either page could be stored for the other.
+		$host      = isset( $_SERVER['HTTP_HOST'] ) ? (string) wp_unslash( $_SERVER['HTTP_HOST'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- hashed only
+		$uri       = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- hashed only
+		$url       = ( is_ssl() ? 'https://' : 'http://' ) . $host . $uri;
 		self::$key = self::PREFIX . md5( $url . '|' . WooBeWoo_PF_Index::version() );
 		$cached    = get_transient( self::$key );
 		if ( is_array( $cached ) && ! empty( $cached['html'] ) ) {

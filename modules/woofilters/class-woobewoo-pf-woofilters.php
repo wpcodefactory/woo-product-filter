@@ -1458,6 +1458,11 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 				continue;
 			}
 			$CustomOptions = WooBeWoo_PF_Frame::_()->getModule( 'woofilters' )->getModel( 'woofilters' )->getCustomFieldFilterOptions( 'product' );
+			// 4.0.2: only the ACF product fields the custom field filter offers (the rule the classic AJAX applies since
+			// 4.0.1); before, any "pc_<meta key>" in the address searched that product meta key with LIKE.
+			if ( ! is_array( $CustomOptions ) || ! isset( $CustomOptions[ $meta_key ] ) ) {
+				continue;
+			}
 			$clauses       = array();
 			$fieldtype     = $CustomOptions[ $meta_key ]['type'] ?? '';
 			foreach ( $values as $single_value ) {
@@ -3335,7 +3340,8 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 			$user   = wp_get_current_user();
 			$userId = $user ? $user->ID : 0;
 			if ( $userId ) {
-				$groupId = get_user_meta( $userId, 'wcb2b_group', true );
+				// 4.0.2: the B2B group is a post id; the value is placed in an SQL literal below.
+				$groupId = absint( get_user_meta( $userId, 'wcb2b_group', true ) );
 				if ( ! empty( $groupId ) ) {
 					$metaKeyId = $this->getMetaKeyId( 'wcb2b_product_group_prices' );
 					if ( $metaKeyId ) {
@@ -4101,7 +4107,10 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 					// a tag) decides, so without this the shop showed the counts cached for a tag page.
 					'page'     => $ajax ? '' : ( isset( $_SERVER['REQUEST_URI'] ) ? (string) strtok( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' ) : '' ),
 					'object'   => $ajax ? 0 : get_queried_object_id(),
-					'role'     => is_user_logged_in() ? 'user' : 'guest',
+					// 4.0.2: per account, not per "logged in": a page load runs the main query as the viewer, which
+					// includes private products for a shop manager (and own private products for anyone), so one user's
+					// counts must not be served to another.
+					'role'     => is_user_logged_in() ? 'user-' . get_current_user_id() : 'guest',
 					'lang'     => determine_locale(),
 					'currency' => function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : '',
 				)

@@ -2239,13 +2239,13 @@ function wpfIsThriveEditor() {
 				var html = '';
 				if(jQuery('.wpfSlugWrapper').length > 0){
 					if( !jQuery('.wpfSlugWrapper .wpfSlug[data-slug="'+$slug+'"]').length > 0 ) {
-						html += '<div class="wpfSlug" data-slug="'+$slug+'" data-get-attribute="'+$getAttr+'" data-filter-type="'+$filterType+'"><div class="wpfSlugTitle">'+wpfEscHtml($label)+'</div><div class="wpfSlugDelete">x</div></div>';
+						html += '<div class="wpfSlug" data-slug="'+wpfEscHtml($slug)+'" data-get-attribute="'+wpfEscHtml($getAttr)+'" data-filter-type="'+wpfEscHtml($filterType)+'"><div class="wpfSlugTitle">'+wpfEscHtml($label)+'</div><div class="wpfSlugDelete">x</div></div>';
 						jQuery('.wpfSlugWrapper').append(html);
 					}
 				}else{
 					if( !jQuery('.wpfSlugWrapper .wpfSlug[data-slug="'+$slug+'"]').length > 0 ) {
 						html += '<div class="wpfSlugWrapper">';
-						html += '<div class="wpfSlug" data-slug="'+$slug+'" data-get-attribute="'+$getAttr+'" data-filter-type="'+$filterType+'"><div class="wpfSlugTitle">'+wpfEscHtml($label)+'</div><div class="wpfSlugDelete">x</div></div>';
+						html += '<div class="wpfSlug" data-slug="'+wpfEscHtml($slug)+'" data-get-attribute="'+wpfEscHtml($getAttr)+'" data-filter-type="'+wpfEscHtml($filterType)+'"><div class="wpfSlugTitle">'+wpfEscHtml($label)+'</div><div class="wpfSlugDelete">x</div></div>';
 						html += '</div>';
 						jQuery('.storefront-sorting').append(html);
 					}
@@ -2547,7 +2547,7 @@ function wpfIsThriveEditor() {
 						_thisObj.setAjaxJScript(existsTermsJS);
 					}
 					if ($wrapperSettings.no_redirect_by_no_products === '1' && pageBlock.length > 0) {
-						block = jQuery('<div><div class="wpfNoProducts">' + $wrapperSettings.text_no_products + '</div></div>');
+						block = jQuery('<div><div class="wpfNoProducts">' + wpfEscHtml($wrapperSettings.text_no_products) + '</div></div>');
 						noProducts = true;
 					} else {
 						_thisObj.filterLoadTypes[_thisObj.currentLoadId] = 'reload';
@@ -3251,7 +3251,8 @@ function wpfIsThriveEditor() {
 				var logic = $filter.attr('data-query-logic') || 'or';
 				var joinDelim = (logic === 'and') ? ',' : '|';
 				frontendOptions[getParams] = options.join(joinDelim);
-				selectedOptions['list'] = [label];
+				// 4.0.2: the list is written into the selected-values bar as markup; the label is text.
+				selectedOptions['list'] = [wpfEscHtml(label)];
 				statistics = [label];
 			}
 		} else { // checkbox
@@ -3260,7 +3261,7 @@ function wpfIsThriveEditor() {
 				var label = jQuery(this).closest('label').text().trim();
 
 				options.push(value);
-				selectedOptions['list'].push(label);
+				selectedOptions['list'].push(wpfEscHtml(label));
 				statistics.push(label);
 			});
 
@@ -3803,7 +3804,8 @@ function wpfIsThriveEditor() {
 	});
 
 	WpfFrontendPage.prototype.fixSelector = (function(selector, defaultSelector) {
-		if (typeof selector == 'undefined' || selector === '') {
+		// 4.0.2: a selector from the settings is passed to jQuery(); one that holds markup would create elements.
+		if (typeof selector != 'string' || selector === '' || selector.indexOf('<') !== -1) {
 			return typeof defaultSelector == 'undefined' ? '' : defaultSelector;
 		}
 		return (selector.search(/\.|#/) === -1) ? '.' + selector.replace(/(\s+)(\w+)/g, ' .$2')	: selector ;

@@ -114,7 +114,9 @@ class WooBeWoo_PF_Importer_Filtereverything_Model extends WooBeWoo_PF_Importer_B
 	}
 
 	private function content( $post ) {
-		$d = maybe_unserialize( $post->post_content );
+		// Their field settings are a serialized array: no objects (runs on storefront requests through redirectLegacy()).
+		$raw = (string) $post->post_content;
+		$d   = is_serialized( $raw ) ? @unserialize( trim( $raw ), array( 'allowed_classes' => false ) ) : $raw; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
 		return is_array( $d ) ? $d : array();
 	}
 

@@ -502,7 +502,7 @@ if ( ! function_exists( 'woobewoo_pf_decode_settings' ) ) {
 		if ( class_exists( 'WooBeWoo_PF_Settings_Model' ) ) {
 			return WooBeWoo_PF_Settings_Model::decode_settings( $raw );
 		}
-		$d = is_array( $raw ) ? $raw : maybe_unserialize( (string) $raw );
+		$d = is_array( $raw ) ? $raw : ( is_serialized( (string) $raw ) ? @unserialize( trim( (string) $raw ), array( 'allowed_classes' => false ) ) : $raw ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- no objects
 		return is_array( $d ) ? $d : array();
 	}
 }

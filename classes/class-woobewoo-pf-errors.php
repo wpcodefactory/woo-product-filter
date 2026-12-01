@@ -60,10 +60,10 @@ class WooBeWoo_PF_Errors {
 			$wpfErrors = array_map( 'htmlspecialchars', array_map( 'stripslashes', array_map( 'trim', $wpfErrors ) ) );
 			if ( ! empty( $wpfErrors ) ) {
 				self::$current = $wpfErrors;
+				// 4.0.2: nothing in the plugin builds ?wpfErrors= links; reflecting it put visitor text into every
+				// post body. Kept for wp-admin notices only (escaped there).
 				if ( is_admin() ) {
 					add_action( 'admin_notices', array( 'WooBeWoo_PF_Errors', 'showAdminErrors' ) );
-				} else {
-					add_filter( 'the_content', array( 'WooBeWoo_PF_Errors', 'appendErrorsContent' ), 99999 );
 				}
 			}
 		}

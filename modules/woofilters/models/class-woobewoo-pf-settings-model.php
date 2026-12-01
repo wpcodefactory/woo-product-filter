@@ -41,7 +41,8 @@ class WooBeWoo_PF_Settings_Model extends WooBeWoo_PF_Model {
 				return $decoded;
 			}
 		}
-		$decoded = maybe_unserialize( $raw );
+		// 4.0.2: no objects, same rule as the meta rows.
+		$decoded = is_serialized( (string) $raw ) ? @unserialize( trim( (string) $raw ), array( 'allowed_classes' => false ) ) : $raw; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged
 		return is_array( $decoded ) ? $decoded : array();
 	}
 

@@ -18,6 +18,8 @@ class WooBeWoo_PF_Meta_Keys_Table extends WooBeWoo_PF_Table {
 		$this->_table = '@__meta_keys';
 		$this->_id    = 'id';
 		$this->_alias = 'wpf_meta_keys';
+		// meta_key values come from filter block settings and postmeta key names: escape every SET value.
+		$this->_escape = true;
 		$this->_addField( 'id', 'text', 'int' )
 			->_addField( 'meta_mode', 'text', 'int' )
 			->_addField( 'meta_key', 'text', 'text' )

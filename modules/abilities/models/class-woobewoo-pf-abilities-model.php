@@ -213,12 +213,15 @@ class WooBeWoo_PF_Abilities_Model extends WooBeWoo_PF_Model {
 			}
 		}
 		if ( ! empty( $input['attributes'] ) && is_array( $input['attributes'] ) ) {
+			// Only product attribute taxonomies (pa_*): any other registered taxonomy would let a visitor resolve term
+			// ids and names of non-public taxonomies and read their slugs back from the returned url.
+			$attrTaxes = function_exists( 'wc_get_attribute_taxonomy_names' ) ? (array) wc_get_attribute_taxonomy_names() : array();
 			foreach ( $input['attributes'] as $tax => $vals ) {
 				$tax = sanitize_key( $tax );
-				if ( ! taxonomy_exists( $tax ) && taxonomy_exists( 'pa_' . $tax ) ) {
+				if ( ! in_array( $tax, $attrTaxes, true ) && in_array( 'pa_' . $tax, $attrTaxes, true ) ) {
 					$tax = 'pa_' . $tax;
 				}
-				if ( ! taxonomy_exists( $tax ) ) {
+				if ( ! in_array( $tax, $attrTaxes, true ) || ! taxonomy_exists( $tax ) ) {
 					continue;
 				}
 				$slugs = array();

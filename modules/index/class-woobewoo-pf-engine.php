@@ -441,7 +441,9 @@ class WooBeWoo_PF_Engine {
 	private function search_sql( $text ) {
 		global $wpdb;
 		$like = '%' . $wpdb->esc_like( $text ) . '%';
-		return $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->posts} ps WHERE ps.ID = " . $this->pid() . " AND (ps.post_title LIKE %s OR ps.post_excerpt LIKE %s OR ps.post_content LIKE %s))", $like, $like, $like ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the interpolated pieces are $wpdb->prepare() fragments, cast integers and our own index table names; nothing comes from the request unprepared
+		// 4.0.2: the description and short description of a password protected product are not public (core's own
+		// search skips them for visitors too), so they never match; its name still does.
+		return $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->posts} ps WHERE ps.ID = " . $this->pid() . " AND (ps.post_title LIKE %s OR (ps.post_password = '' AND (ps.post_excerpt LIKE %s OR ps.post_content LIKE %s))))", $like, $like, $like ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the interpolated pieces are $wpdb->prepare() fragments, cast integers and our own index table names; nothing comes from the request unprepared
 	}
 
 	/**
@@ -548,7 +550,9 @@ class WooBeWoo_PF_Engine {
 			if ( $cols ) {
 				$c = array();
 				foreach ( $cols as $col ) {
-					$c[] = $wpdb->prepare( "$col $op %s", $val ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- column and operator are fixed strings chosen above
+					$cond = $wpdb->prepare( "$col $op %s", $val ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- column and operator are fixed strings chosen above
+					// 4.0.2: descriptions of a password protected product are not public: only its name is searched.
+					$c[]  = 'ps.post_title' === $col ? $cond : "(ps.post_password = '' AND $cond)";
 				}
 				$or[] = "EXISTS (SELECT 1 FROM {$wpdb->posts} ps WHERE ps.ID = $pid AND (" . implode( ' OR ', $c ) . '))';
 			}

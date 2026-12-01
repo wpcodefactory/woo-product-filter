@@ -161,6 +161,11 @@ class WooBeWoo_PF_Links_Model extends WooBeWoo_PF_Model {
 		if ( in_array( $slug, array( 'f', 'page', 'feed', 'embed' ), true ) ) {
 			$slug .= '-link';
 		}
+		// A shopper's free text search, or a pick with no readable words ("filter", "filter-2", ...), gets a random
+		// part: those slugs must not be guessable, or GET wpf/v1/short-links/<slug> hands other shoppers' searches out.
+		if ( isset( $params['q'] ) || 'filter' === $slug ) {
+			$slug = substr( $slug, 0, 50 ) . '-' . strtolower( wp_generate_password( 8, false, false ) );
+		}
 		return $slug;
 	}
 

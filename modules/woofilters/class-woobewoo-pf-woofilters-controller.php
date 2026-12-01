@@ -947,7 +947,8 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 							if ( isset( $termsById[ $termId ] ) ) {
 								$term     = $termsById[ $termId ];
 								// 4.0.2: entities decoded and tags stripped first; the storefront script writes this name back into the page.
-								$termName = esc_attr( wp_strip_all_tags( html_entity_decode( (string) $term->name, ENT_QUOTES, 'UTF-8' ) ) );
+								// 4.0.2: double_encode, so a double-encoded name cannot come back as markup after the browser decodes the attribute.
+								$termName = htmlspecialchars( wp_strip_all_tags( html_entity_decode( (string) $term->name, ENT_QUOTES, 'UTF-8' ) ), ENT_QUOTES, 'UTF-8', true );
 								$termSlug = esc_attr( $term->slug );
 
 								$optionsHtml[ $level ] .= '<option data-term-name="' . $termName . '" ' .

@@ -394,14 +394,18 @@ class WooBeWoo_PF_Frame {
 		if ( $mod && $this->checkPermissions( $this->_mod, $this->_action ) ) {
 			switch ( WooBeWoo_PF_Req::getVar( 'reqType' ) ) {
 				case 'ajax':
-					add_action( 'wp_ajax_' . $this->_action, array( $mod->getController(), $this->_action ) );
+					// Call the handler without arguments: do_action() passes '' as the first argument, which
+					// silently overrode optional parameters such as Meta_Controller::woobewoo_pf_do_meta_indexing( $realAjax = true ).
+					$controller = $mod->getController();
+					$method     = $this->_action;
+					$callback   = function () use ( $controller, $method ) {
+						return $controller->$method();
+					};
+					add_action( 'wp_ajax_' . $this->_action, $callback );
 					$noprivActions = array( 'woobewoo_pf_filters_frontend', 'saveStatistics' );
 
 					if ( in_array( $this->_action, $noprivActions ) ) {
-						add_action(
-							'wp_ajax_nopriv_' . $this->_action,
-							array( $mod->getController(), $this->_action )
-						);
+						add_action( 'wp_ajax_nopriv_' . $this->_action, $callback );
 					}
 					break;
 				default:

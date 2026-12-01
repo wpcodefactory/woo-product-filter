@@ -50,6 +50,10 @@ abstract class WooBeWoo_PF_Table {
 	 * Escape data before action
 	 */
 	protected $_escape = false;
+	/**
+	 * String columns escaped in SET even when $_escape is off (callers pre-escape the others).
+	 */
+	protected $_escapeFields = array();
 
 	protected $_limitFrom = '';
 	protected $_limitTo   = '';
@@ -444,7 +448,7 @@ abstract class WooBeWoo_PF_Table {
 								$res .= $k . ' = ' . $val . ' ' . $delim . ' ';
 								break;
 							default:
-								$res .= $k . ' = \'' . $this->_quoted( $val, $escape ) . '\' ' . $delim . ' ';
+								$res .= $k . ' = \'' . $this->_quoted( $val, $escape || in_array( $k, $this->_escapeFields, true ) ) . '\' ' . $delim . ' ';
 								break;
 						}
 					} else {
