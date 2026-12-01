@@ -3588,9 +3588,11 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 			}
 			$termId      = isset( $filterItem->term_id ) ? $filterItem->term_id : '';
 			$style       = '';
-			$displayName = WooBeWoo_PF_Dispatcher::applyFilters( 'getItemDisplayName', empty( $filterItem->name_label ) ? $filterItem->name : $filterItem->name_label, $filterItem );
+			// 4.0.2: the name of a term or of a product author (a user's display name, which any account can set) is
+			// text; only a custom label set in the admin may carry markup.
+			$displayName = WooBeWoo_PF_Dispatcher::applyFilters( 'getItemDisplayName', empty( $filterItem->name_label ) ? esc_html( (string) $filterItem->name ) : $filterItem->name_label, $filterItem );
 
-			$addAttrs = $menuMode ? ' data-link="' . get_term_link( $termId, 'product_cat' ) . '"' : '';
+			$addAttrs = $menuMode ? ' data-link="' . esc_url( get_term_link( $termId, 'product_cat' ) ) . '"' : '';
 
 			$hasChildren = ! empty( $filterItem->children );
 
@@ -3630,14 +3632,14 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 					}
 					$html .=
 						'<option data-term-name="' . esc_attr( $name ) .
-						'" value="' . $termId .
+						'" value="' . esc_attr( $termId ) .
 						'" data-term-slug="' . esc_attr( $slug ) .
-						'" data-count="' . $count .
-						'" data-term-id="' . $termId .
+						'" data-count="' . (int) $count .
+						'" data-term-id="' . esc_attr( $termId ) .
 						'" data-slug="' . esc_attr( $slug ) .
 						'" ' . $selected .
-						' data-img="' . $img .
-						'"' . $addAttrs . '>' . $pre . $displayName . ' ' . $countHtml . '</option>';
+						' data-img="' . esc_url( $img ) .
+						'"' . $addAttrs . '>' . $pre . wp_strip_all_tags( $displayName ) . ' ' . $countHtml . '</option>';
 				}
 				if ( $hasChildren && ! $loadViaAjax ) {
 					$tmpPre = ( $isHierarchical && ! $hideAllParent ) ? $pre . '&nbsp;&nbsp;&nbsp;' : $pre;

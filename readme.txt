@@ -5,7 +5,7 @@ Tags: product filter, woocommerce product filter, ajax filter, woocommerce filte
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -208,6 +208,9 @@ This plugin may communicate with the following third-party services:
 
 == Changelog ==
 
+= 4.0.2 - 01/12/2026 =
+* Fix - Security - Classic engine: the names shown in Author blocks (a user's display name) and in term blocks are escaped in the option text as well as in the attributes, and the storefront script follows a link from the markup only when it is an http(s) or same-site address. Reported through Wordfence.
+
 = 4.0.1 - 24/11/2026 =
 * Fix - /llms.txt: the plugin answered that address on every site and, when it did, crashed with "Class WooBeWoo_PF_Readiness_Model not found" (the model is not loaded on the storefront); `?wpf_llms=1` on any URL reached the same handler and returned a 500. The plugin now serves /llms.txt only when the owner created one in Help > AI readiness and no real file or other plugin (Rank Math, Yoast, AIOSEO, Elementor) already serves it; the handler answers only the /llms.txt path; filter `woobewoo_pf_serve_llms`. Rewrite rules are refreshed on update so the old rule is gone. Thanks to jfkonde for the report.
 * Fix - Automatic switch of classic filters to the 4.0 engine on update is off by default (`woobewoo_pf_engine_autoswitch`): a switched filter answers some classic links differently (comma links, backorders, price bounds, sort ties). Owners switch per filter from the Filters screen, with the preview.
@@ -269,6 +272,9 @@ This plugin may communicate with the following third-party services:
 [See the changelog for all versions](https://plugins.svn.wordpress.org/woo-product-filter/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 4.0.2 =
+Security fix for the Classic engine's Author block (names are escaped everywhere, links from the markup must be http(s)). Update recommended.
 
 = 4.0.1 =
 Fixes a fatal error on /llms.txt and on any URL with ?wpf_llms=1 (4.0.0, sites without the Pro plugin) and stops the plugin taking over /llms.txt from Rank Math, Yoast or AIOSEO. Automatic switch of classic filters to the 4.0 engine is now off by default. Includes security fixes. Update right away.

@@ -536,7 +536,7 @@ function wpfIsThriveEditor() {
 			loaderEnable  = Number(settings.settings.filter_loader_icon_onload_enable),
 			isButton = ( mainWrapper.find('.wpfFilterButton').length > 0 ),
 			isCheckbox = _this.attr('type') == 'checkbox',
-			redirectLink = isCheckbox ? _this.closest('li' ).attr('data-link') : _this.find('option:selected').attr('data-link');
+			redirectLink = _thisObj.safeLink(isCheckbox ? _this.closest('li' ).attr('data-link') : _this.find('option:selected').attr('data-link'));
 
 		if (typeof redirectLink !== 'undefined' && isCheckbox) {
 			var filter = _this.closest('.wpfFilterWrapper');
@@ -1381,6 +1381,21 @@ function wpfIsThriveEditor() {
 	 *
 	 * @version 3.3.0
 	 */
+	/**
+	 * 4.0.2: a link read from the markup (data-link, the redirect page) is followed only when it is an http(s) or a
+	 * same-site address; anything else (javascript:, data:, ...) is ignored.
+	 */
+	WpfFrontendPage.prototype.safeLink = (function (link) {
+		if (typeof link !== 'string') {
+			return undefined;
+		}
+		var t = link.replace(/^[\s\u0000-\u001f]+/, '');
+		if (/^(https?:)?\/\//i.test(t) || /^[\/?#.]/.test(t) || /^[a-z0-9][a-z0-9.-]*\//i.test(t)) {
+			return t;
+		}
+		return undefined;
+	});
+
 	WpfFrontendPage.prototype.filtering = (function ($filterWrapper, clearAll, redirectLink, onlyRecalcFilter) {
 		var _thisObj = this.$obj;
 		_thisObj.chageRangeFieldWidth();
@@ -1677,7 +1692,10 @@ function wpfIsThriveEditor() {
 						var requestData =_thisObj.getAjaxRequestData($filtersDataBackend, $queryVars, $filterSettings, $generalSettings, $shortcodeAttr, $woocommerceSettings);
 						wpfDoActionsAfterLoad(_thisObj.filteringId, -1, requestData);
 					}
-					var redLink = (redirectTerm ? redirectLink : $filterWrapper.data('redirect-page-url'));
+					var redLink = _thisObj.safeLink(redirectTerm ? redirectLink : $filterWrapper.data('redirect-page-url'));
+					if (typeof redLink === 'undefined') {
+						return;
+					}
 					jQuery(location).attr('href', redLink + (redLink.indexOf('?') == -1 ? '?' : '&') + queryString + '&redirect');
 				}
 			} else {
