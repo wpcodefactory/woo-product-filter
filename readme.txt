@@ -208,6 +208,8 @@ This plugin may communicate with the following third-party services:
 
 = 4.0.2 - 01/12/2026 =
 * Fix - Security - Classic engine: the names shown in Author blocks (a user's display name) and in term blocks are escaped in the option text as well as in the attributes, entity-encoded markup in a name is stripped before it is printed, the storefront script writes names back as text and follows a link from the markup only when it is an http(s) or same-site address. Reported through Wordfence.
+* Fix - Security - Classic engine AJAX counts: the temporary table names built from URL parameter names are cleaned to letters, digits and "_" in every SQL statement, parameter names are matched literally, and custom attribute names may no longer contain ".". Reported through Patchstack.
+* Fix - Security - Hardening from a full code review: names and attribute labels escaped in the classic and Pro swatch markup, names written back as text by the storefront script, admin links that run on the storefront carry their own nonce, engine switching needs the administrator capability.
 
 = 4.0.1 - 24/11/2026 =
 * Fix - /llms.txt: the plugin answered that address on every site and, when it did, crashed with "Class WooBeWoo_PF_Readiness_Model not found" (the model is not loaded on the storefront); `?wpf_llms=1` on any URL reached the same handler and returned a 500. The plugin now serves /llms.txt only when the owner created one in Help > AI readiness and no real file or other plugin (Rank Math, Yoast, AIOSEO, Elementor) already serves it; the handler answers only the /llms.txt path; filter `woobewoo_pf_serve_llms`. Rewrite rules are refreshed on update so the old rule is gone. Thanks to jfkonde for the report.
@@ -272,7 +274,7 @@ This plugin may communicate with the following third-party services:
 == Upgrade Notice ==
 
 = 4.0.2 =
-Security fix for the Classic engine's Author block (names are escaped everywhere, links from the markup must be http(s)). Update recommended.
+Security release: fixes an SQL injection in the Classic engine's AJAX counts and a stored XSS in the Author block, plus hardening from a full code review. Update right away.
 
 = 4.0.1 =
 Fixes a fatal error on /llms.txt and on any URL with ?wpf_llms=1 (4.0.0, sites without the Pro plugin) and stops the plugin taking over /llms.txt from Rank Math, Yoast or AIOSEO. Automatic switch of classic filters to the 4.0 engine is now off by default. Includes security fixes. Update right away.

@@ -3669,7 +3669,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		}
 		if (
 			taxonomy_exists( $taxonomy ) ||
-			preg_match( '/^[A-Za-z0-9_.%\-]{1,200}$/', $taxonomy )
+			preg_match( '/^[A-Za-z0-9_%\-]{1,200}$/', $taxonomy ) // 4.0.2: no "." (a regular expression wildcard)
 		) {
 			return $taxonomy;
 		}
@@ -3842,26 +3842,27 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 			if ( empty( $differentLogic ) || ( isset( $differentLogic[ $index ] ) && $differentLogic[ $index ] === $taxonomy ) ) {
 
 				switch ( $taxonomy ) {
+					// 4.0.2: every name is quoted into the pattern; the category and brand wildcards cross only name characters.
 					case 'product_cat':
-						$blocks[ $taxonomy ][] = 'wpf_filter_cat.*?_' . $index;
+						$blocks[ $taxonomy ][] = 'wpf_filter_cat[A-Za-z0-9_]*?_' . preg_quote( (string) $index, '/' );
 						break;
 
 					case 'product_tag':
-						$blocks[ $taxonomy ][] = 'product_tag_' . $index;
+						$blocks[ $taxonomy ][] = 'product_tag_' . preg_quote( (string) $index, '/' );
 						break;
 
 					case 'pwb-brand':
-						$blocks[ $taxonomy ][] = 'wpf_filter_pwb.*?_' . $index;
+						$blocks[ $taxonomy ][] = 'wpf_filter_pwb[A-Za-z0-9_]*?_' . preg_quote( (string) $index, '/' );
 						break;
 
 					default:
 						if ( 0 === strpos( $taxonomy, 'flocal-' ) || 0 === strpos( $taxonomy, 'fmeta-' ) || 0 === strpos( $taxonomy, 'acf-' ) ) {
-							$blocks[ $taxonomy ][] = $taxonomy;
-							$blocks[ $taxonomy ][] = $taxonomy . '_' . $index;
+							$blocks[ $taxonomy ][] = preg_quote( $taxonomy, '/' );
+							$blocks[ $taxonomy ][] = preg_quote( $taxonomy . '_' . $index, '/' );
 						} else {
-							$pattern               = 'wpf_filter_' . preg_replace( '/^pa_/', '', $taxonomy );
+							$pattern               = preg_quote( 'wpf_filter_' . preg_replace( '/^pa_/', '', $taxonomy ), '/' );
 							$blocks[ $taxonomy ][] = $pattern;
-							$blocks[ $taxonomy ][] = $pattern . '_' . $index;
+							$blocks[ $taxonomy ][] = $pattern . preg_quote( '_' . $index, '/' );
 						}
 
 						break;
@@ -3881,6 +3882,11 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		if ( ! empty( $blocks ) ) {
 
 			foreach ( $urlQuery as $param => $value ) {
+				// 4.0.2: a parameter name becomes part of a temporary table name; only letters (any script), digits, "_",
+				// "-" and "%" are taken (parse_str() decodes "%60" and the like into the name).
+				if ( ! preg_match( '/^[\p{L}\p{N}_%\-]+$/u', (string) $param ) ) {
+					continue;
+				}
 
 				foreach ( $blocks as $taxanomy => $patterns ) {
 
@@ -3905,11 +3911,16 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 	 * @version 3.4.7
 	 */
 	public function createTemporaryTable( $table, $sql, $postfix = '' ) {
-		if ( '' !== $postfix ) {
-			$table .= '_' . str_replace( '-', '_', trim( $postfix ) );
+		$table = (string) $table;
+		$raw   = $table;
+		if ( '' !== (string) $postfix ) {
+			$raw   .= '_' . trim( (string) $postfix );
+			$table .= '_' . WooBeWoo_PF_Db::sanitizeIdentifier( str_replace( '-', '_', trim( (string) $postfix ) ) );
 		}
 
-		$resultTable = WooBeWoo_PF_Db::sanitizeIdentifier( $table );
+		// 4.0.2: only this identifier ever reaches SQL (DROP, CREATE and the name callers query). Before, DROP and CREATE
+		// used the raw name, which carries a URL parameter name from the request (the postfix).
+		$resultTable = self::tempTableIdentifier( $table, $raw );
 		if ( '' === $resultTable ) {
 			return false;
 		}
@@ -3956,17 +3967,36 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 			WooBeWoo_PF_Db::query( 'SET SESSION sql_require_primary_key=0' );
 		}
 
-		if ( ! WooBeWoo_PF_Db::query( "DROP TEMPORARY TABLE IF EXISTS `{$table}`" ) ) {
+		if ( ! WooBeWoo_PF_Db::query( "DROP TEMPORARY TABLE IF EXISTS `{$resultTable}`" ) ) {
 			return false;
 		}
 
-		if ( WooBeWoo_PF_Db::query( "CREATE TEMPORARY TABLE IF NOT EXISTS `{$table}` (index my_pkey (id)) AS {$sql}", true ) === false ) {
-			$resultTable = '(' . $sql . ')';
+		$created = $resultTable;
+		if ( WooBeWoo_PF_Db::query( "CREATE TEMPORARY TABLE IF NOT EXISTS `{$created}` (index my_pkey (id)) AS {$sql}", true ) === false ) {
+			$created = '(' . $sql . ')';
 		}
 
-		$this->tempTables[ $table ] = $resultTable;
+		$this->tempTables[ $table ] = $created;
 
-		return $resultTable;
+		return $created;
+	}
+
+	/**
+	 * A temporary table name made of [A-Za-z0-9_] only, at most 64 characters. When cleaning changed the name (a
+	 * non-Latin or unusual parameter name), a short hash of the original keeps two different names apart.
+	 *
+	 * @since 4.0.2
+	 */
+	public static function tempTableIdentifier( $table, $raw = '' ) {
+		$safe = WooBeWoo_PF_Db::sanitizeIdentifier( $table );
+		if ( '' === $safe ) {
+			return '';
+		}
+		$raw = '' === (string) $raw ? (string) $table : (string) $raw;
+		if ( $safe !== $raw || strlen( $safe ) > 64 ) {
+			$safe = substr( $safe, 0, 55 ) . '_' . substr( md5( $raw ), 0, 8 );
+		}
+		return $safe;
 	}
 
 	/**
