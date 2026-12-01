@@ -27,7 +27,7 @@ https://www.youtube.com/watch?v=1Ptzi1n1W-A
 
 Version 4.0 is the biggest release in the plugin's history: a new setup, a new storefront, a new search engine under the hood and a new admin. Your 3.x filters keep working exactly as before until you switch them over.
 
-* **One click smart setup.** It scans your catalogue (sizes, colours, brands, prices, stock, ratings), guesses your kind of store and switches on the filters stores like yours use. Every suggestion says why, what to watch out for, and how many of your products have the value. Seven short steps, a live preview on your own shop, nothing goes live until you press Publish.
+* **One click smart setup.** It scans your catalog (sizes, colors, brands, prices, stock, ratings), guesses your kind of store and switches on the filters stores like yours use. Every suggestion says why, what to watch out for, and how many of your products have the value. Seven short steps, a live preview on your own shop, nothing goes live until you press Publish.
 * **A real phone drawer.** On phones the filter opens as a bottom sheet from a "Filters (3)" button, with picked choices as chips and a "Show 128 results" button that counts as you tap. It can offer "Use your last filters again?" on the next visit, saved on the shopper's phone only.
 * **A fast new engine.** A facet index answers every result and every count, so repeat requests come back in about 10 to 18 ms, even at 100,000 products. At 10,000 products a full shop page loads 1.2 to 2.7 times faster than with the 3.x engine. Real numbers and the test machine are published in the plugin (`benchmarks/RESULTS.md`).
 * **A lighter storefront.** Plain JavaScript with no jQuery, live counts, chips, a price slider with a price histogram, swatches and size squares, and a Back button that works without reloading the page. Checked with axe-core, with a built-in WCAG 2.2 AA report for each filter.
@@ -40,21 +40,19 @@ Version 4.0 is the biggest release in the plugin's history: a new setup, a new s
 
 Of the WooCommerce filter plugins on wordpress.org with 50,000+ active installations, Product Filter by WBW has the highest rating, the highest share of 5 star reviews and the lowest share of 1 star reviews.
 
-| Plugin | Rating | Reviews | 5 star | 1 star | Active installs |
-|---|---|---|---|---|---|
-| **Product Filter for WooCommerce by WBW** | **4.8** | 325 | **92%** | **3%** | 50,000+ |
-| Advanced AJAX Product Filters (BeRocket) | 4.7 | 387 | 88% | 5% | 50,000+ |
-| HUSKY – Products Filter (WOOF) | 4.6 | 337 | 85% | 6% | 80,000+ |
-| Filter Everything | 4.6 | 154 | 87% | 8% | 50,000+ |
-| YITH WooCommerce Ajax Product Filter | 3.5 | 98 | 58% | 32% | 70,000+ |
+* **Product Filter for WooCommerce by WBW**: 4.8 stars from 325 reviews, 92% five star, 3% one star, 50,000+ active installs
+* Advanced AJAX Product Filters (BeRocket): 4.7 from 387 reviews, 88% five star, 5% one star, 50,000+
+* HUSKY – Products Filter (WOOF): 4.6 from 337 reviews, 85% five star, 6% one star, 80,000+
+* Filter Everything: 4.6 from 154 reviews, 87% five star, 8% one star, 50,000+
+* YITH WooCommerce Ajax Product Filter: 3.5 from 98 reviews, 58% five star, 32% one star, 70,000+
 
 Figures from each plugin's wordpress.org page on 23 November 2026.
 
 = Every filter a shop needs, in Free =
 
 * **Price** – a slider that reads your real lowest and highest price, with a histogram of where your products sit and boxes to type a number. [Video: price filter](https://www.youtube.com/watch?v=45gwcR7d6Mw)
-* **Attributes** – size, colour, material or any attribute you made, as chips, tick boxes, dropdowns, swatches or size squares. [Video: any attribute](https://www.youtube.com/watch?v=v6IFmTIyKQc)
-* **Colour swatches** – a colour or a picture per value, found automatically from the name (English, German, French, Spanish and Italian) or from the first product picture. [Video: swatches and looks](https://www.youtube.com/watch?v=NWJQUwUQTQE)
+* **Attributes** – size, color, material or any attribute you made, as chips, tick boxes, dropdowns, swatches or size squares. [Video: any attribute](https://www.youtube.com/watch?v=v6IFmTIyKQc)
+* **Color swatches** – a color or a picture per value, found automatically from the name (English, German, French, Spanish and Italian) or from the first product picture. [Video: swatches and looks](https://www.youtube.com/watch?v=NWJQUwUQTQE)
 * **Brands** – the WooCommerce Brands taxonomy or your own brand attribute, with logos as a list or as tiles. [Video: brand filter](https://www.youtube.com/watch?v=dGoIZGQH4k0)
 * **Categories and tags** – straight from WooCommerce, with counts. [Video: category and tag](https://www.youtube.com/watch?v=SU3r8dajUgk)
 * **Rating** – one short row from "1+ ★" to "5 ★", with the number of products for each. [Video: rating filter](https://www.youtube.com/watch?v=52v08J1Y4-0)
@@ -81,7 +79,7 @@ Figures from each plugin's wordpress.org page on 23 November 2026.
 
 = Found by Google, ready for AI shoppers =
 
-AI assistants are becoming a new way to shop. Product Filter 4.0 makes your catalogue easy for them to read and to filter, and tells you what to fix.
+AI assistants are becoming a new way to shop. Product Filter 4.0 makes your catalog easy for them to read and to filter, and tells you what to fix.
 
 
 * **Clean links**, **canonical** and **noindex** on filtered pages, so you do not end up with thousands of thin duplicate pages. [Video: clean URLs](https://www.youtube.com/watch?v=acI21hxi1l8)
@@ -107,7 +105,7 @@ More on the [WBW YouTube channel](https://www.youtube.com/channel/UCgbUJVuGstKGZ
 
 = Free and Pro =
 
-Everything above is in the free plugin. [Product Filter Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter) adds more for bigger stores, such as up to four colours per swatch, saved searches and "notify me", statistics and the AI and agents screen, with a first reply from support within one business day.
+Everything above is in the free plugin. [Product Filter Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter) adds more for bigger stores, such as up to four colors per swatch, saved searches and "notify me", statistics and the AI and agents screen, with a first reply from support within one business day.
 
 = Support =
 
@@ -140,7 +138,7 @@ No. Filters made before 4.0 keep running on the classic 3.x engine, with the sam
 
 = How does the one click setup choose my filters? =
 
-It scans your catalogue: how many products have a value for each attribute (the fill rate), how many choices each one has, prices, stock, ratings, brands and sale. A filter is suggested when more than 60% of your products have a value and there are at least two choices. The order follows what stores of your kind usually use. Every card tells you why, what to watch out for, and how many of your products have the value; the percent shown is a typical starting value for your kind of store, not a measurement of your store.
+It scans your catalog: how many products have a value for each attribute (the fill rate), how many choices each one has, prices, stock, ratings, brands and sale. A filter is suggested when more than 60% of your products have a value and there are at least two choices. The order follows what stores of your kind usually use. Every card tells you why, what to watch out for, and how many of your products have the value; the percent shown is a typical starting value for your kind of store, not a measurement of your store.
 
 = Will it work with my theme or page builder? =
 
@@ -148,7 +146,7 @@ It works with classic and block themes, and has its own element or block for Gut
 
 = Will it slow down my shop? =
 
-The 4.0 engine reads from a prepared index instead of searching your products on every click, and it keeps counts in cache until a product changes. On our published test machine, repeat requests take about 10 to 18 ms at every catalogue size up to 100,000 products. The index updates itself when a product, price or stock changes; you can rebuild it in one click from Speed and SEO.
+The 4.0 engine reads from a prepared index instead of searching your products on every click, and it keeps counts in cache until a product changes. On our published test machine, repeat requests take about 10 to 18 ms at every catalog size up to 100,000 products. The index updates itself when a product, price or stock changes; you can rebuild it in one click from Speed and SEO.
 
 = Will filtered pages create duplicate content in Google? =
 
@@ -172,7 +170,7 @@ Open **Speed and SEO → Help → Run the check**: it finds your product grid an
 
 = The plugin is not in my language. What can I do? =
 
-Help translate it on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/woo-product-filter/). Translators of a language we do not support yet get a free Pro licence; [see how](https://woobewoo.com/documentation/translate-plugin-and-get-pro-version-for-free/).
+Help translate it on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/woo-product-filter/). Translators of a language we do not support yet get a free Pro license; [see how](https://woobewoo.com/documentation/translate-plugin-and-get-pro-version-for-free/).
 
 = Where do I report security bugs found in this plugin? =
 
@@ -198,7 +196,7 @@ This plugin may communicate with the following third-party services:
 2. Filtering on a real shop: chips, live counts and a clean link for every combination, without a page reload.
 3. The phone drawer: a bottom sheet with chips and a "Show 3 results" button that counts as shoppers tap.
 4. Every suggested filter says why, what to watch out for, and how many of your products have the value.
-5. Pick a look as a picture, not a setting name: Clean, Chips, Swatches or Compact, in your theme's colours.
+5. Pick a look as a picture, not a setting name: Clean, Chips, Swatches or Compact, in your theme's colors.
 6. Phones get their own step: drawer, button text, count on the button, chips and "remember the last filters".
 7. The new builder: blocks on the left, settings in plain words in the middle, your live shop on the right.
 8. Speed and SEO: index health, counts cache, clean links, canonical and noindex, and a speed limit for crawlers.
@@ -221,7 +219,7 @@ This plugin may communicate with the following third-party services:
 * Fix - 4.0 engine: the category description no longer disappears on filtered category pages.
 * Fix - 4.0 engine: choices with no products are hidden after a live update also when they show as chips or tabs.
 * Fix - 4.0 engine: choices in non-Latin alphabets (Hebrew, Greek, Cyrillic) get unique HTML ids.
-* Fix - Index health counted only catalogue-visible products, so shops with hidden products stayed at "Needs a rebuild" after a full rebuild.
+* Fix - Index health counted only catalog-visible products, so shops with hidden products stayed at "Needs a rebuild" after a full rebuild.
 * Fix - The plugin now loads when WordPress cron runs from PHP CLI (a system cron calling wp-cron.php), so background index jobs run.
 * Fix - Engine switch check: it now reads every block (it skipped them all), flags blocks the 4.0 engine drops or draws differently (a second block on the same taxonomy, a slider on an attribute, parent categories in "Only these choices"), and no longer counts untouched 3.x defaults as changes. The builder shows "Recommended" for the 4.0 engine only when nothing would be lost. Thanks to @balvan64 for the detailed report.
 * Fix - Filters that 4.0.0 switched to the 4.0 engine on its own and that now work differently are listed in a notice (Dashboard, Plugins and Product Filter screens) with what changed, "Switch back to Classic" (restores the filter as it was before the update; later changes stay in History) and "Keep 4.0".
@@ -238,14 +236,14 @@ This plugin may communicate with the following third-party services:
 
 * Add - One click smart setup wizard in seven steps (Welcome, Filters, Look, Phone, Place, Speed and SEO, Publish) with a live preview of the draft on the real shop page, desktop and phone, and "View on my shop" in a new tab that updates as you change things.
 * Add - Filter suggestions per store type, each with why, watch out, fill rate and a typical-for-your-store percent; the scan runs in batches and never times out.
-* Add - Storefront engine 4.0: plain JavaScript (no jQuery, jQuery UI, ion.rangeSlider or Font Awesome), live counts, chips, Clear all, pretty links with a Back button that never reloads, keyboard swatches and squares, price slider on native range inputs with a price histogram, look presets and accent colour, pages, "Show more" or infinite scroll.
+* Add - Storefront engine 4.0: plain JavaScript (no jQuery, jQuery UI, ion.rangeSlider or Font Awesome), live counts, chips, Clear all, pretty links with a Back button that never reloads, keyboard swatches and squares, price slider on native range inputs with a price histogram, look presets and accent color, pages, "Show more" or infinite scroll.
 * Add - Facet index: one row per product and per variation, prices per currency, kept fresh on product, stock and term changes, rebuilt in the background; AND between blocks and OR or AND inside a block, variation aware matching and stock, results and counts cached by index version. No temporary tables, no PHP session, full page caches work.
 * Add - Phone drawer: sticky "Filters (N)" button, bottom sheet with chips, "Show N results", "Use your last filters again?", focus trap and Escape. Off for filters made before 4.0 until switched on.
 * Add - Version history: a copy on every save (last 30 per filter) with a plain words summary of what changed, and one click Restore.
 * Add - New admin and builder: Filters as cards, a three column builder (blocks, plain words settings, live preview), picture cards for display modes, a "Filter engine" stripe that shows and switches the engine.
 * Add - Switch from another filter: brings over YITH WooCommerce Ajax Product Filter, HUSKY (WOOF), BeRocket AJAX Product Filters, Filter Everything, annasta Filters and the WooCommerce filter widgets and blocks, swaps their placements, redirects their old links and undoes it all in one click.
-* Add - Free blocks: swatches (colour or picture per term, found from the name or the first product picture), WooCommerce Brands with logos, size and weight, stock quantity, new arrivals, products per page, step by step finder, variations as products with an "Only 2 left in 42" badge, dependent filters and per page conditions.
-* Add - Pretty and short links: `/shop/size-42,43/colour-red/price-50-120/` on shop, category, tag and brand pages, `/shop/f/<slug>/` short links and a QR code drawn on your server.
+* Add - Free blocks: swatches (color or picture per term, found from the name or the first product picture), WooCommerce Brands with logos, size and weight, stock quantity, new arrivals, products per page, step by step finder, variations as products with an "Only 2 left in 42" badge, dependent filters and per page conditions.
+* Add - Pretty and short links: `/shop/size-42,43/color-red/price-50-120/` on shop, category, tag and brand pages, `/shop/f/<slug>/` short links and a QR code drawn on your server.
 * Add - Speed and SEO screen: index health with one click rebuild, counts cache, clean links, canonical and noindex on filtered pages, a crawler speed limit with an allow list for AI shoppers, robots.txt rules, an AI shopping readiness score and a one click llms.txt.
 * Add - Structured data on filtered pages (CollectionPage, ItemList, Product offers, BreadcrumbList) and Last-Modified and ETag headers.
 * Add - Abilities API (`woobewoo/facets-list`, `woobewoo/products-filter`), REST `wpf/v1` with an OpenAPI 3.1 file, WooCommerce Store API facets, WP-CLI `wp wpf` commands and developer docs in `docs/`.
