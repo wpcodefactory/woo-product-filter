@@ -226,7 +226,7 @@ class WooBeWoo_PF_Importers_Controller extends WooBeWoo_PF_Controller {
 					'wpf_rival_preview' => 1,
 					'rival'             => $mapper->slug(),
 					'set'               => $setId,
-					'wpfNonce'          => wp_create_nonce( 'woobewoo-pf-save-nonce' ),
+					'wpfNonce'          => wp_create_nonce( 'wpf_rival_preview' ), // 4.0.2: its own action; this URL is a storefront page
 				),
 				wc_get_page_permalink( 'shop' )
 			);
@@ -249,8 +249,9 @@ class WooBeWoo_PF_Importers_Controller extends WooBeWoo_PF_Controller {
 	 * Minimal page with the rival's shortcode and the theme's head/footer, for the preview iframe.
 	 */
 	public function woobewoo_pf_importers_rival_preview() {
-		WooBeWoo_PF_Req::verifyRequest();
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// 4.0.2: a nonce of its own (the master admin nonce never travels in a storefront URL) and the admin capability.
+		$nonce = isset( $_GET['wpfNonce'] ) ? sanitize_text_field( wp_unslash( $_GET['wpfNonce'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'wpf_rival_preview' ) || ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Security check failed.', 'woo-product-filter' ), '', array( 'response' => 403 ) );
 		}
 		$slug   = sanitize_key( (string) WooBeWoo_PF_Req::getVar( 'rival', 'get' ) );

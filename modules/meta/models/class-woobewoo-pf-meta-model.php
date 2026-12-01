@@ -389,7 +389,7 @@ class WooBeWoo_PF_Meta_Model extends WooBeWoo_PF_Model {
 									if ( 5 == $keyType ) {
 										$valuesArr = empty( $values['meta_value'] ) ? false : explode( $woobewoo_pf_meta_separator, $values['meta_value'] );
 									} else {
-										$valuesArr = ( 7 == $keyType ? $values['meta_value'] : maybe_unserialize( $values['meta_value'] ) );
+										$valuesArr = ( 7 == $keyType ? $values['meta_value'] : ( is_serialized( $values['meta_value'] ) ? @unserialize( $values['meta_value'], array( 'allowed_classes' => false ) ) : $values['meta_value'] ) );
 									}
 									if ( is_array( $valuesArr ) ) {
 										++$j;
@@ -764,7 +764,7 @@ class WooBeWoo_PF_Meta_Model extends WooBeWoo_PF_Model {
 				$listIdsO = '';
 				$listIdsI = '';
 				foreach ( $data as $k => $values ) {
-					$valuesArr = maybe_unserialize( $values['meta_value'] );
+					$valuesArr = ( is_serialized( $values['meta_value'] ) ? @unserialize( $values['meta_value'], array( 'allowed_classes' => false ) ) : $values['meta_value'] );
 					if ( is_array( $valuesArr ) ) {
 						if ( $controlBundle ) {
 							$vars = array();

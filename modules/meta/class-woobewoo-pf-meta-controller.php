@@ -19,8 +19,13 @@ class WooBeWoo_PF_Meta_Controller extends WooBeWoo_PF_Controller {
 	 * @version 3.3.0
 	 */
 	public function woobewoo_pf_do_meta_indexing_free() {
-		// 4.0.1: the same nonce as every other admin action; the URL printed on the Settings screen carries it.
-		return $this->woobewoo_pf_do_meta_indexing( true );
+		// 4.0.2: the URL printed on the Settings screen carries a nonce of its own (not the master admin nonce), and
+		// the request still needs the admin capability.
+		$nonce = isset( $_REQUEST['wpfNonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['wpfNonce'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'wpf_cron_indexing' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'woo-product-filter' ) ), 403 );
+		}
+		return $this->woobewoo_pf_do_meta_indexing( false );
 	}
 
 	/**

@@ -560,7 +560,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * On update: switch every classic filter where nothing changes. Once per plugin version.
 	 */
 	public static function maybeAutoSwitch() {
-		if ( ! current_user_can( 'manage_woocommerce' ) || (string) get_option( self::OPT_AUTO ) === WPF_VERSION ) {
+		if ( ! current_user_can( 'manage_options' ) || (string) get_option( self::OPT_AUTO ) === WPF_VERSION ) {
 			return;
 		}
 		update_option( self::OPT_AUTO, WPF_VERSION, true );
@@ -695,7 +695,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * @since 4.0.1
 	 */
 	public static function reviewNotice() {
-		if ( ! current_user_can( 'manage_woocommerce' ) || ! function_exists( 'get_current_screen' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
 			return;
 		}
 		$screen = get_current_screen();
@@ -767,7 +767,7 @@ class WooBeWoo_PF_Engine_Migration {
 	}
 
 	public static function notice() {
-		if ( ! current_user_can( 'manage_woocommerce' ) || ! function_exists( 'get_current_screen' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
 			return;
 		}
 		$screen = get_current_screen();
@@ -859,7 +859,7 @@ class WooBeWoo_PF_Engine_Migration {
 
 	public static function ajax() {
 		check_ajax_referer( self::AJAX );
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Not allowed.', 'woo-product-filter' ) ), 403 );
 		}
 		$op = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '';

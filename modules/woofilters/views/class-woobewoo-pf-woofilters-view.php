@@ -3154,7 +3154,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				' data-query-logic="' . $logicSlug . $notValues .
 				'" data-radio="' . ( 'radio' === $type ? '1' : '0' ) .
 				'" data-taxonomy="' . $attrName .
-				'" data-label="' . ( '' !== $attrLabel ? $attrLabel : $filterNameSlug ) .
+				'" data-label="' . esc_attr( '' !== $attrLabel ? $attrLabel : $filterNameSlug ) .
 				'" data-hide-active="' . ( $hideEmptyActive ? '1' : '0' ) .
 				'" data-show-all="' . ( (int) $show_all_atts ) .
 				'" data-hide-single="' . ( (int) $hideBySingle ) . '"' .
@@ -3631,7 +3631,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 						$this->setFilterCss( '#' . self::$blockId . ' [data-term-id="' . $termId . '"] {' . $style . '}' );
 					}
 					$html .=
-						'<option data-term-name="' . esc_attr( $name ) .
+						'<option data-term-name="' . esc_attr( wp_strip_all_tags( html_entity_decode( (string) $name, ENT_QUOTES, 'UTF-8' ) ) ) .
 						'" value="' . esc_attr( $termId ) .
 						'" data-term-slug="' . esc_attr( $slug ) .
 						'" data-count="' . (int) $count .
