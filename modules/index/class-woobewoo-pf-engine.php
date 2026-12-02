@@ -532,6 +532,8 @@ class WooBeWoo_PF_Engine {
 			return '1 = 1';
 		}
 		$pid   = $this->pid();
+		// 4.0.2: only the name of a password-protected product is public; every other field needs an open product.
+		$open  = "EXISTS (SELECT 1 FROM {$wpdb->posts} pw WHERE pw.ID = $pid AND pw.post_password = '')";
 		$terms = array();
 		foreach ( $words as $word ) {
 			$val = $full ? '(^|[^[:alnum:]_])' . preg_replace( '/([.\\+*?\[^\]$(){}=!<>|:\-#])/', '\\\\$1', $word ) . '([^[:alnum:]_]|$)' : '%' . $wpdb->esc_like( $word ) . '%';
@@ -557,7 +559,7 @@ class WooBeWoo_PF_Engine {
 				$or[] = "EXISTS (SELECT 1 FROM {$wpdb->posts} ps WHERE ps.ID = $pid AND (" . implode( ' OR ', $c ) . '))';
 			}
 			if ( $sku ) {
-				$or[] = $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->postmeta} pk WHERE pk.meta_key = '_sku' AND pk.meta_value $op %s AND (pk.post_id = $pid OR pk.post_id IN (SELECT pv.ID FROM {$wpdb->posts} pv WHERE pv.post_parent = $pid AND pv.post_type = 'product_variation')))", $val ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- operator and alias are fixed strings
+				$or[] = "($open AND " . $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->postmeta} pk WHERE pk.meta_key = '_sku' AND pk.meta_value $op %s AND (pk.post_id = $pid OR pk.post_id IN (SELECT pv.ID FROM {$wpdb->posts} pv WHERE pv.post_parent = $pid AND pv.post_type = 'product_variation')))", $val ) . ')'; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- operator and alias are fixed strings
 			}
 			if ( $taxes || $attrTax ) {
 				$tw = array();
@@ -569,15 +571,15 @@ class WooBeWoo_PF_Engine {
 				if ( $attrTax ) {
 					$tw[] = "tt.taxonomy LIKE 'pa\\_%'";
 				}
-				$or[] = $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id INNER JOIN {$wpdb->terms} tm ON tm.term_id = tt.term_id WHERE tr.object_id = $pid AND (" . implode( ' OR ', $tw ) . ") AND tm.name $op %s)", $val ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- taxonomy list built with prepare(), operator fixed
+				$or[] = "($open AND " . $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id INNER JOIN {$wpdb->terms} tm ON tm.term_id = tt.term_id WHERE tr.object_id = $pid AND (" . implode( ' OR ', $tw ) . ") AND tm.name $op %s)", $val ) . ')'; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- taxonomy list built with prepare(), operator fixed
 			}
 			if ( $meta ) {
 				$in   = implode( ',', array_map( function ( $k ) use ( $wpdb ) {
 					return $wpdb->prepare( '%s', $k );
 				}, $meta ) );
-				$or[] = $exact
+				$or[] = "($open AND " . ( $exact
 					? $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->postmeta} pf WHERE pf.post_id = $pid AND pf.meta_key IN ($in) AND pf.meta_value = %s)", $text ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- key list built with prepare()
-					: $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->postmeta} pf WHERE pf.post_id = $pid AND pf.meta_key IN ($in) AND pf.meta_value $op %s)", $val ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- key list built with prepare(), operator fixed
+					: $wpdb->prepare( "EXISTS (SELECT 1 FROM {$wpdb->postmeta} pf WHERE pf.post_id = $pid AND pf.meta_key IN ($in) AND pf.meta_value $op %s)", $val ) ) . ')'; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- key list built with prepare(), operator fixed
 			}
 			$terms[] = '(' . implode( ' OR ', $or ) . ')';
 		}

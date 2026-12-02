@@ -789,6 +789,10 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 		$clearButtonWord        = ( $showCleanButton && ! empty( $filterSettings['settings']['show_clean_button_word'] ) ) ?
 			woobewoo_pf_translate_string( $filterSettings['settings']['show_clean_button_word'] ) :
 			esc_html__( 'Clear', 'woo-product-filter' );
+		// 4.0.2: a filter saved by the 4.0 builder has no key until the switch is touched; the builder shows it on.
+		if ( ! isset( $filterSettings['settings']['enable_ajax'] ) ) {
+			$filterSettings['settings']['enable_ajax'] = '1';
+		}
 		$enableAjax             = ( ! empty( $filterSettings['settings']['enable_ajax'] ) ) ? $filterSettings['settings']['enable_ajax'] : 0;
 		$forceShowCurrentFilter = ( isset( $filterSettings['settings']['force_show_current'] ) ) ? $filterSettings['settings']['force_show_current'] : 0;
 

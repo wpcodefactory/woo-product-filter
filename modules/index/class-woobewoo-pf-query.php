@@ -513,6 +513,11 @@ class WooBeWoo_PF_Query {
 			return 'pa_' . $key;
 		}
 		if ( taxonomy_exists( $key ) && in_array( 'product', (array) get_taxonomy( $key )->object_type, true ) ) {
+			$t = get_taxonomy( $key );
+			// 4.0.2: internal taxonomies (not public and without an admin screen) are not filter keys.
+			if ( empty( $t->public ) && empty( $t->publicly_queryable ) && empty( $t->show_ui ) ) {
+				return '';
+			}
 			return $key;
 		}
 		return '';
