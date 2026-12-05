@@ -13,15 +13,45 @@ The highest-rated WooCommerce product filter: one click setup, AJAX filters, swa
 
 == Description ==
 
+**[Try the live demo](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=top-demo)** | **[See Product Filter Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=top-pro)**
+
 **Product Filter for WooCommerce reads your products and builds the right filter for your store in one click.** You see it on your real shop page, on desktop and on a phone, before anything goes live. And with 4.0 your filtered shop is ready for AI shopping assistants such as ChatGPT, Claude, Perplexity and Google's AI.
 
-**The highest-rated WooCommerce product filter on wordpress.org: 4.8 out of 5 from 325 reviews.** Free since 2018, with 50,000+ active installations.
+★★★★★ **The highest-rated WooCommerce product filter on wordpress.org: 4.8 out of 5 from 326 reviews.** Free since 2018, with 50,000+ active installations.
 
 #### See it in action
 
 The whole plugin in under three minutes, filmed on a live store with a hundred products.
 
 https://www.youtube.com/watch?v=1Ptzi1n1W-A
+
+Want to click through it yourself? [Open the live demo](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=video-demo): a sample store with 24 products, and nothing to install.
+
+= What store owners say =
+
+> "Most filter plugins have issues. I did not encounter yet 1 with this plugin."
+>
+> **luisacarou**, running WPML, Elementor and WooCommerce. [Read the review](https://wordpress.org/support/topic/excellent-indeed-4/)
+
+> "I've used this plugin for over 2,000 products, and it handled my custom requirements…"
+>
+> **grant512**. [Read the review](https://wordpress.org/support/topic/flexibility-function-is-great/)
+
+> "We use this on our very complex ecommerce seed shop… The filter handles the lot."
+>
+> **appthisway**. [Read the review](https://wordpress.org/support/topic/powerful-plugin-134/)
+
+298 of the 326 ratings are five stars (3 December 2026). [Read all the reviews](https://wordpress.org/support/plugin/woo-product-filter/reviews/).
+
+= Free, and Pro when you need it =
+
+Everything on this page is in the free plugin unless it says Pro. You never need Pro to run a good filter.
+
+* **Free:** the one click setup, the phone drawer, every filter type below, swatches, brands, the fast engine, clean links, version history and the switch from other filter plugins.
+* **Pro adds tools for selling more:** answer pages Google and AI assistants can quote, a plain words bar ("red shoes under $100 in 42"), demand insights, saved searches and alerts, A/B testing, merchandising and priority support.
+* **Pro licenses are lifetime or yearly,** each with a 14-day money-back guarantee.
+
+[Compare Free and Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=free-pro) | [Try the live demo](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=free-pro-demo)
 
 = New in 4.0: rebuilt from the ground up =
 
@@ -36,17 +66,28 @@ Version 4.0 is the biggest release in the plugin's history: a new setup, a new s
 * **Version history.** Every save keeps a copy (the last 30 per filter). Restore any version in one click.
 * **Switch from another filter in one click.** Bring over your filters from YITH WooCommerce Ajax Product Filter, HUSKY (WOOF), BeRocket AJAX Product Filters, Filter Everything, annasta Filters or the WooCommerce filter widgets and blocks, compare them on your real shop, and undo it in one click if you change your mind.
 
+Watch the one click setup:
+
+https://www.youtube.com/watch?v=eGUrboBdJiA
+
 = Why stores choose it =
 
 Of the WooCommerce filter plugins on wordpress.org with 50,000+ active installations, Product Filter by WBW has the highest rating, the highest share of 5 star reviews and the lowest share of 1 star reviews.
 
-* **Product Filter for WooCommerce by WBW**: 4.8 stars from 325 reviews, 92% five star, 3% one star, 50,000+ active installs
-* Advanced AJAX Product Filters (BeRocket): 4.7 from 387 reviews, 88% five star, 5% one star, 50,000+
-* HUSKY – Products Filter (WOOF): 4.6 from 337 reviews, 85% five star, 6% one star, 80,000+
-* Filter Everything: 4.6 from 154 reviews, 87% five star, 8% one star, 50,000+
-* YITH WooCommerce Ajax Product Filter: 3.5 from 98 reviews, 58% five star, 32% one star, 70,000+
+    Plugin                                Rating      5 star   1 star
+    Product Filter by WBW                 4.8 (326)      91%       4%
+    Advanced AJAX Product Filters         4.7 (388)      88%       5%
+    HUSKY Products Filter (WOOF)          4.6 (338)      85%       6%
+    Filter Everything                     4.6 (154)      87%       8%
+    YITH WooCommerce Ajax Product Filter  3.5 (98)       58%      32%
 
-Figures from each plugin's wordpress.org page on 23 November 2026.
+Rating is each plugin's average out of 5, with its number of reviews in brackets. Figures from each plugin's wordpress.org page on 3 December 2026. Active installations: HUSKY 80,000+, YITH 70,000+, the other three 50,000+.
+
+What current lists of WooCommerce filter plugins say:
+
+* **Seahawk**, June 2026: "the best starting point for beginners." [Read the list](https://seahawkmedia.com/woocommerce/best-woocommerce-filter-plugins/)
+* **YayCommerce**, April 2026: "improve product discovery without a steep learning curve." [Read the list](https://yaycommerce.com/best-woocommerce-product-filter-plugins/)
+* **QuadLayers**, April 2026: "another highly feature-rich plugin." [Read the list](https://quadlayers.com/woocommerce-product-filter-plugins/)
 
 = Every filter a shop needs, in Free =
 
@@ -61,6 +102,10 @@ Figures from each plugin's wordpress.org page on 23 November 2026.
 * **Sort by and products per page** – one sort menu (the shop's own dropdown hides itself) and 12, 24 or 48 per page. [Video: sort by](https://www.youtube.com/watch?v=4c2FnCfEtD4)
 * **Text search** inside the filtered results.
 
+The filter types in one video:
+
+https://www.youtube.com/watch?v=BL5dF9O5ZkM
+
 = Built for real shoppers =
 
 * **Variations as products.** A red 42 and a blue 42 can be two cards in the grid, each with its own picture, price and stock, and the product page opens at the size they picked. [Video: variations](https://www.youtube.com/watch?v=b5HmkdJJM8c)
@@ -70,6 +115,10 @@ Figures from each plugin's wordpress.org page on 23 November 2026.
 * **Step by step finder.** One question per step ("Which size do you wear?", "How much do you want to spend?") with counts per answer.
 * **Dependent filters.** Show a block only after a pick in another block, only on some categories, or only when enough products match.
 
+Sidebar, drawer, swatches and chips in under four minutes:
+
+https://www.youtube.com/watch?v=8uAsgVNo0dg
+
 = Works with your theme and your builder =
 
 * A **WooBeWoo Product Filter block** for the block editor and block themes.
@@ -77,10 +126,15 @@ Figures from each plugin's wordpress.org page on 23 November 2026.
 * Placement in the **shop sidebar**, **above the products**, as a **drawer only**, or anywhere with the **[wpf-filters] shortcode**. The setup finds your product grid and checks it can update it. [Video: where should the filter go](https://www.youtube.com/watch?v=nmi3JLBPjFo)
 * Multi-currency prices (WOOCS, WPML, Aelia, CURCY) and Polylang and WPML languages.
 
+= Speed you can check =
+
+Repeat requests come back in about 10 to 18 ms, even at 100,000 products. The numbers and the test machine are published in the plugin (`benchmarks/RESULTS.md`).
+
+https://www.youtube.com/watch?v=MBD-DH7x068
+
 = Found by Google, ready for AI shoppers =
 
 AI assistants are becoming a new way to shop. Product Filter 4.0 makes your catalog easy for them to read and to filter, and tells you what to fix.
-
 
 * **Clean links**, **canonical** and **noindex** on filtered pages, so you do not end up with thousands of thin duplicate pages. [Video: clean URLs](https://www.youtube.com/watch?v=acI21hxi1l8)
 * **Structured data** on filtered pages: CollectionPage, ItemList, Product offers and BreadcrumbList.
@@ -88,6 +142,27 @@ AI assistants are becoming a new way to shop. Product Filter 4.0 makes your cata
 * **AI shopping readiness score** out of 100 with a fix for every failed check, and a one click llms.txt. [Video: can AI agents shop your store](https://www.youtube.com/watch?v=ktcqN5OakEg)
 * **Built for AI agents.** The abilities `woobewoo/facets-list` and `woobewoo/products-filter` are registered with the WordPress Abilities API, served through an MCP endpoint and mirrored as REST endpoints with an OpenAPI 3.1 file, so an assistant can ask "which hoodies in size M are under $50?" and get your real products, prices and stock.
 * The WooCommerce Store API products endpoint carries the filter's facets and counts.
+
+Can AI agents shop your store? Check the score:
+
+https://www.youtube.com/watch?v=ktcqN5OakEg
+
+= What Pro adds =
+
+Pro is an add-on: the free plugin stays installed and active.
+
+* **Answer pages:** landing pages Google and AI assistants can quote, approved by you.
+* **Plain words bar:** shoppers type "red shoes under $100" and get the chips.
+* **Demand insights:** what shoppers asked for and could not find, weekly, with a click heatmap.
+* **Saved searches and alerts:** a daily email, and "notify me" on sold out values.
+* **A/B testing:** two filters, half the shoppers each, carts and orders compared.
+* **Merchandising:** pin, boost and bury products inside filtered results.
+* **More:** up to four colors per swatch, custom field ranges, a year, make and model finder, product feeds, a headless filter API with keys, and AI agents that can create and change your filters.
+* **Priority support** from the developers, with a first reply within one business day.
+
+Pro licenses are lifetime or yearly, for one site, five sites or unlimited sites. Tell us within 14 days of any purchase or renewal and we refund it in full, no questions asked. If you do not renew a yearly license, the plugin keeps working; updates and support stop.
+
+[See Pro and the live demo on woobewoo.com](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=pro-list)
 
 #### Video walkthroughs
 
@@ -101,11 +176,7 @@ More on the [WBW YouTube channel](https://www.youtube.com/channel/UCgbUJVuGstKGZ
 
 = For developers =
 
-`wp wpf` WP-CLI commands (filters, index, cache, diagnostics), REST endpoints under `wpf/v1` with an OpenAPI 3.1 file and a Postman collection, the WooCommerce Store API products endpoint with facets and counts, documented hooks and JavaScript events (`docs/HOOKS.md`, `docs/REST.md`, `docs/JS-EVENTS.md`, `docs/CLI.md`), settings stored as JSON, utf8mb4 tables and a full clean up on uninstall when you switch it on.
-
-= Free and Pro =
-
-Everything above is in the free plugin. [Product Filter Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter) adds more for bigger stores, such as up to four colors per swatch, saved searches and "notify me", statistics and the AI and agents screen, with a first reply from support within one business day.
+WP-CLI commands under `wp wpf` (filters, index, cache, diagnostics), REST endpoints under `wpf/v1` with an OpenAPI 3.1 file and a Postman collection, the WooCommerce Store API products endpoint with facets and counts, documented hooks and JavaScript events (`docs/HOOKS.md`, `docs/REST.md`, `docs/JS-EVENTS.md`, `docs/CLI.md`), settings stored as JSON, utf8mb4 tables and a full clean up on uninstall when you switch it on.
 
 = Support =
 
@@ -128,9 +199,21 @@ To install from a zip file, go to **Plugins → Add New Plugin → Upload Plugin
 
 == Frequently Asked Questions ==
 
+= Can I try it before I install? =
+
+Yes. [Open the live demo](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=faq&utm_campaign=filter&utm_content=faq-demo): a sample store with 24 products where you tap a category, a size and a price, and the counts update with no reload. Nothing to install.
+
 = Is the plugin free? =
 
 Yes. Every filter type, the smart setup, the phone drawer, swatches, brands, clean links, version history and the switch from other filter plugins are free. Pro adds extras for bigger stores; you never need it to run a good filter.
+
+= What does Pro add? =
+
+Pro adds answer pages, the plain words bar, demand insights, saved searches and alerts, A/B testing, merchandising, product feeds and priority support. Licenses are lifetime or yearly, with a full refund within 14 days. [See Product Filter Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=faq&utm_campaign=filter&utm_content=faq-pro).
+
+= Do I need both the free and Pro plugins? =
+
+Yes. Pro is an add-on, so the free plugin stays installed and active.
 
 = I am updating from 3.x. Will my filters change? =
 
@@ -195,14 +278,21 @@ This plugin may communicate with the following third-party services:
 1. One click smart setup: it scans your products, guesses your kind of store and drafts the filter on your real shop page.
 2. Filtering on a real shop: chips, live counts and a clean link for every combination, without a page reload.
 3. The phone drawer: a bottom sheet with chips and a "Show 3 results" button that counts as shoppers tap.
-4. Every suggested filter says why, what to watch out for, and how many of your products have the value.
-5. Pick a look as a picture, not a setting name: Clean, Chips, Swatches or Compact, in your theme's colors.
-6. Phones get their own step: drawer, button text, count on the button, chips and "remember the last filters".
-7. The new builder: blocks on the left, settings in plain words in the middle, your live shop on the right.
-8. Speed and SEO: index health, counts cache, clean links, canonical and noindex, and a speed limit for crawlers.
-9. Ready for AI shoppers: an AI shopping readiness score with a fix for each check, and one switch to let ChatGPT, Claude, Perplexity and Google's AI in.
-10. Version history: every save is a version, restore any of them in one click.
-11. Switch from another filter: bring over YITH, HUSKY (WOOF), BeRocket, Filter Everything, annasta or WooCommerce filters in one click.
+4. How Product Filter compares with the other WooCommerce filter plugins that have 50,000+ active installations: rating, 5 star and 1 star reviews on 3 December 2026.
+5. Rated 4.8 out of 5 from 326 ratings on wordpress.org, 298 of them five stars (3 December 2026).
+6. Pro: the plain words bar. Shoppers type a sentence and the filter picks the chips.
+7. Every suggested filter says why, what to watch out for, and how many of your products have the value.
+8. Pick a look as a picture, not a setting name: Clean, Chips, Swatches or Compact, in your theme's colors.
+9. Phones get their own step: drawer, button text, count on the button, chips and "remember the last filters".
+10. The new builder: blocks on the left, settings in plain words in the middle, your live shop on the right.
+11. Speed and SEO: index health, counts cache, clean links, canonical and noindex, and a speed limit for crawlers.
+12. Ready for AI shoppers: an AI shopping readiness score with a fix for each check, and one switch to let ChatGPT, Claude, Perplexity and Google's AI in.
+13. Version history: every save is a version, restore any of them in one click.
+14. Switch from another filter: bring over YITH, HUSKY (WOOF), BeRocket, Filter Everything, annasta or WooCommerce filters in one click.
+15. Pro: answer pages. A filter combination becomes a page Google and AI assistants can quote, once you approve it.
+16. AI shoppers: an assistant asks for shoes in 42 under $120, uses your filter and gets your real products.
+17. Speed you can check: about 10 to 18 ms for a repeat request, even at 100,000 products.
+18. Pro: A/B testing. Two filters, half the shoppers each, carts and orders compared.
 
 == Changelog ==
 
