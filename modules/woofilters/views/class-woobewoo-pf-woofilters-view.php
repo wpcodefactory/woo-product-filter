@@ -2453,7 +2453,10 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 
 		self::$leer = true;
 		$htmlOpt    = $this->generateTaxonomyOptionsHtml( $users, $userSelectedSlugs, $filter, false, '', $layout, false, $userShowedIds );
-		$type       = $filter['settings']['f_frontend_type'];
+		// 4.0.3: an Author block saved without a display type (3.x imports, hand-made blocks) is a list, as the other
+		// blocks do; before, $wrapperStart and $wrapperEnd stayed undefined for it (PHP warning).
+		$type                                  = $this->getFilterSetting( $settings, 'f_frontend_type', 'list', null, array( 'list', 'dropdown', 'mul_dropdown' ) );
+		$filter['settings']['f_frontend_type'] = $type;
 
 		if ( 'list' === $type ) {
 			$maxHeight = $this->getFilterSetting( $settings, 'f_max_height', 0, true );

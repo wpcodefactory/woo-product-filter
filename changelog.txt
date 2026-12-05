@@ -1,5 +1,16 @@
 == Changelog ==
 
+= 4.0.3 - 06/12/2026 =
+* Fix - Security - A user's display name (and any other text the filter prints) can no longer run as a shortcode when a filter is shown through the Product Filter block, a page builder element or a widget. Reported through Patchstack.
+
+= 4.0.2 - 01/12/2026 =
+* Fix - Security - Classic engine: the names shown in Author blocks (a user's display name) and in term blocks are escaped in the option text as well as in the attributes, entity-encoded markup in a name is stripped before it is printed, the storefront script writes names back as text and follows a link from the markup only when it is an http(s) or same-site address. Reported through Wordfence.
+* Fix - Security - Classic engine AJAX counts: the temporary table names built from URL parameter names are cleaned to letters, digits and "_" in every SQL statement, parameter names are matched literally, and custom attribute names may no longer contain ".". Reported through Patchstack.
+* Fix - Security - Hardening from a full code review: names and attribute labels escaped in the classic and Pro swatch markup, names written back as text by the storefront script, admin links that run on the storefront carry their own nonce, engine switching needs the administrator capability.
+* Fix - Security - Second full code review: filter meta keys escaped in SQL; custom-field and ACF filters accept only the store's own fields on page loads and in AJAX; author names only for sellers; password-protected products are not matched by their description in searches; a search term is not run as a shortcode in filter blocks; the meta re-index AJAX checks its nonce; counts cache per account; the editor and statistics screens show term names as text; Pro price slider values numeric.
+* Fix - Security - 4.0 engine search: a password-protected product is found by its name only, not by its SKU, terms or custom fields. Internal product taxonomies are not filter keys.
+* Fix - Classic filters made in the 4.0 builder update without reloading, as the builder shows, until the switch is changed (they reloaded and did not record statistics).
+
 = 4.0.1 - 24/11/2026 =
 * Fix - /llms.txt: the plugin answered that address on every site and, when it did, crashed with "Class WooBeWoo_PF_Readiness_Model not found" (the model is not loaded on the storefront); `?wpf_llms=1` on any URL reached the same handler and returned a 500. The plugin now serves /llms.txt only when the owner created one in Help > AI readiness and no real file or other plugin (Rank Math, Yoast, AIOSEO, Elementor) already serves it; the handler answers only the /llms.txt path; filter `woobewoo_pf_serve_llms`. Rewrite rules are refreshed on update so the old rule is gone. Thanks to jfkonde for the report.
 * Fix - Automatic switch of classic filters to the 4.0 engine on update is off by default (`woobewoo_pf_engine_autoswitch`): a switched filter answers some classic links differently (comma links, backorders, price bounds, sort ties). Owners switch per filter from the Filters screen, with the preview.
