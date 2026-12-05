@@ -555,7 +555,7 @@ class WooBeWoo_PF_Frontend4 {
 			$seen[ $nb['key'] ] = 1;
 			$nb['index']        = $i;
 			$nb['display']      = self::display_type( $block, $nb['kind'], false, self::setting( $s, 'wbw_style' ) );
-			// One pick only: the builder's "Shoppers can pick more than one" off writes logic=single (and the 3.x radio look).
+			// One pick only: the builder's "Allow multiple selection" off writes logic=single (and the 3.x radio look).
 			$raw                = isset( $block['settings'] ) && is_array( $block['settings'] ) ? $block['settings'] : array();
 			$pickOne            = ( isset( $raw['logic'] ) && 'single' === $raw['logic'] ) || ( isset( $raw['f_frontend_type'] ) && 'radio' === $raw['f_frontend_type'] );
 			// 3.x blocks (no "logic"): on categories and brands the 3.x "list" type is the one-choice radio list.

@@ -157,7 +157,7 @@ return array(
 	'Price thousands separator'                              => 'Show a thousands separator in prices',
 	'WooCommerce product query action priority'              => 'Advanced: product query priority',
 	'Logging'                                                => 'Write a log for support',
-	'Multi select'                                           => 'Shoppers can pick more than one',
+	'Multi select'                                           => 'Allow multiple selection',
 	'Recount products'                                       => 'Update the counts as shoppers pick',
 
 	// Advanced settings card (old Settings screen), labels and help lines.

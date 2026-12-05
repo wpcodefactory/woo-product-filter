@@ -433,7 +433,7 @@
 
 	function renderList() {
 		var html = '';
-		html += '<button type="button" class="wbw-block wbw-block--whole' + ( state.selected === 'filter' ? ' is-editing' : '' ) + '" data-select="filter"><svg class="wbw-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="wbw-block__text"><span class="wbw-block__title">Whole filter</span><span class="wbw-block__spec">Where it shows · Phone · Speed</span></span>' + ( state.selected === 'filter' ? '<span class="wbw-block__state">Editing</span>' : '' ) + '</button>';
+		html += '<button type="button" class="wbw-block wbw-block--whole' + ( state.selected === 'filter' ? ' is-editing' : '' ) + '" data-select="filter"><svg class="wbw-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="wbw-block__text"><span class="wbw-block__title">Filter settings</span><span class="wbw-block__spec">Where it shows · Phone · Speed</span></span>' + ( state.selected === 'filter' ? '<span class="wbw-block__state">Editing</span>' : '' ) + '</button>';
 		html += '<div class="wbw-hr" role="separator"></div>';
 		state.order.forEach( function ( b, i ) {
 			var off = b.settings.f_enable === false || b.settings.f_enable === '0' || b.settings.f_enable === '';
@@ -609,10 +609,10 @@
 	}
 	function engineOffLine( c ) {
 		if ( c.engine4Only && isClassic() ) {
-			return T.engine4Only || 'Works with the 4.0 engine only. Switch the engine at the top of this page to use it.';
+			return T.engine4Only || '4.0 engine only. Switch the engine at the top of this page to use it.';
 		}
 		if ( c.classicOnly && ! isClassic() ) {
-			return T.classicOnly || 'Works with the classic engine only. The 4.0 storefront does not use it.';
+			return T.classicOnly || 'Classic engine only. No effect with the 4.0 engine.';
 		}
 		return '';
 	}
@@ -698,7 +698,7 @@
 			}
 		} );
 		html += '</div>';
-		html += group( 'look', 'Look · pick a picture', true );
+		html += group( 'look', 'Display type', true );
 		html += group( 'phone', 'Phone' );
 		html += group( 'where', 'Where it shows' );
 		html += renderFinder();
@@ -822,7 +822,7 @@
 		html += '</div>';
 
 		var types = S.displayFor[ b.id ] || [ 'list', 'chips', 'dropdown' ];
-		html += '<div class="wbw-card"><span class="wbw-kicker wbw-kicker--pics">Look · pick a picture</span><div role="radiogroup" aria-label="How the choices look" class="wbw-cards wbw-cards--4">';
+		html += '<div class="wbw-card"><span class="wbw-kicker wbw-kicker--pics">Display type</span><div role="radiogroup" aria-label="How the choices look" class="wbw-cards wbw-cards--4">';
 		types.forEach( function ( t ) {
 			html += '<button type="button" class="wbw-pic-btn" role="radio" aria-checked="' + ( cur === t ? 'true' : 'false' ) + '" data-display="' + t + '">' + pic( t, blockName( b ) ) + esc( S.displayTypes[ t ] ? S.displayTypes[ t ].label : t ) + '</button>';
 		} );
