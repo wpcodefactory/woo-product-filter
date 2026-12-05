@@ -36,23 +36,9 @@ add_action(
 					// 4.0.2: WordPress runs do_shortcode() over block output again (the_content and the block widget
 					// filter widget_block_content), and the filter markup carries request values (search term, prefilter).
 					// Square brackets outside <script>/<style> become entities, so nothing from the request is read
-					// as a shortcode; browsers show and decode them unchanged.
-					$parts = preg_split( '#(<(script|style)\b[^>]*>.*?</\2\s*>)#is', (string) $html, -1, PREG_SPLIT_DELIM_CAPTURE );
-					$out   = '';
-					$count = count( $parts );
-					for ( $i = 0; $i < $count; $i += 3 ) {
-						$out .= strtr(
-							$parts[ $i ],
-							array(
-								'[' => '&#91;',
-								']' => '&#93;',
-							)
-						);
-						if ( isset( $parts[ $i + 1 ] ) ) {
-							$out .= $parts[ $i + 1 ];
-						}
-					}
-					return $out;
+					// as a shortcode; browsers show and decode them unchanged. 4.0.3: the shortcode handler itself does
+					// this for every block, builder and widget; kept here for a 4.0.2 handler (idempotent).
+					return WooBeWoo_PF_Html::withoutShortcodeBrackets( $html );
 				},
 			)
 		);

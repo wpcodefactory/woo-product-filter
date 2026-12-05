@@ -254,11 +254,12 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 			$this->_renderingDraft = true;
 			$html                  = $view->renderHtml( $params );
 			$this->_renderingDraft = false;
-			return $html ? '<div class="wpfPreviewDraft" data-wpf-draft="' . esc_attr( $this->_previewDraftId ) . '">' . $html . '</div>' : '';
+			return $html ? '<div class="wpfPreviewDraft" data-wpf-draft="' . esc_attr( $this->_previewDraftId ) . '">' . WooBeWoo_PF_Html::withoutShortcodeBrackets( $html ) . '</div>' : '';
 		}
 		// Placed by "Where on the page": the filter's "Show on" and "Which devices" rules apply, as for a widget
-		// (mode '' is the shortcode, which shows wherever it is pasted).
-		return (string) $view->renderHtml( array( 'id' => (int) $filter['id'], 'mode' => 'widget' ) );
+		// (mode '' is the shortcode, which shows wherever it is pasted). 4.0.3: a block theme runs do_shortcode() over
+		// the template after the shop loop hooks printed this, so brackets leave as entities (see the shortcode handler).
+		return WooBeWoo_PF_Html::withoutShortcodeBrackets( $view->renderHtml( array( 'id' => (int) $filter['id'], 'mode' => 'widget' ) ) );
 	}
 
 	/**
