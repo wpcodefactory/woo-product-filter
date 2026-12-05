@@ -243,6 +243,42 @@ class WooBeWoo_PF_Html {
 	}
 
 	/**
+	 * Markup that WordPress may run do_shortcode() over a second time (block output in the_content and in block
+	 * widgets, page builder output, block templates) with "[" and "]" written as entities outside <script> and
+	 * <style>, so that no text the markup carries (a user's display name in an Author block, a term name, the
+	 * search term, a request value) is read as a shortcode. Browsers show and decode the entities unchanged, in
+	 * text and in attributes. Idempotent.
+	 *
+	 * The hex form (&#x5B; &#x5D;), not &#91; &#93;: do_shortcode() ends with unescape_invalid_shortcodes(), which
+	 * turns the decimal pair back into brackets whenever the content held a shortcode. A nested do_shortcode(), as
+	 * in the builders' renderFilter() and the widgets, would so undo this on the way out, and the next pass over
+	 * the page content would run the text. The hex pair survives it, and a theme's or builder's own do_shortcode()
+	 * around the filter too.
+	 *
+	 * @since 4.0.3
+	 */
+	public static function withoutShortcodeBrackets( $html ) {
+		$html = (string) $html;
+		if ( false === strpos( $html, '[' ) && false === strpos( $html, ']' ) ) {
+			return $html;
+		}
+		$ent   = array( '[' => '&#x5B;', ']' => '&#x5D;' );
+		$parts = preg_split( '#(<(script|style)\b[^>]*>.*?</\2\s*>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+		if ( ! is_array( $parts ) ) { // a PCRE limit on a very long markup: nothing skipped, everything neutralized
+			return strtr( $html, $ent );
+		}
+		$out   = '';
+		$count = count( $parts );
+		for ( $i = 0; $i < $count; $i += 3 ) {
+			$out .= strtr( $parts[ $i ], $ent );
+			if ( isset( $parts[ $i + 1 ] ) ) {
+				$out .= $parts[ $i + 1 ];
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Outputs HTML sanitized with the plugin's allowed HTML tags.
 	 *
 	 * @version 3.3.0

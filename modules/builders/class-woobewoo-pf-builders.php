@@ -96,7 +96,10 @@ class WooBeWoo_PF_Builders extends WooBeWoo_PF_Module {
 		if ( ! empty( $atts['blockTheme'] ) || ! empty( $atts['block_theme'] ) ) {
 			$html = self::blockThemeWrap( $html, $filterId, $atts );
 		}
-		return $html;
+		// 4.0.3: every builder and the Product Filter block hand this markup to content WordPress runs do_shortcode()
+		// over again (the_content, block widgets, block templates). The shortcode handler already writes "[" and "]"
+		// as entities; this pass covers a handler that did not (an older Free with a newer builder element).
+		return WooBeWoo_PF_Html::withoutShortcodeBrackets( $html );
 	}
 
 	/**

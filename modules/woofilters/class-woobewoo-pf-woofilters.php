@@ -3446,13 +3446,16 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		$html = $this->getView()->renderHtml( $p );
 		// 4.0.0: the engine 4 view escapes every attribute and text node where it builds them; the legacy kses pass
 		// would strip the accessibility attributes (aria-valuetext, role=switch) and the <output> element.
+		// 4.0.3: the blocks, the page builders and the widget all print this shortcode's output where WordPress runs
+		// do_shortcode() a second time (the_content, widget_block_content, block templates), so the markup leaves here
+		// with "[" and "]" as entities: a Customer's display name in an Author block is text, never a shortcode.
 		if ( $p['id'] && class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
 			$row = WooBeWoo_PF_Frontend4::filter( $p['id'] );
 			if ( $row && WooBeWoo_PF_Frontend4::is_engine4( $row['id'], $row['settings'] ) ) {
-				return (string) $html;
+				return WooBeWoo_PF_Html::withoutShortcodeBrackets( $html );
 			}
 		}
-		return WooBeWoo_PF_Html::escapedHtml( $html );
+		return WooBeWoo_PF_Html::withoutShortcodeBrackets( WooBeWoo_PF_Html::escapedHtml( $html ) );
 	}
 
 	/**
@@ -3465,10 +3468,10 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		// 4.0 script refreshes. The 3.x list was an empty container only the classic script filled, so it stayed empty.
 		if ( class_exists( 'WooBeWoo_PF_Frontend4' ) && ( ! empty( WooBeWoo_PF_Frontend4::$current ) || WooBeWoo_PF_Frontend4::active_filter() ) ) {
 			$per = class_exists( 'WooBeWoo_PF_Engine' ) ? (int) WooBeWoo_PF_Engine::per_page() : 12;
-			return '<div class="woocommerce wpfNoWooPage">' . do_shortcode( '[products paginate="true" limit="' . max( 1, $per ) . '"]' ) . '</div>';
+			return WooBeWoo_PF_Html::withoutShortcodeBrackets( '<div class="woocommerce wpfNoWooPage">' . do_shortcode( '[products paginate="true" limit="' . max( 1, $per ) . '"]' ) . '</div>' );
 		}
 		$params = array();
-		return WooBeWoo_PF_Html::escapedHtml( $this->getView()->renderProductsListHtml( $params ) );
+		return WooBeWoo_PF_Html::withoutShortcodeBrackets( WooBeWoo_PF_Html::escapedHtml( $this->getView()->renderProductsListHtml( $params ) ) );
 	}
 
 	/**
@@ -3501,7 +3504,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 					true
 				);
 				$html = '<div class="wpf4 wpf4--chips-external"><div class="wpf4__chips" role="group" aria-label="' . esc_attr__( 'Picked', 'woo-product-filter' ) . '" data-wpf4-chips-external data-filter="' . esc_attr( (int) $filter['id'] ) . '" hidden></div></div>';
-				return apply_filters( 'woobewoo_pf_render_selected_filters', $html, $p );
+				return WooBeWoo_PF_Html::withoutShortcodeBrackets( apply_filters( 'woobewoo_pf_render_selected_filters', $html, $p ) );
 			}
 		}
 
@@ -3511,7 +3514,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 			$html = WooBeWoo_PF_Html::escapedHtml( $this->getView()->renderSelectedFiltersHtml( $p ) );
 		}
 
-		return apply_filters( 'woobewoo_pf_render_selected_filters', $html, $p );
+		return WooBeWoo_PF_Html::withoutShortcodeBrackets( apply_filters( 'woobewoo_pf_render_selected_filters', $html, $p ) );
 	}
 
 	/**
