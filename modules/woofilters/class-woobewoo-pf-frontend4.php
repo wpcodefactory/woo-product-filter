@@ -778,6 +778,7 @@ class WooBeWoo_PF_Frontend4 {
 			'all_products' => ! empty( $in['all_products'] ),
 			'base'         => '',
 			'title'        => isset( $in['title'] ) ? sanitize_text_field( (string) $in['title'] ) : '',
+			'k'            => isset( $in['k'] ) ? preg_replace( '/[^a-f0-9]/', '', (string) $in['k'] ) : '', // 4.1.0: the page key
 		);
 		if ( ! empty( $in['taxonomy'] ) && taxonomy_exists( sanitize_key( $in['taxonomy'] ) ) && ! empty( $in['term_id'] ) ) {
 			$ctx['taxonomy'] = sanitize_key( $in['taxonomy'] );
@@ -803,6 +804,40 @@ class WooBeWoo_PF_Frontend4 {
 			$ctx[ $key ] = str_replace( array( '[', ']' ), '', (string) $ctx[ $key ] );
 		}
 		return $ctx;
+	}
+
+	/**
+	 * 4.1.0: the page key of a filter, printed in its data-ctx and required by the JSON endpoint. A keyed hash of the
+	 * filter reference ("12" or "draft_<id>") with a secret this site makes once, so the key is the same on every page
+	 * and in every page cache; it changes only when the secret is deleted. Anyone who sees the filter has the key: it
+	 * proves that the filter is shown somewhere, nothing more, which is the point (the endpoint tells nothing a page
+	 * with the filter does not).
+	 */
+	public static function query_key( $ref ) {
+		return substr( hash_hmac( 'sha256', 'wpf4|' . (string) $ref, self::query_secret() ), 0, 20 );
+	}
+
+	public static function query_secret() {
+		static $secret = null;
+		if ( null === $secret ) {
+			$secret = (string) get_option( 'wpf4_query_secret', '' );
+			if ( strlen( $secret ) < 32 ) {
+				add_option( 'wpf4_query_secret', wp_generate_password( 48, false ), '', true );
+				$secret = (string) get_option( 'wpf4_query_secret', '' );
+			}
+		}
+		return $secret;
+	}
+
+	/**
+	 * May the JSON endpoint answer for this filter? The sanitized context must carry the filter's page key. The filter
+	 * `woobewoo_pf_query_allowed` can open it (a headless front end that calls the endpoint on its own) or close it further.
+	 */
+	public static function query_allowed( $filter, $ctx ) {
+		$ref = empty( $filter['draft'] ) ? (string) (int) $filter['id'] : 'draft_' . $filter['draft'];
+		$k   = isset( $ctx['k'] ) ? (string) $ctx['k'] : '';
+		$ok  = '' !== $k && hash_equals( self::query_key( $ref ), $k );
+		return (bool) apply_filters( 'woobewoo_pf_query_allowed', $ok, $filter, $ctx );
 	}
 
 	/**
@@ -1293,12 +1328,18 @@ class WooBeWoo_PF_Frontend4 {
 		if ( ! self::is_engine4( $filter['id'], $filter['settings'] ) ) {
 			wp_send_json_error( array( 'message' => 'This filter uses the legacy engine' ), 400 );
 		}
+		$ctx = self::sanitize_context( isset( $get['ctx'] ) ? $get['ctx'] : array() );
+		// 4.1.0 (4.0.2 audit follow-up): the endpoint answered any filter id. It now answers a request that carries the
+		// page key printed with the filter (data-ctx "k"), i.e. one from a page that shows it; the saved filters of a
+		// shop are not listable by number from outside.
+		if ( ! self::query_allowed( $filter, $ctx ) ) {
+			wp_send_json_error( array( 'message' => 'The request does not carry the page key of this filter' ), 403 );
+		}
 		if ( ! empty( $get['wpf_nocache'] ) && ( defined( 'WPF_BENCHMARK' ) || apply_filters( 'woobewoo_pf_allow_nocache', false ) ) ) {
 			WooBeWoo_PF_Engine::$nocache = true;
 		}
 		$t0     = microtime( true );
 		$query  = WooBeWoo_PF_Query::from_params( $get );
-		$ctx    = self::sanitize_context( isset( $get['ctx'] ) ? $get['ctx'] : array() );
 		$engine = self::make_engine( $filter, $query, $ctx );
 		self::begin_request( $filter, $query, $ctx, $engine );
 

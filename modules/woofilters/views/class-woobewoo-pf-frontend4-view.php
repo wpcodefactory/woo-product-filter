@@ -75,7 +75,9 @@ class WooBeWoo_PF_Frontend4_View {
 		$ref = empty( $filter['draft'] ) ? (string) $this->id : 'draft_' . $filter['draft'];
 		$h  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" id="' . esc_attr( $this->uid ) . '" data-wpf4 data-filter="' . esc_attr( $ref ) . '"';
 		$h .= ' data-params="' . esc_attr( wp_json_encode( $query->params() ) ) . '"';
-		$h .= ' data-ctx="' . esc_attr( wp_json_encode( array( 'taxonomy' => $ctx['taxonomy'], 'term_id' => (int) $ctx['term_id'], 'search' => $ctx['search'], 'all_products' => ! empty( $ctx['all_products'] ), 'base' => $ctx['base'], 'title' => $ctx['title'] ) + array_intersect_key( $ctx, array_flip( array( 'currency', 'lang', 'v' ) ) ) ) ) . '"';
+		// 4.1.0: "k" is the page key of this filter (WooBeWoo_PF_Frontend4::query_key()); the script sends the context
+		// back as it is, and the JSON endpoint answers only requests that carry it, i.e. from a page that printed the filter.
+		$h .= ' data-ctx="' . esc_attr( wp_json_encode( array( 'taxonomy' => $ctx['taxonomy'], 'term_id' => (int) $ctx['term_id'], 'search' => $ctx['search'], 'all_products' => ! empty( $ctx['all_products'] ), 'base' => $ctx['base'], 'title' => $ctx['title'], 'k' => WooBeWoo_PF_Frontend4::query_key( $ref ) ) + array_intersect_key( $ctx, array_flip( array( 'currency', 'lang', 'v' ) ) ) ) ) . '"';
 		$h .= ' data-config="' . esc_attr( wp_json_encode( $config ) ) . '"';
 		$h .= ' style="--wpf4-accent:' . esc_attr( $accent ) . ';--wpf4-on-accent:' . esc_attr( $onAccent ) . '">';
 		$before = apply_filters( 'woobewoo_pf_frontend4_before_form', '', $filter, $query );
