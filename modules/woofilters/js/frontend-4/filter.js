@@ -384,6 +384,8 @@
 		this.root.querySelectorAll('[data-wpf4-block]').forEach(function (block) {
 			var lists = block.querySelectorAll('.wpf4__list, .wpf4__options--chips, .wpf4__options--squares, .wpf4__options--swatches');
 			lists.forEach(function (list) {
+				// A folding tree keeps its order: a lifted parent would leave its children behind (4.1.0).
+				if (list.querySelector('.wpf4__twist')) { return; }
 				var opts = [].slice.call(list.children).filter(function (el) { return el.classList && el.classList.contains('wpf4__opt'); });
 				var checked = opts.filter(function (el) { return el.classList.contains('is-checked') && !el.classList.contains('wpf4__opt--child'); });
 				if (!checked.length) { return; }
