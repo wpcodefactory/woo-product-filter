@@ -214,3 +214,7 @@
 @media (max-width: 782px) { .wbw-engine { margin: 16px 16px 0; } .wbw-engine__more { margin-left: 0; } .wbw-engine__pick { width: 100%; } .wbw-engine__pick button { flex: 1; min-width: 0; } }
 .wbw-mid .wbw-details--off { margin-top: 16px; padding: 12px 16px; background: var(--wbw-paper); }
 .wbw-mid .wbw-details--off > summary { font-size: 14px; color: var(--wbw-ink-2); }
+
+/* 4.1.0: block card header with its Switch off / Remove buttons */
+.wbw-mid .wbw-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.wbw-mid .wbw-block-head__actions { display: flex; gap: 6px; flex: none; padding-top: 2px; }

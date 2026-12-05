@@ -1964,3 +1964,6 @@ html.wpf4-bar-lock body {
    the same where :has() is missing). */
 body:has([data-wpf4] .wpf4__block--sort) .woocommerce-ordering,
 body:has([data-wpf4] .wpf4__block--sort) .wc-block-catalog-sorting { display: none; }
+
+/* 4.1.0: category / brand pictures before a choice (f_show_images) */
+.wpf4.wpf4 .wpf4__optImg { flex: none; object-fit: cover; border-radius: 3px; margin-inline-end: .45em; vertical-align: middle; }

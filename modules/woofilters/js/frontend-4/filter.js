@@ -433,6 +433,7 @@
 			var r = ranges[key];
 			if (slider) {
 				if (slider.isDefault()) { return; }
+				if (slider.terms) { params['wpf_' + key] = slider.slugs().join(','); return; }
 				var v = slider.values();
 				params['wpf_' + key] = (v[0] > slider.min ? v[0] : '') + '-' + (v[1] < slider.max ? v[1] : '');
 			} else if (r.min !== '' || r.max !== '') {
@@ -489,6 +490,7 @@
 		this.sliders.forEach(function (s) {
 			var v = params['wpf_' + s.key];
 			if (!v) { s.set(s.min, s.max, true); return; }
+			if (s.terms) { s.setSlugs(String(v).split(','), true); return; }
 			var parts = String(v).split('-');
 			s.set(parts[0] === '' ? s.min : parseFloat(parts[0]), parts[1] === '' || parts[1] === undefined ? s.max : parseFloat(parts[1]), true);
 		});
@@ -735,6 +737,7 @@
 			if (s.rMin.disabled || s.isDefault()) { return; }
 			var v = s.values();
 			var label = v[0] > s.min && v[1] < s.max ? W.t('to', s.format(v[0]), s.format(v[1])) : (v[1] < s.max ? W.t('upTo', s.format(v[1])) : W.t('from', s.format(v[0])));
+			if (s.terms) { out.push({ key: s.key, value: s.slugs().join(','), label: W.t('to', s.format(v[0]), s.format(v[1])) }); return; }
 			out.push({ key: s.key, value: (v[0] > s.min ? v[0] : '') + '-' + (v[1] < s.max ? v[1] : ''), label: label });
 		});
 		return out;

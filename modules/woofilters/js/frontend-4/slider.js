@@ -34,6 +34,9 @@
 		this.min = parseFloat(el.dataset.min) || 0;
 		this.max = parseFloat(el.dataset.max) || 0;
 		this.step = parseFloat(el.dataset.step) || 1;
+		// 4.1.0: a terms slider (attribute values) runs over the values in number order; data-terms = [{v, s, l}].
+		this.terms = null;
+		if (el.dataset.terms) { try { this.terms = JSON.parse(el.dataset.terms); } catch (e) { this.terms = null; } }
 		this.rMin = el.querySelector('[data-role="min"]');
 		this.rMax = el.querySelector('[data-role="max"]');
 		this.fill = el.querySelector('.wpf4__sliderFill');
@@ -48,7 +51,27 @@
 	}
 
 	Slider.prototype.format = function (v) {
+		if (this.terms) { var t = this.terms[Math.round(v)]; return t ? t.l : String(v); }
 		return this.isPrice ? W.formatPrice(v) : String(Math.round(v * 100) / 100);
+	};
+
+	/* 4.1.0: terms mode. The slugs between the handles; the handles from a slug list; the handle nearest a typed number. */
+	Slider.prototype.slugs = function () {
+		var v = this.values();
+		return this.terms ? this.terms.slice(v[0], v[1] + 1).map(function (t) { return t.s; }) : [];
+	};
+	Slider.prototype.setSlugs = function (slugs, silent) {
+		if (!this.terms) { return; }
+		var lo = -1, hi = -1;
+		this.terms.forEach(function (t, i) { if (slugs.indexOf(t.s) >= 0) { if (lo < 0) { lo = i; } hi = i; } });
+		if (lo < 0) { this.set(this.min, this.max, silent); } else { this.set(lo, hi, silent); }
+	};
+	Slider.prototype.indexFor = function (num, which) {
+		var i, n = this.terms.length;
+		if (isNaN(num)) { return which === 'min' ? 0 : n - 1; }
+		if (which === 'min') { for (i = 0; i < n; i++) { if (this.terms[i].v >= num) { return i; } } return n - 1; }
+		for (i = n - 1; i >= 0; i--) { if (this.terms[i].v <= num) { return i; } }
+		return 0;
 	};
 
 	Slider.prototype.values = function () {
@@ -64,6 +87,7 @@
 		lo = isNaN(lo) ? this.min : Math.max(this.min, Math.min(this.max, lo));
 		hi = isNaN(hi) ? this.max : Math.max(this.min, Math.min(this.max, hi));
 		if (lo > hi) { var t = lo; lo = hi; hi = t; }
+		if (this.terms) { lo = Math.round(lo); hi = Math.round(hi); }
 		this.rMin.value = lo;
 		this.rMax.value = hi;
 		this.paint();
@@ -71,7 +95,7 @@
 	};
 
 	Slider.prototype.setBounds = function (min, max) {
-		if (isNaN(min) || isNaN(max) || max < min) { return; }
+		if (this.terms || isNaN(min) || isNaN(max) || max < min) { return; }
 		var v = this.values();
 		var wasDefault = this.isDefault();
 		this.min = Math.floor(min);
@@ -93,8 +117,8 @@
 		this.rMax.setAttribute('aria-valuetext', this.format(v[1]));
 		// The upper thumb must stay reachable when both sit at the same end.
 		this.rMin.style.zIndex = v[0] >= this.max - this.step ? 3 : 2;
-		if (this.nMin && document.activeElement !== this.nMin) { this.nMin.value = v[0]; }
-		if (this.nMax && document.activeElement !== this.nMax) { this.nMax.value = v[1]; }
+		if (this.nMin && document.activeElement !== this.nMin) { this.nMin.value = this.terms ? this.terms[v[0]].v : v[0]; }
+		if (this.nMax && document.activeElement !== this.nMax) { this.nMax.value = this.terms ? this.terms[v[1]].v : v[1]; }
 		if (this.out) { this.out.textContent = W.t('to', this.format(v[0]), this.format(v[1])); }
 		this.paintHist(v);
 	};
@@ -152,6 +176,7 @@
 			n.addEventListener('change', function (e) {
 				if (e.wpf4FromSlider) { return; }
 				var lo = parseFloat(self.nMin.value), hi = parseFloat(self.nMax.value);
+				if (self.terms) { lo = self.indexFor(lo, 'min'); hi = self.indexFor(hi, 'max'); }
 				self.set(lo, hi, true);
 			});
 			n.addEventListener('keydown', function (e) {

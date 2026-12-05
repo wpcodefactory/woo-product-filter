@@ -394,6 +394,16 @@ class WooBeWoo_PF_Frontend4_View {
 		$attr = ' data-wpf4-options' . ( $mobile ? ' data-mobile="1"' : '' );
 		switch ( $b['kind'] ) {
 			case 'terms':
+				if ( 'slider' === $display ) {
+					// 4.1.0: the 3.x "Slider" look on an attribute: handles over the numbers in the value names. Values
+					// without numbers keep the list look.
+					$sl = $this->term_slider( $b, $mobile );
+					if ( '' !== $sl ) {
+						return '<div class="' . esc_attr( $cls ) . '"' . $attr . '>' . $sl . '</div>';
+					}
+					$display = 'list';
+					$cls     = 'wpf4__options wpf4__options--list' . ( $mobile ? ' wpf4__options--mobile' : ' wpf4__options--desktop' );
+				}
 				return '<div class="' . esc_attr( $cls ) . '"' . $attr . ' role="group">' . $this->term_options( $b, $display, $mobile ) . '</div>';
 			case 'author':
 				return '<div class="' . esc_attr( $cls ) . '"' . $attr . ' role="group">' . $this->author_options( $b, $display, $mobile ) . '</div>';
@@ -547,6 +557,10 @@ class WooBeWoo_PF_Frontend4_View {
 		$name      = 'wpf_' . $b['key'];
 		// 4.1.0: "Hide sub-choices" (f_hide_taxonomy) shows the top level only, as 3.x did.
 		$hideKids  = $b['hierarchical'] && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_taxonomy' );
+		// 4.1.0: "Leave out the category the page is about" (3.x f_hide_page_category).
+		$curTerm   = ( ! empty( $this->ctx['term_id'] ) && ! empty( $b['taxonomy'] ) && $b['taxonomy'] === $this->ctx['taxonomy'] && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_page_category' ) ) ? (int) $this->ctx['term_id'] : 0;
+		// 4.1.0: "Show a picture before each choice" (3.x f_show_images): the category or brand picture, f_images_width x f_images_height.
+		$imgSize   = WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_images' ) ? array( max( 8, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_images_width' ) ), max( 8, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_images_height' ) ) ) : null;
 		$opts      = array();
 		foreach ( $terms as $t ) {
 			$c  = isset( $counts[ $t->slug ] ) ? (int) $counts[ $t->slug ] : 0;
@@ -555,6 +569,9 @@ class WooBeWoo_PF_Frontend4_View {
 				continue;
 			}
 			if ( $hideKids && ! empty( $t->depth ) ) {
+				continue;
+			}
+			if ( $curTerm && (int) $t->term_id === $curTerm ) {
 				continue;
 			}
 			$opt = array(
@@ -568,12 +585,83 @@ class WooBeWoo_PF_Frontend4_View {
 			if ( 'swatches' === $display ) {
 				$opt['swatch'] = $this->swatch_for( $t );
 			}
+			if ( $imgSize ) {
+				$src = $this->term_image( $t, $imgSize );
+				if ( $src ) {
+					$opt['image'] = array( 'src' => $src, 'w' => $imgSize[0], 'h' => $imgSize[1] );
+				}
+			}
 			$opts[] = $opt;
 		}
 		if ( $b['hierarchical'] && ! $hideKids && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_multi_collapsible' ) ) {
 			$opts = $this->fold_tree( $opts, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_collapse_level' ) );
 		}
 		return $this->render_options( $b, $display, $name, $opts, $showCount, $mobile );
+	}
+
+	/**
+	 * 4.1.0: a terms block drawn as a slider (the 3.x Pro "Slider" look on an attribute). The handles run over the
+	 * block's values in number order (the number in the value name: "135 mm" is 135, "1,5" is 1.5); the picked values
+	 * are the ones between the handles, sent as the slug list the tick boxes would send, so the engine, the counts and
+	 * the 3.x link names need nothing new. '' when fewer than two values carry a number: the caller draws the list.
+	 */
+	private function term_slider( $b, $mobile ) {
+		$terms = array();
+		foreach ( $this->term_list( $b ) as $t ) {
+			$n = WooBeWoo_PF_Frontend4::term_number( $t->name );
+			if ( null === $n ) {
+				$n = WooBeWoo_PF_Frontend4::term_number( $t->slug );
+			}
+			if ( null !== $n ) {
+				$terms[] = array( 'v' => $n, 's' => $t->slug, 'l' => $t->name );
+			}
+		}
+		if ( count( $terms ) < 2 ) {
+			return '';
+		}
+		usort( $terms, function ( $x, $y ) {
+			return $x['v'] <=> $y['v'];
+		} );
+		$terms  = array_values( $terms );
+		$n      = count( $terms );
+		$picked = isset( $this->query->terms[ $b['key'] ] ) ? (array) $this->query->terms[ $b['key'] ] : array();
+		$lo     = 0;
+		$hi     = $n - 1;
+		if ( $picked ) {
+			$idx = array();
+			foreach ( $terms as $i => $t ) {
+				if ( in_array( $t['s'], $picked, true ) ) {
+					$idx[] = $i;
+				}
+			}
+			if ( $idx ) {
+				$lo = min( $idx );
+				$hi = max( $idx );
+			}
+		}
+		$key   = $b['key'];
+		$dis   = $mobile ? ' disabled' : '';
+		$idMin = $this->fid( 'wpf_' . $key . '_min', $mobile );
+		$idMax = $this->fid( 'wpf_' . $key . '_max', $mobile );
+		$pMin  = $lo / ( $n - 1 ) * 100;
+		$pMax  = $hi / ( $n - 1 ) * 100;
+		$vMin  = WooBeWoo_PF_Query::trim_number( $terms[0]['v'] );
+		$vMax  = WooBeWoo_PF_Query::trim_number( $terms[ $n - 1 ]['v'] );
+		$h  = '<div class="wpf4__slider wpf4__slider--terms" data-wpf4-slider data-key="' . esc_attr( $key ) . '" data-min="0" data-max="' . (int) ( $n - 1 ) . '" data-step="1" data-price="0" data-terms="' . esc_attr( wp_json_encode( $terms ) ) . '">';
+		$h .= '<div class="wpf4__sliderTrack" aria-hidden="true"><div class="wpf4__sliderFill" style="left:' . esc_attr( round( $pMin, 2 ) ) . '%;right:' . esc_attr( round( 100 - $pMax, 2 ) ) . '%"></div></div>';
+		/* translators: %s: filter block title, lower case */
+		$h .= '<input type="range" class="wpf4__range wpf4__range--min" id="' . esc_attr( $idMin ) . '-r" min="0" max="' . (int) ( $n - 1 ) . '" step="1" value="' . (int) $lo . '" aria-label="' . esc_attr( sprintf( __( 'Minimum %s', 'woo-product-filter' ), mb_strtolower( $b['title'] ) ) ) . '" aria-valuetext="' . esc_attr( $terms[ $lo ]['l'] ) . '"' . $dis . ' data-role="min">';
+		/* translators: %s: filter block title, lower case */
+		$h .= '<input type="range" class="wpf4__range wpf4__range--max" id="' . esc_attr( $idMax ) . '-r" min="0" max="' . (int) ( $n - 1 ) . '" step="1" value="' . (int) $hi . '" aria-label="' . esc_attr( sprintf( __( 'Maximum %s', 'woo-product-filter' ), mb_strtolower( $b['title'] ) ) ) . '" aria-valuetext="' . esc_attr( $terms[ $hi ]['l'] ) . '"' . $dis . ' data-role="max">';
+		$h .= '</div>';
+		$h .= '<div class="wpf4__sliderValues">';
+		$h .= '<label class="wpf4__num"><span class="wpf4__numLabel">' . esc_html__( 'Min', 'woo-product-filter' ) . '</span><input type="number" id="' . esc_attr( $idMin ) . '" name="wpf_' . esc_attr( $key ) . '_min" min="' . esc_attr( $vMin ) . '" max="' . esc_attr( $vMax ) . '" step="any" value="' . esc_attr( WooBeWoo_PF_Query::trim_number( $terms[ $lo ]['v'] ) ) . '" inputmode="decimal"' . $dis . ' data-role="min" data-wpf4-control data-range="1"></label>';
+		/* translators: 1: minimum value, 2: maximum value */
+		$h .= '<output class="wpf4__sliderOut" for="' . esc_attr( $idMin ) . '-r ' . esc_attr( $idMax ) . '-r" data-wpf4-slider-out>' . esc_html( sprintf( __( '%1$s to %2$s', 'woo-product-filter' ), $terms[ $lo ]['l'], $terms[ $hi ]['l'] ) ) . '</output>';
+		$h .= '<label class="wpf4__num"><span class="wpf4__numLabel">' . esc_html__( 'Max', 'woo-product-filter' ) . '</span><input type="number" id="' . esc_attr( $idMax ) . '" name="wpf_' . esc_attr( $key ) . '_max" min="' . esc_attr( $vMin ) . '" max="' . esc_attr( $vMax ) . '" step="any" value="' . esc_attr( WooBeWoo_PF_Query::trim_number( $terms[ $hi ]['v'] ) ) . '" inputmode="decimal"' . $dis . ' data-role="max" data-wpf4-control data-range="1"></label>';
+		$h .= '</div>';
+		$h .= '<div class="wpf4__sliderBounds" aria-hidden="true"><span>' . esc_html( $terms[0]['l'] ) . '</span><span>' . esc_html( $terms[ $n - 1 ]['l'] ) . '</span></div>';
+		return $h;
 	}
 
 	/**
@@ -754,6 +842,9 @@ class WooBeWoo_PF_Frontend4_View {
 			$h .= '<span class="wpf4__optText wpf4__sr">' . esc_html( $o['label'] ) . ( $showCount ? ' (' . (int) $o['count'] . ')' : '' ) . '</span>';
 			$h .= '<span class="wpf4__tip" aria-hidden="true">' . esc_html( $o['label'] ) . '</span>';
 		} else {
+			if ( ! empty( $o['image']['src'] ) ) {
+				$h .= '<img class="wpf4__optImg" src="' . esc_url( $o['image']['src'] ) . '" alt="" width="' . (int) $o['image']['w'] . '" height="' . (int) $o['image']['h'] . '" loading="lazy" decoding="async">';
+			}
 			$h .= '<span class="wpf4__optText">' . esc_html( $o['label'] ) . '</span>';
 			if ( $showCount ) {
 				$h .= '<span class="wpf4__count" data-count>' . (int) $o['count'] . '</span>';
@@ -771,6 +862,21 @@ class WooBeWoo_PF_Frontend4_View {
 	}
 
 	/**
+	 * 4.1.0: the picture of a category (WooCommerce thumbnail_id) or a Perfect Brands brand, '' when it has none.
+	 */
+	private function term_image( $term, $size ) {
+		$id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+		if ( ! $id && 'pwb-brand' === $term->taxonomy ) {
+			$id = (int) get_term_meta( $term->term_id, 'pwb_brand_image', true );
+		}
+		if ( ! $id ) {
+			return '';
+		}
+		$src = wp_get_attachment_image_src( $id, ( $size[0] <= 150 && $size[1] <= 150 ) ? 'thumbnail' : 'medium' );
+		return $src ? (string) $src[0] : '';
+	}
+
+	/**
 	 * Colour or picture of a term (manual term meta, then automatic detection) via the swatches module.
 	 */
 	private function swatch_for( $term ) {
@@ -784,16 +890,18 @@ class WooBeWoo_PF_Frontend4_View {
 		$s      = $b['block']['settings'];
 		$list   = ! empty( $s['f_options[]'] ) ? explode( ',', (string) $s['f_options[]'] ) : array( 'instock', 'outofstock', 'onbackorder' );
 		$map    = array( 'instock' => 'in', 'outofstock' => 'out', 'onbackorder' => 'backorder' );
+		// 4.1.0: the 3.x "Use my own stock words" switch (f_status_names) gates the words; absent = use them (4.0.0 blocks).
+		$own    = WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_status_names' );
 		$labels = array(
-			'in'        => ! empty( $s['f_stock_statuses[in]'] ) ? $s['f_stock_statuses[in]'] : __( 'In stock', 'woo-product-filter' ),
-			'out'       => ! empty( $s['f_stock_statuses[out]'] ) ? $s['f_stock_statuses[out]'] : __( 'Sold out', 'woo-product-filter' ),
-			'backorder' => ! empty( $s['f_stock_statuses[on]'] ) ? $s['f_stock_statuses[on]'] : __( 'On backorder', 'woo-product-filter' ),
+			'in'        => $own && ! empty( $s['f_stock_statuses[in]'] ) ? $s['f_stock_statuses[in]'] : __( 'In stock', 'woo-product-filter' ),
+			'out'       => $own && ! empty( $s['f_stock_statuses[out]'] ) ? $s['f_stock_statuses[out]'] : __( 'Sold out', 'woo-product-filter' ),
+			'backorder' => $own && ! empty( $s['f_stock_statuses[on]'] ) ? $s['f_stock_statuses[on]'] : __( 'On backorder', 'woo-product-filter' ),
 		);
 		$counts = isset( $this->facets['stock']['counts'] ) ? $this->facets['stock']['counts'] : array();
 		if ( 'toggle' === $display ) {
 			$on = 'in' === $this->query->stock;
 			$id = $this->fid( 'wpf_stock', $mobile );
-			return '<label class="wpf4__toggle" for="' . esc_attr( $id ) . '"><span class="wpf4__toggleText">' . esc_html( ! empty( $s['f_stock_statuses[in]'] ) ? $s['f_stock_statuses[in]'] : __( 'In stock only', 'woo-product-filter' ) ) . '</span><input type="checkbox" role="switch" id="' . esc_attr( $id ) . '" name="wpf_stock" value="in"' . ( $on ? ' checked' : '' ) . ' aria-checked="' . ( $on ? 'true' : 'false' ) . '"' . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control data-label="' . esc_attr( $labels['in'] ) . '"><span class="wpf4__switch" aria-hidden="true"></span></label>';
+			return '<label class="wpf4__toggle" for="' . esc_attr( $id ) . '"><span class="wpf4__toggleText">' . esc_html( $own && ! empty( $s['f_stock_statuses[in]'] ) ? $s['f_stock_statuses[in]'] : __( 'In stock only', 'woo-product-filter' ) ) . '</span><input type="checkbox" role="switch" id="' . esc_attr( $id ) . '" name="wpf_stock" value="in"' . ( $on ? ' checked' : '' ) . ' aria-checked="' . ( $on ? 'true' : 'false' ) . '"' . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control data-label="' . esc_attr( $labels['in'] ) . '"><span class="wpf4__switch" aria-hidden="true"></span></label>';
 		}
 		$opts = array();
 		foreach ( $list as $k ) {
@@ -893,8 +1001,19 @@ class WooBeWoo_PF_Frontend4_View {
 		$model  = WooBeWoo_PF_Frame::_()->getModule( 'woofilters' )->getModel( 'woofilters' );
 		$labels = $model->getFilterLabels( 'SortBy' );
 		$s      = $b['block']['settings'];
+		// 4.1.0: the block's own names for the choices (3.x "Custom names for the choices", f_option_labels[<sort>]).
+		foreach ( $labels as $k => $l ) {
+			if ( isset( $s[ 'f_option_labels[' . $k . ']' ] ) && is_scalar( $s[ 'f_option_labels[' . $k . ']' ] ) && '' !== trim( (string) $s[ 'f_option_labels[' . $k . ']' ] ) ) {
+				$labels[ $k ] = trim( (string) $s[ 'f_option_labels[' . $k . ']' ] );
+			}
+		}
 		$keys   = ! empty( $s['f_options[]'] ) ? array_map( 'trim', explode( ',', (string) $s['f_options[]'] ) ) : array_keys( $labels );
 		$cur    = $this->query->sort ? $this->query->sort : self::legacy_orderby();
+		// 4.1.0: the filter's starting sort (ctx default_sort) is preselected when the block offers it; otherwise "Default"
+		// stands for it, since the engine applies the starting sort whenever the link names none.
+		if ( 'default' === $cur && ! $this->query->sort && ! empty( $this->engine->ctx['default_sort'] ) && in_array( $this->engine->ctx['default_sort'], $keys, true ) ) {
+			$cur = $this->engine->ctx['default_sort'];
+		}
 		$id     = $this->fid( 'wpf_sort', $mobile );
 		if ( 'dropdown' === $display ) {
 			$h  = '<label class="wpf4__sr" for="' . esc_attr( $id ) . '">' . esc_html( $b['title'] ) . '</label><select class="wpf4__select" id="' . esc_attr( $id ) . '" name="wpf_sort"' . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control>';

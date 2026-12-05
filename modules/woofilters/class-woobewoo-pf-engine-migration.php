@@ -75,9 +75,9 @@ class WooBeWoo_PF_Engine_Migration {
 			'filter_recount'              => array( 'to' => null, 'note' => __( '4.0 always updates the counts as shoppers pick', 'woo-product-filter' ) ),
 			'filter_recount_price'        => array( 'to' => null, 'note' => __( '4.0 always updates the price range', 'woo-product-filter' ) ),
 			'force_theme_templates'       => array( 'to' => null, 'note' => __( '4.0 always renders products through the theme templates', 'woo-product-filter' ) ),
-			'count_product_shop'          => array( 'to' => null, 'note' => __( 'Products per page keeps applying store wide', 'woo-product-filter' ) ),
+			// 4.1.0: count_product_shop and sort_by_title are read by the 4.0 engine (settings-schema), so they are no longer listed.
 			'columns_product_shop'        => array( 'to' => null, 'note' => __( 'Products per row keeps applying store wide', 'woo-product-filter' ) ),
-			'sort_by_title'               => array( 'to' => null, 'note' => __( 'Use a Sort by block with "Name" as the default instead', 'woo-product-filter' ) ),
+			'redirect_page_url'           => array( 'to' => null, 'needs' => 'redirect_after_select', 'note' => __( '4.0 filters the page the shopper is on; it does not send them to another page', 'woo-product-filter' ) ),
 			'product_list_selector'       => array( 'to' => 'product_container_selector', 'fn' => 'text', 'note' => __( 'Product list selector', 'woo-product-filter' ) ),
 			'desctop_mobile_breakpoint_width' => array( 'to' => 'mobile_breakpoint', 'fn' => 'int', 'note' => __( 'Phone breakpoint', 'woo-product-filter' ) ),
 			'filter_width'                => array( 'to' => 'side_width', 'fn' => 'int', 'note' => __( 'Filter width becomes the sidebar width', 'woo-product-filter' ) ),
@@ -218,8 +218,9 @@ class WooBeWoo_PF_Engine_Migration {
 	}
 
 	/**
-	 * Blocks the 4.0 engine cannot draw as set up: an attribute shown as a slider (drawn as a list).
-	 * 4.1.0: a second block on the same facet and parent terms in "Only these choices" are drawn as in 3.x.
+	 * Blocks the 4.0 engine cannot draw as set up: a slider on an attribute whose values carry no numbers (drawn as a
+	 * list). 4.1.0: a second block on the same facet, parent terms in "Only these choices" and attribute sliders over
+	 * numeric values are drawn as in 3.x.
 	 *
 	 * @since 4.0.1
 	 */
@@ -244,8 +245,18 @@ class WooBeWoo_PF_Engine_Migration {
 				continue;
 			}
 			$taken[ $u['key'] ] = $u;
-			if ( 'terms' === $u['kind'] && 'slider' === WooBeWoo_PF_Frontend4::display_type( $b, 'terms' ) ) {
-				$out[] = array( 'key' => 'f_frontend_type', 'block' => (string) $i, 'label' => $title, 'note' => __( 'A slider on an attribute is not available in the 4.0 engine; it shows as a list', 'woo-product-filter' ) );
+			if ( 'terms' === $u['kind'] && ! empty( $u['taxonomy'] ) && 'slider' === WooBeWoo_PF_Frontend4::display_type( $b, 'terms' ) ) {
+				// 4.1.0: the slider runs over the numbers in the value names; values without numbers keep the list look.
+				$numeric = 0;
+				$names   = get_terms( array( 'taxonomy' => $u['taxonomy'], 'hide_empty' => false, 'fields' => 'names' ) );
+				foreach ( is_wp_error( $names ) ? array() : (array) $names as $name ) {
+					if ( null !== WooBeWoo_PF_Frontend4::term_number( $name ) ) {
+						++$numeric;
+					}
+				}
+				if ( $numeric < 2 ) {
+					$out[] = array( 'key' => 'f_frontend_type', 'block' => (string) $i, 'label' => $title, 'note' => __( 'The values of this attribute are not numbers, so the slider shows as a list', 'woo-product-filter' ) );
+				}
 			}
 		}
 		return $out;
@@ -278,6 +289,10 @@ class WooBeWoo_PF_Engine_Migration {
 			}
 			$used  = self::inUse( $def, $s[ $key ], isset( $idx['defaults'][ $key ] ) ? $idx['defaults'][ $key ] : null );
 			$label = isset( $def['label'] ) ? $def['label'] : $key;
+			// 4.1.0: a setting that only matters while another switch is on (the redirect page while "Redirect after a pick" is off).
+			if ( $used && isset( $rules[ $key ]['needs'] ) && '1' !== self::convert( 'bool', isset( $s[ $rules[ $key ]['needs'] ] ) ? $s[ $rules[ $key ]['needs'] ] : '' ) ) {
+				continue;
+			}
 			if ( isset( $rules[ $key ] ) && ! empty( $rules[ $key ]['to'] ) && ( $used || ! empty( $rules[ $key ]['always'] ) ) ) {
 				// Lossless: the 4.0 key takes the classic value (also when it is the 3.x default, so the behaviour stays).
 				$r = $rules[ $key ];
@@ -355,8 +370,8 @@ class WooBeWoo_PF_Engine_Migration {
 			$out['auto_ok']   = false;
 			$out['reasons'][] = __( 'the settings could not be analysed', 'woo-product-filter' );
 		}
-		$changedMaps = array_filter( $out['mapped'], function ( $m ) { return ! empty( $m['changed'] ); } );
-		if ( $out['dropped'] || $changedMaps ) {
+		// 4.1.0: a mapped setting is carried over (the 4.0 key takes its value), so only a dropped one blocks the switch.
+		if ( $out['dropped'] ) {
 			$out['auto_ok']   = false;
 			$out['reasons'][] = __( 'uses settings only the classic engine reads', 'woo-product-filter' );
 		}

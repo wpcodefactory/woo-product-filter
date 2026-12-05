@@ -78,6 +78,7 @@ class WooBeWoo_PF_Engine {
 				'search'                 => '',
 				'all_products'           => false,
 				'variations_as_products' => false,
+				'default_sort'           => '', // 4.1.0: the sort when the link names none (a Sort by block's preset, sort_by_title)
 				'include'                => array(),
 				'exclude'                => array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- engine argument, resolved against the index tables, not a WP_Query parameter
 				'currency'               => WooBeWoo_PF_Index::active_currency(),
@@ -1195,6 +1196,16 @@ class WooBeWoo_PF_Engine {
 	/**
 	 * ORDER BY for a sort key over the product rows (alias p), index columns only.
 	 */
+	/**
+	 * 4.1.0: no sort in the link means the filter's own starting sort (ctx default_sort), when it has one.
+	 */
+	private function sort_or_default( $sort ) {
+		if ( ( ! $sort || 'default' === $sort ) && ! empty( $this->ctx['default_sort'] ) ) {
+			return (string) $this->ctx['default_sort'];
+		}
+		return $sort;
+	}
+
 	private function order_sql( $sort ) {
 		$sort = $sort ? $sort : 'default';
 		switch ( $sort ) {
@@ -1260,7 +1271,7 @@ class WooBeWoo_PF_Engine {
 		$page     = max( 1, (int) ( null === $page ? $this->query->page : $page ) );
 		$per_page = (int) ( null === $per_page ? self::per_page() : $per_page );
 		$per_page = $per_page > 0 ? $per_page : 12;
-		$sort     = null === $sort ? $this->query->sort : $sort;
+		$sort     = $this->sort_or_default( null === $sort ? $this->query->sort : $sort );
 		// The ORDER BY is part of the key: a sort added through woobewoo_pf_engine_order_sql (Pro merchandising rules) changes the order.
 		$key      = $this->cache_key( 'ids', array( $page, $per_page, $sort, (bool) $accumulate, md5( $this->order_sql( $sort ) ) ) );
 		$cached   = self::cache_get( $key );
@@ -1292,6 +1303,7 @@ class WooBeWoo_PF_Engine {
 	public function all_ids( $sort = null ) {
 		global $wpdb;
 		$sort   = null === $sort ? $this->query->sort : $sort;
+		$sort   = $this->sort_or_default( $sort );
 		$key    = $this->cache_key( 'all', array( $sort, md5( $this->order_sql( $sort ) ) ) );
 		$cached = self::cache_get( $key );
 		if ( is_array( $cached ) ) {
@@ -1329,7 +1341,7 @@ class WooBeWoo_PF_Engine {
 		return $n;
 	}
 
-	public static function per_page() {
+	public static function per_page( $own = 0 ) {
 		$n = 0;
 		if ( function_exists( 'wc_get_default_products_per_row' ) ) {
 			$n = (int) apply_filters( 'loop_shop_per_page', wc_get_default_products_per_row() * wc_get_default_product_rows_per_page() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
@@ -1341,6 +1353,11 @@ class WooBeWoo_PF_Engine {
 			if ( $wf && method_exists( $wf, 'newLoopShopPerPage' ) ) {
 				$n = (int) $wf->newLoopShopPerPage( $n );
 			}
+		}
+		// 4.1.0: the filter's own "Products per page" (count_product_shop, the 3.x per-filter setting) wins over the store
+		// value whenever the filter answers; the shopper's own choice (wpf_per_page, below) still wins over both.
+		if ( (int) $own > 0 ) {
+			$n = min( 200, (int) $own );
 		}
 		return (int) apply_filters( 'woobewoo_pf_per_page', $n > 0 ? $n : (int) get_option( 'posts_per_page', 12 ), null ); // 4.0.0: a shopper's wpf_per_page (modules/results), clamped there to 1..200.
 	}

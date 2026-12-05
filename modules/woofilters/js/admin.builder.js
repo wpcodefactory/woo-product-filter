@@ -230,6 +230,10 @@
 		if ( b.id === 'wpfPrice' ) {
 			return 'slider';
 		}
+		// 4.1.0: a 3.x "Slider" on an attribute is the slider look when this build offers it (Pro).
+		if ( legacy === 'slider' && ( S.displayFor[ b.id ] || [] ).indexOf( 'slider' ) >= 0 ) {
+			return 'slider';
+		}
 		if ( b.id === 'wpfOnSale' || b.id === 'wpfFeatured' ) {
 			return 'toggle';
 		}
@@ -787,11 +791,25 @@
 		return ( D.blockNames[ b.id ] ? D.blockNames[ b.id ].name : b.id ) + ' block';
 	}
 
+	/* 4.1.0: settings follow the look. A control with `looks` shows for those looks only; one with `not_looks` hides for them. */
+	function lookFits( c, cur ) {
+		var looks = c.looks || c.show_display; // Pro rows carry show_display
+		if ( looks && looks.indexOf( cur ) < 0 ) { return false; }
+		if ( c.not_looks && c.not_looks.indexOf( cur ) >= 0 ) { return false; }
+		return true;
+	}
+
 	function renderBlockPanel( b ) {
-		var html = '', shown = {};
-		html += '<div class="wbw-card"><h2 class="wbw-h2">' + esc( blockName( b ) ) + '</h2><p class="wbw-block-meta">' + esc( blockMeta( b ) ) + '</p><span class="wbw-kicker">Basics</span>';
+		var html = '', shown = {}, cur = currentDisplayType( b ), isOff = ( b.settings.f_enable === false || b.settings.f_enable === '' );
+		// 4.1.0: "Switch off" and "Remove" sit on the card header, not inside Advanced.
+		html += '<div class="wbw-card"><div class="wbw-block-head"><div><h2 class="wbw-h2">' + esc( blockName( b ) ) + '</h2><p class="wbw-block-meta">' + esc( blockMeta( b ) ) + '</p></div>';
+		html += '<div class="wbw-block-head__actions"><button type="button" class="wbw-btn wbw-btn--small" data-block-toggle="1">' + ( isOff ? 'Switch on' : 'Switch off' ) + '</button><button type="button" class="wbw-btn wbw-btn--small wbw-btn--danger" data-remove="1">Remove</button></div></div><span class="wbw-kicker">Basics</span>';
 		S.controls.forEach( function ( c ) {
-			if ( c.scope === 'block' && c.group === 'basics' && ( ! c.blocks || c.blocks.indexOf( b.id ) >= 0 ) ) {
+			if ( c.scope === 'block' && c.group === 'basics' && ( ! c.blocks || c.blocks.indexOf( b.id ) >= 0 ) && ! lookFits( c, cur ) ) {
+				shown[ c.key ] = true; // not for this look: not under Advanced either
+				return;
+			}
+			if ( c.scope === 'block' && c.group === 'basics' && ( ! c.blocks || c.blocks.indexOf( b.id ) >= 0 ) && lookFits( c, cur ) ) {
 				if ( c.id === 'pick_many' ) {
 					shown[ 'logic' ] = true;
 					html += row( c.label, c.help, toggleHtml( ( b.settings.logic || 'or' ) !== 'single', 'data-scope="block" data-key="logic" data-type="logic"', c.label ) );
@@ -803,7 +821,7 @@
 		} );
 		html += '</div>';
 
-		var types = S.displayFor[ b.id ] || [ 'list', 'chips', 'dropdown' ], cur = currentDisplayType( b );
+		var types = S.displayFor[ b.id ] || [ 'list', 'chips', 'dropdown' ];
 		html += '<div class="wbw-card"><span class="wbw-kicker wbw-kicker--pics">Look · pick a picture</span><div role="radiogroup" aria-label="How the choices look" class="wbw-cards wbw-cards--4">';
 		types.forEach( function ( t ) {
 			html += '<button type="button" class="wbw-pic-btn" role="radio" aria-checked="' + ( cur === t ? 'true' : 'false' ) + '" data-display="' + t + '">' + pic( t, blockName( b ) ) + esc( S.displayTypes[ t ] ? S.displayTypes[ t ].label : t ) + '</button>';
@@ -813,7 +831,9 @@
 		S.controls.forEach( function ( c ) {
 			if ( c.scope === 'block' && c.group === 'look' && c.type !== 'display_type' && ( ! c.blocks || c.blocks.indexOf( b.id ) >= 0 ) ) {
 				shown[ c.key ] = true;
-				html += controlHtml( c, 'block', b.settings );
+				if ( lookFits( c, cur ) ) {
+					html += controlHtml( c, 'block', b.settings );
+				}
 			}
 		} );
 		html += '</div>';
@@ -844,7 +864,7 @@
 		}
 		Object.keys( S.blockKeys ).forEach( function ( key ) {
 			var def = S.blockKeys[ key ];
-			if ( shown[ key ] || def.type === 'hidden' || ( def.blocks && def.blocks.indexOf( b.id ) < 0 ) ) {
+			if ( shown[ key ] || def.type === 'hidden' || ( def.blocks && def.blocks.indexOf( b.id ) < 0 ) || ! lookFits( def, cur ) ) {
 				return;
 			}
 			if ( key === 'f_enable_title_mobile' ) {
@@ -857,7 +877,7 @@
 				addAdv( { id: 'adv_' + key, key: key, type: 'text', label: key.replace( /^f_/, '' ).replace( /_/g, ' ' ), classicOnly: ( S.engine4BlockKeys || [] ).length > 0 && ( S.engine4BlockKeys || [] ).indexOf( key ) < 0 } );
 			}
 		} );
-		html += '<details class="wbw-details"><summary>Advanced · ' + n + ' more settings</summary><p class="wbw-muted">Every setting from version 3 is still here: order of values, search inside the list, how many to show before "More", and more.</p>' + adv + otherEngineGroup( advOff, nOff ) + '<div class="wbw-actions" style="padding-top:16px"><button type="button" class="wbw-btn wbw-btn--small" data-block-toggle="1">' + ( b.settings.f_enable === false || b.settings.f_enable === '' ? 'Switch this block on' : 'Switch this block off' ) + '</button><button type="button" class="wbw-btn wbw-btn--small wbw-btn--danger" data-remove="1">Remove this block</button></div></details>';
+		html += '<details class="wbw-details"><summary>Advanced · ' + n + ' more settings</summary><p class="wbw-muted">Every setting from version 3 is still here: order of values, search inside the list, how many to show before "More", and more.</p>' + adv + otherEngineGroup( advOff, nOff ) + '</details>';
 		mid.innerHTML = html;
 	}
 

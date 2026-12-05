@@ -577,6 +577,17 @@ class WooBeWoo_PF_Frontend4 {
 	/**
 	 * Display type of a block: `display_type` or the legacy f_frontend_type mapped, with per kind defaults.
 	 */
+	/**
+	 * The first number in a value name ("135 mm" is 135, "1,5" is 1.5), null when there is none (4.1.0, attribute slider).
+	 */
+	public static function term_number( $s ) {
+		$s = str_replace( ',', '.', (string) $s );
+		if ( preg_match( '/-?\d+(?:\.\d+)?/', $s, $m ) ) {
+			return (float) $m[0];
+		}
+		return null;
+	}
+
 	public static function display_type( $block, $kind, $mobile = false, $preset = '' ) {
 		$s = isset( $block['settings'] ) && is_array( $block['settings'] ) ? $block['settings'] : array();
 		$d = isset( $s['display_type'] ) ? sanitize_key( $s['display_type'] ) : '';
@@ -800,16 +811,17 @@ class WooBeWoo_PF_Frontend4 {
 	public static function make_engine( $filter, $query = null, $ctx = null ) {
 		$query = $query ? $query : WooBeWoo_PF_Query::from_request();
 		$ctx   = null === $ctx ? self::page_context( $filter['settings'] ) : $ctx;
-		$ectx  = array(
+		$blocks = self::blocks( $filter['settings'] );
+		$ectx   = array(
 			'filter_id'              => (int) $filter['id'],
 			'taxonomy'               => $ctx['taxonomy'],
 			'term_id'                => (int) $ctx['term_id'],
 			'search'                 => $ctx['search'],
 			'all_products'           => ! empty( $ctx['all_products'] ),
 			'variations_as_products' => (bool) self::setting( $filter['settings'], 'variations_as_products' ),
+			'default_sort'           => self::default_sort( $filter['settings'], $blocks ), // 4.1.0
 		);
-		$ectx  = apply_filters( 'woobewoo_pf_frontend4_engine_context', $ectx, $filter, $ctx );
-		$blocks = self::blocks( $filter['settings'] );
+		$ectx   = apply_filters( 'woobewoo_pf_frontend4_engine_context', $ectx, $filter, $ctx );
 		// 4.1.0: the normalized blocks go in as they are (unique keys, block positions for 3.x links).
 		$engine = new WooBeWoo_PF_Engine( $query, $blocks, $ectx );
 		// Resolved logic/display from blocks() (also for engines built from raw blocks).
@@ -820,6 +832,28 @@ class WooBeWoo_PF_Frontend4 {
 			}
 		}
 		return $engine;
+	}
+
+	/**
+	 * 4.1.0: the sort a filter starts with when the link names none, as 3.x did: a Sort by block's preset ("Start
+	 * sorted by", f_default_sortby + f_hidden_sortby) first, else "Sort results by name after filtering"
+	 * (sort_by_title). '' = WooCommerce order. Applied by the engine (ctx default_sort) and preselected by the view.
+	 */
+	public static function default_sort( $settings, $blocks = null ) {
+		$blocks = null === $blocks ? self::blocks( $settings ) : $blocks;
+		foreach ( (array) $blocks as $b ) {
+			if ( empty( $b['kind'] ) || 'sort' !== $b['kind'] || empty( $b['block'] ) ) {
+				continue;
+			}
+			if ( ! self::block_setting( $b['block'], 'f_default_sortby' ) ) {
+				continue;
+			}
+			$v = sanitize_key( (string) self::block_setting( $b['block'], 'f_hidden_sortby', 'default' ) );
+			if ( '' !== $v && 'default' !== $v && in_array( $v, WooBeWoo_PF_Query::SORTS, true ) ) {
+				return $v;
+			}
+		}
+		return self::setting( $settings, 'sort_by_title' ) ? 'title' : '';
 	}
 
 	/**
@@ -972,7 +1006,7 @@ class WooBeWoo_PF_Frontend4 {
 		if ( $query->is_empty() ) {
 			// "Show more" / infinite scroll: a reload or Back with page N in the URL shows pages 1..N.
 			if ( 'pages' !== $mode && $query->page > 1 ) {
-				$q->set( 'posts_per_page', WooBeWoo_PF_Engine::per_page() * $query->page );
+				$q->set( 'posts_per_page', WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ) * $query->page );
 				$q->set( 'paged', 1 );
 			}
 			return;
@@ -982,13 +1016,18 @@ class WooBeWoo_PF_Frontend4 {
 		$q->set( 'orderby', 'post__in' );
 		$q->set( 'order', 'ASC' );
 		$q->set( 'wpf4', 1 );
-		$per  = WooBeWoo_PF_Engine::per_page();
+		$per  = WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ); // 4.1.0: the filter's own count
 		if ( 'pages' !== $mode && $query->page > 1 ) {
 			$q->set( 'posts_per_page', $per * $query->page );
 			$q->set( 'paged', 1 );
 		} else {
 			// 4.0.1: page 1 keeps paged = 0, as WordPress sets it, so WooCommerce still prints the category description.
 			$q->set( 'paged', $query->page > 1 ? (int) $query->page : 0 );
+			// 4.1.0: the filter's own "Products per page" (count_product_shop) also sizes the numbered pages, as 3.x sized
+			// every filtered answer with it; without it WooCommerce's store value stays.
+			if ( (int) self::setting( $filter['settings'], 'count_product_shop' ) > 0 ) {
+				$q->set( 'posts_per_page', $per );
+			}
 		}
 		// Our own price range and stock are applied through post__in; remove WooCommerce's price meta query so a
 		// variable product whose variation matches is not dropped by the parent's min/max price.
@@ -1283,7 +1322,7 @@ class WooBeWoo_PF_Frontend4 {
 		);
 		if ( ! $facetsOnly ) {
 			$mode     = self::setting( $filter['settings'], 'pagination_mode' );
-			$per      = WooBeWoo_PF_Engine::per_page();
+			$per      = WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ); // 4.1.0: the filter's own count
 			$page     = $engine->ids( $query->page, $per, $query->sort, false );
 			$out['pages']       = (int) $page['pages'];
 			$out['per_page']    = $per;
