@@ -54,10 +54,26 @@
 		state.main.finder.questions = {};
 	}
 	var RADIO_LIST = [ 'wpfCategory', 'wpfBrand', 'wpfPerfectBrand' ];
+	// 4.1.0: "A parent also finds products in its subcategories" (f_include_children). A 3.x block decides it the
+	// way the Classic engine did (look + "Hide sub-choices" + "Picking a parent also picks its children"); a 4.0
+	// block without the key always included the children.
+	function classicChildren( s ) {
+		var t = s.f_frontend_type || '';
+		if ( t === 'list' || t === 'dropdown' ) { return isOn( s.f_extend_parent_filtering ); }
+		if ( t === 'mul_dropdown' || t === 'multi' || t === 'buttons' || t === 'text' ) { return isOn( s.f_hide_taxonomy ); }
+		return true;
+	}
+	state.order.forEach( function ( ob ) {
+		if ( ob && ob.settings && RADIO_LIST.indexOf( ob.id ) >= 0 && ( typeof ob.settings.f_include_children === 'undefined' || ob.settings.f_include_children === null ) ) {
+			ob.settings.f_include_children = ( typeof ob.settings.logic === 'undefined' && ob.settings.f_frontend_type ? classicChildren( ob.settings ) : true ) ? '1' : '';
+		}
+	} );
 	// 3.x blocks have no "logic": on categories and brands the 3.x "list" type was the one-choice radio list.
 	state.order.forEach( function ( ob ) {
 		if ( ob && ob.settings && typeof ob.settings.logic === 'undefined' ) {
-			ob.settings.logic = ( RADIO_LIST.indexOf( ob.id ) >= 0 && ob.settings.f_frontend_type === 'list' ) || ob.settings.f_frontend_type === 'radio' ? 'single' : ( ob.settings.f_query_logic === 'and' ? 'and' : 'or' );
+			// 3.x keeps a category block's logic in f_multi_logic, every other block's in f_query_logic.
+			var legacyLogic = ob.id === 'wpfCategory' ? ob.settings.f_multi_logic : ob.settings.f_query_logic;
+			ob.settings.logic = ( RADIO_LIST.indexOf( ob.id ) >= 0 && ob.settings.f_frontend_type === 'list' ) || ob.settings.f_frontend_type === 'radio' ? 'single' : ( legacyLogic === 'and' ? 'and' : 'or' );
 		}
 	} );
 	if ( ! Array.isArray( state.main.finder.steps ) ) {
@@ -1149,6 +1165,9 @@
 	} );
 	function addBlock( id, attr ) {
 		var b = { id: id, uniqId: 'wpf_' + Date.now().toString( 36 ) + Math.floor( Math.random() * 1000 ), settings: { f_enable: true, f_enable_title: 'yes_open', f_enable_title_mobile: 'yes_open', logic: 'or' } };
+		if ( RADIO_LIST.indexOf( id ) >= 0 ) {
+			b.settings.f_include_children = '1';
+		}
 		if ( attr ) {
 			var a = attrById( attr );
 			b.settings.f_list = attr;

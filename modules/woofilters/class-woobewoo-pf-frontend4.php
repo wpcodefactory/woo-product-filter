@@ -548,7 +548,7 @@ class WooBeWoo_PF_Frontend4 {
 				continue;
 			}
 			// A second search box gets its own key (q2, cf_<key>-2), the same rule as the engine.
-			$nb = WooBeWoo_PF_Engine::unique_block( WooBeWoo_PF_Engine::normalize_block( $block ), $seen );
+			$nb = WooBeWoo_PF_Engine::unique_block( WooBeWoo_PF_Engine::normalize_block( $block, $i ), $seen );
 			if ( ! $nb ) {
 				continue;
 			}
@@ -810,10 +810,9 @@ class WooBeWoo_PF_Frontend4 {
 		);
 		$ectx  = apply_filters( 'woobewoo_pf_frontend4_engine_context', $ectx, $filter, $ctx );
 		$blocks = self::blocks( $filter['settings'] );
-		$engine = new WooBeWoo_PF_Engine( $query, array_map( function ( $b ) {
-			return $b['block'];
-		}, $blocks ), $ectx );
-		// normalize_block() already ran; copy resolved logic/display from blocks().
+		// 4.1.0: the normalized blocks go in as they are (unique keys, block positions for 3.x links).
+		$engine = new WooBeWoo_PF_Engine( $query, $blocks, $ectx );
+		// Resolved logic/display from blocks() (also for engines built from raw blocks).
 		foreach ( $blocks as $k => $b ) {
 			if ( isset( $engine->blocks[ $k ] ) ) {
 				$engine->blocks[ $k ]['logic']   = $b['logic'];

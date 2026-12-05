@@ -84,17 +84,25 @@ class WooBeWoo_PF_Engine {
 				'lang'                   => self::lang(),
 			)
 		);
-		foreach ( (array) $blocks as $b ) {
-			$nb = self::unique_block( self::normalize_block( $b ), $this->blocks );
+		foreach ( (array) $blocks as $i => $b ) {
+			if ( isset( $b['block'], $b['kind'], $b['key'] ) ) {
+				$nb = $b; // Already normalized (WooBeWoo_PF_Frontend4::blocks()): unique keys, index and logic resolved.
+			} else {
+				$nb = self::unique_block( self::normalize_block( $b, is_int( $i ) ? $i : null ), $this->blocks );
+			}
 			if ( $nb ) {
 				$this->blocks[ $nb['key'] ] = $nb;
 			}
 		}
+		// 4.1.0: 3.x links name blocks by position; with several blocks on one taxonomy each gets its own selection.
+		$this->query->resolve_blocks( $this->blocks );
 	}
 
 	/**
 	 * A block whose key is already taken: a second (third …) search box gets its own key (q2, cf_<key>-2) so it renders
-	 * and filters on its own; any other repeated block is dropped (one block per facet). Shared with the storefront view.
+	 * and filters on its own; since 4.1.0 a second block on the same taxonomy does too (category-2, size-2: its own
+	 * selection and counts, AND between the blocks as in 3.x). Any other repeated block is dropped (one block per
+	 * facet). Shared with the storefront view and the switch check.
 	 */
 	public static function unique_block( $nb, $taken ) {
 		if ( ! $nb ) {
@@ -103,14 +111,16 @@ class WooBeWoo_PF_Engine {
 		if ( ! isset( $taken[ $nb['key'] ] ) ) {
 			return $nb;
 		}
-		if ( ! in_array( $nb['kind'], array( 'q', 'text' ), true ) ) {
+		if ( ! in_array( $nb['kind'], array( 'q', 'text', 'terms' ), true ) ) {
 			return null;
 		}
 		for ( $i = 2; $i < 50; $i++ ) {
 			$key = 'q' === $nb['key'] ? 'q' . $i : $nb['key'] . '-' . $i;
 			if ( ! isset( $taken[ $key ] ) ) {
-				$nb['key']  = $key;
-				$nb['kind'] = 'text';
+				$nb['key'] = $key;
+				if ( 'terms' !== $nb['kind'] ) {
+					$nb['kind'] = 'text';
+				}
 				return $nb;
 			}
 		}
@@ -128,9 +138,10 @@ class WooBeWoo_PF_Engine {
 	}
 
 	/**
-	 * A builder block array => array( key, kind, taxonomy, logic, display, hierarchical, block ).
+	 * A builder block array => array( key, kind, taxonomy, logic, display, hierarchical, block, facet, index ).
+	 * $index is the block's position in the filter's block list (3.x links name blocks by it).
 	 */
-	public static function normalize_block( $block ) {
+	public static function normalize_block( $block, $index = null ) {
 		if ( empty( $block['id'] ) ) {
 			return null;
 		}
@@ -181,16 +192,21 @@ class WooBeWoo_PF_Engine {
 		if ( 'q' === $kind && 'q' !== $key ) {
 			$kind = 'text'; // Custom field text: its own box and URL key.
 		}
-		$logic = isset( $s['logic'] ) ? strtolower( (string) $s['logic'] ) : ( isset( $s['f_query_logic'] ) ? strtolower( (string) $s['f_query_logic'] ) : 'or' );
-		$logic = ( 'and' === $logic ) ? 'and' : 'or';
-		$tax   = 'terms' === $kind ? WooBeWoo_PF_Query::block_taxonomy( $block ) : '';
+		// 3.x keeps the logic inside a category block in f_multi_logic, inside every other block in f_query_logic.
+		$legacyLogic = 'wpfCategory' === $block['id'] ? 'f_multi_logic' : 'f_query_logic';
+		$logic       = isset( $s['logic'] ) ? strtolower( (string) $s['logic'] ) : ( isset( $s[ $legacyLogic ] ) ? strtolower( (string) $s[ $legacyLogic ] ) : 'or' );
+		$logic       = ( 'and' === $logic ) ? 'and' : 'or';
+		$tax         = 'terms' === $kind ? WooBeWoo_PF_Query::block_taxonomy( $block ) : '';
 		return array(
 			'key'          => $key,
+			'facet'        => $key,
+			'index'        => null === $index ? null : (int) $index,
 			'kind'         => $kind,
 			'taxonomy'     => $tax,
 			'logic'        => $logic,
 			'display'      => isset( $s['display_type'] ) ? sanitize_key( $s['display_type'] ) : '',
 			'hierarchical' => $tax ? is_taxonomy_hierarchical( $tax ) : false,
+			'children'     => ( $tax && is_taxonomy_hierarchical( $tax ) ) ? self::include_children( $block ) : true,
 			'uniqId'       => isset( $block['uniqId'] ) ? (string) $block['uniqId'] : '',
 			'block'        => $block,
 		);
@@ -404,13 +420,13 @@ class WooBeWoo_PF_Engine {
 	/**
 	 * An inner join on the terms table for "has one of these term ids" (OR), index driven (tax_term_hv).
 	 */
-	private function term_join( $taxonomy, $ids ) {
+	private function term_join( $taxonomy, $ids, $direct = false ) {
 		global $wpdb;
 		$ids = array_map( 'intval', $ids );
 		$a   = 'j' . ( ++$this->joinN );
 		return array(
 			'alias'    => $a,
-			'on'       => $wpdb->prepare( "$a.taxonomy = %s AND $a.term_id IN (" . implode( ',', $ids ) . ") AND $a.has_variation = 1", $taxonomy ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the interpolated pieces are $wpdb->prepare() fragments, cast integers and our own index table names; nothing comes from the request unprepared
+			'on'       => $wpdb->prepare( "$a.taxonomy = %s AND $a.term_id IN (" . implode( ',', $ids ) . ") AND $a.has_variation = 1" . ( $direct ? " AND $a.direct = 1" : '' ), $taxonomy ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the interpolated pieces are $wpdb->prepare() fragments, cast integers and our own index table names; nothing comes from the request unprepared
 			'taxonomy' => $taxonomy,
 			'ids'      => $ids,
 		);
@@ -600,15 +616,16 @@ class WooBeWoo_PF_Engine {
 				if ( empty( $q->terms[ $b['key'] ] ) || ! $b['taxonomy'] ) {
 					return null;
 				}
-				$ids = $this->term_ids( $b['taxonomy'], $q->terms[ $b['key'] ] );
+				$ids    = $this->term_ids( $b['taxonomy'], $q->terms[ $b['key'] ] );
+				$direct = ! $this->block_children( $b ); // 4.1.0: the term itself, not its children
 				if ( ! $ids ) {
 					$where[] = '0 = 1';
-				} elseif ( 'and' === $b['logic'] ) {
+				} elseif ( 'and' === $this->block_logic( $b ) ) {
 					foreach ( $ids as $id ) {
-						$tjoins[] = $this->term_join( $b['taxonomy'], array( $id ) );
+						$tjoins[] = $this->term_join( $b['taxonomy'], array( $id ), $direct );
 					}
 				} else {
-					$tjoins[] = $this->term_join( $b['taxonomy'], $ids );
+					$tjoins[] = $this->term_join( $b['taxonomy'], $ids, $direct );
 				}
 				break;
 			case 'author':
@@ -699,6 +716,66 @@ class WooBeWoo_PF_Engine {
 			'tjoins' => $tjoins,
 			'where'  => $where,
 		);
+	}
+
+	/**
+	 * The logic inside a block: the link's (a 3.x "a,b" link means every value) over the block's own setting.
+	 *
+	 * @since 4.1.0
+	 */
+	public function block_logic( $b ) {
+		if ( 'terms' === $b['kind'] && isset( $this->query->logic[ $b['key'] ] ) ) {
+			return $this->query->logic[ $b['key'] ];
+		}
+		return $b['logic'];
+	}
+
+	/**
+	 * Does picking a parent term also find the products of its children? The link decides first (a 3.x "_list"
+	 * name means the term itself), then the block (normalize_block(): include_children()).
+	 *
+	 * @since 4.1.0
+	 */
+	public function block_children( $b ) {
+		if ( isset( $this->query->children[ $b['key'] ] ) ) {
+			return (bool) $this->query->children[ $b['key'] ];
+		}
+		return ! isset( $b['children'] ) || $b['children'];
+	}
+
+	/**
+	 * A block's "a parent also finds its children" setting: its own switch (f_include_children), else the 3.x rule
+	 * for a block that came from the Classic engine (no "logic" key yet), else yes.
+	 *
+	 * @since 4.1.0
+	 */
+	public static function include_children( $block ) {
+		$s = isset( $block['settings'] ) && is_array( $block['settings'] ) ? $block['settings'] : array();
+		if ( isset( $s['f_include_children'] ) && '' !== (string) $s['f_include_children'] ) {
+			return ! in_array( $s['f_include_children'], array( '0', 0, false, 'no' ), true );
+		}
+		if ( ! isset( $s['logic'] ) && isset( $s['f_frontend_type'] ) ) {
+			return self::classic_children_rule( $s );
+		}
+		return true;
+	}
+
+	/**
+	 * The 3.x rule (Classic findTaxonomyIncludeChildrenStatus()): list and dropdown follow "Picking a parent also
+	 * picks its children"; multi, multi dropdown, buttons and text select the term itself unless "Hide sub-choices"
+	 * is on; every other look includes the children.
+	 *
+	 * @since 4.1.0
+	 */
+	public static function classic_children_rule( $s ) {
+		$type = isset( $s['f_frontend_type'] ) ? (string) $s['f_frontend_type'] : '';
+		if ( in_array( $type, array( 'list', 'dropdown' ), true ) ) {
+			return ! empty( $s['f_extend_parent_filtering'] );
+		}
+		if ( in_array( $type, array( 'mul_dropdown', 'multi', 'buttons', 'text' ), true ) ) {
+			return ! empty( $s['f_hide_taxonomy'] );
+		}
+		return true;
 	}
 
 	/**
@@ -880,7 +957,7 @@ class WooBeWoo_PF_Engine {
 			$plain = false;
 		}
 		foreach ( array_merge( array_values( $this->blocks ), $this->loose_blocks() ) as $b ) {
-			if ( $b['key'] === $skipKey && ! ( 'and' === $b['logic'] && 'terms' === $b['kind'] ) ) {
+			if ( $b['key'] === $skipKey && ! ( 'terms' === $b['kind'] && 'and' === $this->block_logic( $b ) ) ) {
 				continue;
 			}
 			$sql = $this->block_sql( $b );
@@ -1396,57 +1473,82 @@ class WooBeWoo_PF_Engine {
 	 */
 	private function terms_facets( $blocks, $skipKey ) {
 		global $wpdb;
-		$taxes = array();
+		$taxes = array(); // taxonomy => block keys (4.1.0: several blocks may share a taxonomy)
 		foreach ( $blocks as $k => $b ) {
-			$taxes[ $b['taxonomy'] ] = $k;
+			$taxes[ $b['taxonomy'] ][] = $k;
 		}
 		$out = array();
-		foreach ( $taxes as $tax => $k ) {
-			$out[ $k ] = array(
-				'kind'   => 'terms',
-				'counts' => array(),
-				'ids'    => array(),
-			);
+		foreach ( $taxes as $tax => $ks ) {
+			foreach ( $ks as $k ) {
+				$out[ $k ] = array(
+					'kind'   => 'terms',
+					'counts' => array(),
+					'ids'    => array(),
+				);
+			}
 		}
 		$set = $this->set_ids( $skipKey );
 		if ( is_array( $set ) && ! $set ) {
 			return $out;
 		}
+		// 4.1.0: per taxonomy, counts with the parent rows (a product in a child counts for the parent) and without
+		// them (direct); a block that does not include children shows the direct counts.
+		$fill = function ( $byTax ) use ( $taxes, $blocks, &$out ) {
+			foreach ( $taxes as $tax => $ks ) {
+				if ( ! isset( $byTax[ $tax ] ) ) {
+					continue;
+				}
+				foreach ( $ks as $k ) {
+					$children = ! isset( $blocks[ $k ]['children'] ) || $blocks[ $k ]['children'];
+					if ( isset( $this->query->children[ $k ] ) ) {
+						$children = (bool) $this->query->children[ $k ];
+					}
+					$out[ $k ]['counts'] = $children ? $byTax[ $tax ]['counts'] : $byTax[ $tax ]['direct'];
+					$out[ $k ]['ids']    = $byTax[ $tax ]['ids'];
+				}
+			}
+		};
 		$plainKey = null;
 		if ( null === $set ) {
 			// Whole catalogue counts: shared by every request that drops its last selection.
 			$plainKey = $this->plain_key( 'terms', array_keys( $taxes ) );
 			$cached   = self::cache_get( $plainKey );
-			if ( is_array( $cached ) ) {
-				foreach ( $cached as $tax => $rows ) {
-					if ( isset( $taxes[ $tax ] ) ) {
-						$out[ $taxes[ $tax ] ] = $rows;
-					}
-				}
+			if ( is_array( $cached ) && ( ! $cached || isset( reset( $cached )['direct'] ) ) ) {
+				$fill( $cached );
 				return $out;
 			}
 		}
 		$ph = implode( ',', array_fill( 0, count( $taxes ), '%s' ) );
 		if ( null === $set ) {
-			$sql = "SELECT t.taxonomy, t.term_id, t.term_slug, COUNT(*) AS c FROM {$this->t['terms']} t INNER JOIN {$this->t['products']} p ON p.product_id = t.product_id AND p.parent_id = 0 AND p.published = 1 WHERE t.taxonomy IN ($ph) AND t.has_variation = 1 GROUP BY t.taxonomy, t.term_id, t.term_slug";
+			$sql = "SELECT t.taxonomy, t.term_id, t.term_slug, COUNT(*) AS c, SUM(t.direct) AS d FROM {$this->t['terms']} t INNER JOIN {$this->t['products']} p ON p.product_id = t.product_id AND p.parent_id = 0 AND p.published = 1 WHERE t.taxonomy IN ($ph) AND t.has_variation = 1 GROUP BY t.taxonomy, t.term_id, t.term_slug";
 		} else {
-			$sql = "SELECT t.taxonomy, t.term_id, t.term_slug, COUNT(*) AS c FROM {$this->t['terms']} t WHERE t.product_id IN (" . implode( ',', $set ) . ") AND t.taxonomy IN ($ph) AND t.has_variation = 1 GROUP BY t.taxonomy, t.term_id, t.term_slug";
+			$sql = "SELECT t.taxonomy, t.term_id, t.term_slug, COUNT(*) AS c, SUM(t.direct) AS d FROM {$this->t['terms']} t WHERE t.product_id IN (" . implode( ',', $set ) . ") AND t.taxonomy IN ($ph) AND t.has_variation = 1 GROUP BY t.taxonomy, t.term_id, t.term_slug";
 		}
 		++self::$queries;
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, array_keys( $taxes ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
-		foreach ( (array) $rows as $r ) {
-			$k = $taxes[ $r['taxonomy'] ];
-			$out[ $k ]['counts'][ $r['term_slug'] ] = (int) $r['c'];
-			$out[ $k ]['ids'][ $r['term_slug'] ]    = (int) $r['term_id'];
+		$rows  = $wpdb->get_results( $wpdb->prepare( $sql, array_keys( $taxes ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
+		$byTax = array();
+		foreach ( $taxes as $tax => $ks ) {
+			$byTax[ $tax ] = array(
+				'counts' => array(),
+				'direct' => array(),
+				'ids'    => array(),
+			);
 		}
+		foreach ( (array) $rows as $r ) {
+			if ( ! isset( $byTax[ $r['taxonomy'] ] ) ) {
+				continue;
+			}
+			$byTax[ $r['taxonomy'] ]['counts'][ $r['term_slug'] ] = (int) $r['c'];
+			$byTax[ $r['taxonomy'] ]['direct'][ $r['term_slug'] ] = (int) $r['d'];
+			$byTax[ $r['taxonomy'] ]['ids'][ $r['term_slug'] ]    = (int) $r['term_id'];
+		}
+		$fill( $byTax );
 		if ( $plainKey ) {
-			$byTax = array();
-			$byId  = is_array( $this->plainCounts ) ? $this->plainCounts : array();
-			foreach ( $taxes as $tax => $k ) {
-				$byTax[ $tax ] = $out[ $k ];
-				$byId[ $tax ]  = array();
-				foreach ( $out[ $k ]['ids'] as $slug => $id ) {
-					$byId[ $tax ][ $id ] = $out[ $k ]['counts'][ $slug ];
+			$byId = is_array( $this->plainCounts ) ? $this->plainCounts : array();
+			foreach ( $byTax as $tax => $rowsT ) {
+				$byId[ $tax ] = array();
+				foreach ( $rowsT['ids'] as $slug => $id ) {
+					$byId[ $tax ][ $id ] = $rowsT['counts'][ $slug ];
 				}
 			}
 			self::cache_set( $plainKey, $byTax );

@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 
 class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 
-	const DB_VERSION   = '5';
+	const DB_VERSION   = '6';
 	const OPT_STATE    = 'wpf_index_state';
 	const OPT_PROGRESS = 'wpf_index_rebuild';
 	const OPT_QUEUE    = 'wpf_index_queue';
@@ -166,6 +166,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
   term_id bigint(20) unsigned NOT NULL,
   term_slug varchar(200) NOT NULL DEFAULT '',
   has_variation tinyint(1) NOT NULL DEFAULT 1,
+  direct tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY  (product_id,taxonomy,term_id),
   KEY tax_term_hv (taxonomy,term_id,has_variation,product_id)
 ) $charset;"
@@ -218,6 +219,15 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 					$wpdb->query( "UPDATE {$t['products']} i INNER JOIN {$wpdb->posts} p ON p.ID = IF(i.parent_id = 0, i.product_id, i.parent_id) SET i.title = LEFT(p.post_title, 191)" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
 				}
 				self::fill_derived_columns();
+				// 5 -> 6 added `direct` (4.1.0): ancestor rows are marked in place once the taxonomies are registered.
+				if ( (int) $prevVersion < 6 ) {
+					// The product taxonomies are registered on init (WooCommerce, priority 5): mark after them.
+					if ( did_action( 'init' ) && ! doing_action( 'init' ) ) {
+						self::fill_direct();
+					} else {
+						add_action( 'init', array( __CLASS__, 'fill_direct' ), 20 );
+					}
+				}
 				self::bump_version();
 			} elseif ( did_action( 'init' ) ) {
 				self::schedule_full_rebuild();
@@ -303,6 +313,31 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	/**
 	 * root_id (the product a row counts as) and price_max (highest variation price) for rows indexed before 4.0.0 b5.
 	 */
+	/**
+	 * 4.1.0: a product in a child category also has a row for each parent (object_terms()); those rows get direct = 0
+	 * so "the term itself" selections (3.x "_list" links, blocks that do not include children) can leave them out.
+	 * In place, no rebuild.
+	 */
+	public static function fill_direct() {
+		global $wpdb;
+		$t    = self::tables();
+		$taxs = array();
+		foreach ( (array) get_object_taxonomies( 'product' ) as $tx ) {
+			if ( is_taxonomy_hierarchical( $tx ) ) {
+				$taxs[] = $tx;
+			}
+		}
+		if ( ! $taxs ) {
+			return;
+		}
+		// One taxonomy per statement, compared with a literal: the index tables and the WordPress tables may differ
+		// in collation, and a column to column comparison of the taxonomy name would fail ("Illegal mix of collations").
+		foreach ( $taxs as $tx ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$t['terms']} t INNER JOIN {$t['products']} p ON p.product_id = t.product_id LEFT JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id AND tt.taxonomy = %s LEFT JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id AND tr.object_id = IF(p.parent_id = 0, p.product_id, p.parent_id) SET t.direct = IF(tr.object_id IS NULL, 0, 1) WHERE t.taxonomy = %s", $tx, $tx ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is $wpdb->prepare()d
+		}
+		self::bump_version();
+	}
+
 	public static function fill_derived_columns() {
 		global $wpdb;
 		$t = self::tables();
@@ -1005,7 +1040,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		$currencies = self::currencies();
 		$metaKeys   = self::meta_keys();
 
-		$parentTerms = self::object_terms( $product_id );
+		$parentTerms = self::object_terms( $product_id, $ancestors );
 		$parentMeta  = self::object_meta( $product_id, $metaKeys );
 		$visible     = $product->is_visible() && 'publish' === $post->post_status && ! in_array( $product->get_catalog_visibility(), array( 'hidden', 'search' ), true );
 		$visible     = (bool) apply_filters( 'woobewoo_pf_index_product_visible', $visible, $product );
@@ -1047,7 +1082,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 			$attrTax = 0 === strpos( $tx, 'pa_' );
 			foreach ( $terms as $tid => $slug ) {
 				$hv = ( $isVariable && $attrTax && isset( $varTerms[ $tx ] ) ) ? ( isset( $varTerms[ $tx ][ $tid ] ) ? 1 : 0 ) : 1;
-				$rowsT[] = array( $product_id, $tx, $tid, $slug, $hv );
+				$rowsT[] = array( $product_id, $tx, $tid, $slug, $hv, isset( $ancestors[ $tx ][ $tid ] ) ? 0 : 1 );
 			}
 		}
 		foreach ( $parentMeta as $k => $v ) {
@@ -1076,11 +1111,11 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 						$slug = (string) $own[ $tx ];
 						$tid  = self::term_id_by_slug( $tx, $slug, $terms );
 						if ( $tid ) {
-							$rowsT[] = array( $vid, $tx, $tid, $slug, 1 );
+							$rowsT[] = array( $vid, $tx, $tid, $slug, 1, isset( $ancestors[ $tx ][ $tid ] ) ? 0 : 1 );
 						}
 					} else {
 						foreach ( $terms as $tid => $slug ) {
-							$rowsT[] = array( $vid, $tx, $tid, $slug, 1 );
+							$rowsT[] = array( $vid, $tx, $tid, $slug, 1, isset( $ancestors[ $tx ][ $tid ] ) ? 0 : 1 );
 						}
 					}
 				}
@@ -1137,10 +1172,10 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		if ( $rowsT ) {
 			$vals = array();
 			foreach ( $rowsT as $r ) {
-				$vals[] = $wpdb->prepare( '(%d,%s,%d,%s,%d)', $r[0], $r[1], $r[2], $r[3], isset( $r[4] ) ? $r[4] : 1 );
+				$vals[] = $wpdb->prepare( '(%d,%s,%d,%s,%d,%d)', $r[0], $r[1], $r[2], $r[3], isset( $r[4] ) ? $r[4] : 1, isset( $r[5] ) ? $r[5] : 1 );
 			}
 			foreach ( array_chunk( $vals, 1000 ) as $chunk ) {
-				$wpdb->query( "INSERT IGNORE INTO {$t['terms']} (product_id,taxonomy,term_id,term_slug,has_variation) VALUES " . implode( ',', $chunk ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every value tuple comes out of $wpdb->prepare() (self::num() returns a numeric literal or NULL); only our own index table names are interpolated
+				$wpdb->query( "INSERT IGNORE INTO {$t['terms']} (product_id,taxonomy,term_id,term_slug,has_variation,direct) VALUES " . implode( ',', $chunk ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every value tuple comes out of $wpdb->prepare() (self::num() returns a numeric literal or NULL); only our own index table names are interpolated
 			}
 		}
 		if ( $rowsM ) {
@@ -1221,7 +1256,8 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	/**
 	 * All taxonomy terms of a product (taxonomy => term_id => slug), excluding WooCommerce internals.
 	 */
-	public static function object_terms( $product_id ) {
+	public static function object_terms( $product_id, &$ancestors = null ) {
+		$anc = array(); // taxonomy => term_id => 1 for the rows added for parents (4.1.0: direct = 0 in the index)
 		global $wpdb;
 		$skip = array( 'product_type', 'product_visibility', 'product_shipping_class' );
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT tt.taxonomy, tt.term_id, t.slug FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE tr.object_id = %d", $product_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -1241,12 +1277,14 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 							$a = get_term( $aid, $tx );
 							if ( $a && ! is_wp_error( $a ) ) {
 								$out[ $tx ][ (int) $aid ] = $a->slug;
+								$anc[ $tx ][ (int) $aid ] = 1;
 							}
 						}
 					}
 				}
 			}
 		}
+		$ancestors = $anc;
 		return apply_filters( 'woobewoo_pf_index_object_terms', $out, $product_id );
 	}
 

@@ -57,6 +57,12 @@ class WooBeWoo_PF_Query {
 	 * @var array
 	 */
 	public $extra = array();
+	/** @var array key => 'and'|'or': the logic inside a block fixed by the link (3.x names: "," means AND, "|" means OR). @since 4.1.0 */
+	public $logic = array();
+	/** @var array facet key => 3.x selections by block position (n, slugs, children, logic), until the engine hands them to its blocks. @since 4.1.0 */
+	public $legacy = array();
+	/** @var array key => bool: a picked parent also finds its children, fixed by the link (3.x "_list" names: no). @since 4.1.0 */
+	public $children = array();
 
 	const RESERVED = array( 'price', 'stock', 'sale', 'featured', 'rating', 'sort', 'page', 'q' );
 	const FIXED    = array(
@@ -118,20 +124,21 @@ class WooBeWoo_PF_Query {
 			}
 			// Legacy 3.x names first.
 			// 4.0.1: also wpf_filter_cat_list_<n> (3.x category blocks shown as a list), ids or slugs.
-			if ( preg_match( '/^wpf_filter_cat(_list)?(_\d+)?s?$/', $key ) ) {
-				$q->add_terms( 'category', self::ids_or_slugs_to_slugs( $raw, 'product_cat' ) );
+			// 4.1.0: the number is the block's position in the filter (3.x names each block); "_list" means the term itself.
+			if ( preg_match( '/^wpf_filter_cat(_list)?(?:_(\d+))?s?$/', $key, $m ) ) {
+				$q->add_legacy( 'category', self::ids_or_slugs_to_slugs( $raw, 'product_cat' ), self::position( $m, 2 ), empty( $m[1] ), $raw );
 				continue;
 			}
-			if ( preg_match( '/^product_tag(_\d+)?$/', $key ) ) {
-				$q->add_terms( 'tag', self::ids_or_slugs_to_slugs( $raw, 'product_tag' ) );
+			if ( preg_match( '/^product_tag(?:_(\d+))?$/', $key, $m ) ) {
+				$q->add_legacy( 'tag', self::ids_or_slugs_to_slugs( $raw, 'product_tag' ), self::position( $m, 1 ), null, $raw );
 				continue;
 			}
-			if ( preg_match( '/^(pr_)?wpf_filter_(pwb|brand|product_brand)(_\d+)?$/', $key ) ) {
-				$q->add_terms( 'brand', self::ids_or_slugs_to_slugs( $raw, taxonomy_exists( 'product_brand' ) ? 'product_brand' : 'pwb-brand' ) );
+			if ( preg_match( '/^(pr_)?wpf_filter_(pwb|brand|product_brand)(?:_(\d+))?$/', $key, $m ) ) {
+				$q->add_legacy( 'brand', self::ids_or_slugs_to_slugs( $raw, taxonomy_exists( 'product_brand' ) ? 'product_brand' : 'pwb-brand' ), self::position( $m, 3 ), null, $raw );
 				continue;
 			}
-			if ( preg_match( '/^(pr_)?wpf_filter_([a-z0-9_-]+?)(_\d+)?$/', $key, $m ) ) {
-				$q->add_terms( sanitize_key( $m[2] ), self::split( $raw ) );
+			if ( preg_match( '/^(pr_)?wpf_filter_([a-z0-9_-]+?)(?:_(\d+))?$/', $key, $m ) ) {
+				$q->add_legacy( sanitize_key( $m[2] ), self::split( $raw ), self::position( $m, 3 ), null, $raw );
 				continue;
 			}
 			if ( 'wpf_min_price' === $key ) {
@@ -191,6 +198,16 @@ class WooBeWoo_PF_Query {
 			}
 			if ( 'wpf_search' === $key || 'wpf_text' === $key ) {
 				$q->q = sanitize_text_field( $raw );
+				continue;
+			}
+			// 4.1.0: wpf_<key>_logic=and keeps a 3.x "a,b" (every value) link apart from the block's own setting;
+			// wpf_<key>_children=0 keeps a 3.x "_list" (the term itself) link apart from it.
+			if ( preg_match( '/^wpf_([a-z0-9_-]+)_logic$/', $key, $m ) && in_array( $raw, array( 'and', 'or' ), true ) ) {
+				$q->logic[ sanitize_key( $m[1] ) ] = $raw;
+				continue;
+			}
+			if ( preg_match( '/^wpf_([a-z0-9_-]+)_children$/', $key, $m ) ) {
+				$q->children[ sanitize_key( $m[1] ) ] = ( '' !== $raw && '0' !== $raw );
 				continue;
 			}
 			// Canonical names.
@@ -280,7 +297,7 @@ class WooBeWoo_PF_Query {
 		}
 		if ( is_array( $query ) ) {
 			$q = new self();
-			foreach ( array( 'terms', 'price', 'stock', 'sale', 'featured', 'rating', 'sort', 'page', 'q', 'meta', 'text', 'extra' ) as $k ) {
+			foreach ( array( 'terms', 'price', 'stock', 'sale', 'featured', 'rating', 'sort', 'page', 'q', 'meta', 'text', 'extra', 'logic', 'children' ) as $k ) {
 				if ( array_key_exists( $k, $query ) ) {
 					$q->{$k} = $query[ $k ];
 				}
@@ -302,6 +319,20 @@ class WooBeWoo_PF_Query {
 			if ( $slugs ) {
 				sort( $slugs );
 				$out[ 'wpf_' . $k ] = implode( ',', $slugs );
+			}
+		}
+		$logicKeys = array_keys( (array) $this->logic );
+		sort( $logicKeys );
+		foreach ( $logicKeys as $k ) {
+			if ( 'and' === $this->logic[ $k ] && ! empty( $this->terms[ $k ] ) && count( $this->terms[ $k ] ) > 1 ) {
+				$out[ 'wpf_' . $k . '_logic' ] = 'and';
+			}
+		}
+		$childKeys = array_keys( (array) $this->children );
+		sort( $childKeys );
+		foreach ( $childKeys as $k ) {
+			if ( ! empty( $this->terms[ $k ] ) ) {
+				$out[ 'wpf_' . $k . '_children' ] = $this->children[ $k ] ? '1' : '0';
 			}
 		}
 		if ( is_array( $this->price ) && ( null !== $this->price[0] || null !== $this->price[1] ) ) {
@@ -489,6 +520,106 @@ class WooBeWoo_PF_Query {
 		return md5( wp_json_encode( array( $this->params(), $extra ) ) );
 	}
 
+	/**
+	 * A selection from a 3.x link name. The merged set keeps a filter with one block per taxonomy as before; the
+	 * position (the block's index in the filter's block list, Classic setUniqueBlockId()) lets the engine hand it
+	 * to the right block when the filter has several blocks on one taxonomy (resolve_blocks()). In a 3.x link ","
+	 * between values means every value (AND) inside the block, "|" means any (OR); the engine honors that.
+	 *
+	 * @since 4.1.0
+	 */
+	public function add_legacy( $facet, $slugs, $n, $children, $raw ) {
+		$facet = sanitize_key( $facet );
+		$slugs = array_values( array_filter( array_map( 'sanitize_title', (array) $slugs ) ) );
+		if ( '' === $facet || ! $slugs ) {
+			return;
+		}
+		$raw   = (string) $raw;
+		$logic = ( count( $slugs ) > 1 && false !== strpos( $raw, ',' ) && false === strpos( $raw, '|' ) ) ? 'and' : 'or';
+		if ( ! isset( $this->legacy[ $facet ] ) ) {
+			$this->legacy[ $facet ] = array();
+		}
+		$this->legacy[ $facet ][] = array(
+			'n'        => $n,
+			'slugs'    => $slugs,
+			'children' => $children,
+			'logic'    => $logic,
+		);
+		$this->add_terms( $facet, $slugs );
+		if ( 'and' === $logic ) {
+			$this->logic[ $facet ] = 'and';
+		}
+		if ( null !== $children ) {
+			$this->children[ $facet ] = (bool) $children;
+		}
+	}
+
+	/**
+	 * Hand the 3.x selections to the blocks of a filter with several blocks on one taxonomy: the entry whose
+	 * position matches a block's index goes to that block's key (category, category-2, ...), the rest to the first
+	 * block. The engine calls this once its blocks are known; with one block per taxonomy nothing changes.
+	 *
+	 * @since 4.1.0
+	 */
+	public function resolve_blocks( $blocks ) {
+		if ( ! $this->legacy ) {
+			return;
+		}
+		$byFacet = array();
+		foreach ( (array) $blocks as $b ) {
+			if ( isset( $b['kind'], $b['key'] ) && 'terms' === $b['kind'] ) {
+				$facet               = isset( $b['facet'] ) ? $b['facet'] : $b['key'];
+				$byFacet[ $facet ][] = array(
+					'key'   => $b['key'],
+					'index' => isset( $b['index'] ) && null !== $b['index'] ? (int) $b['index'] : -1,
+				);
+			}
+		}
+		foreach ( $this->legacy as $facet => $entries ) {
+			if ( empty( $byFacet[ $facet ] ) || count( $byFacet[ $facet ] ) < 2 ) {
+				continue;
+			}
+			$all = array();
+			foreach ( $entries as $e ) {
+				$all = array_merge( $all, $e['slugs'] );
+			}
+			if ( isset( $this->terms[ $facet ] ) ) {
+				$this->terms[ $facet ] = array_values( array_diff( $this->terms[ $facet ], $all ) );
+				if ( ! $this->terms[ $facet ] ) {
+					unset( $this->terms[ $facet ] );
+				}
+			}
+			unset( $this->logic[ $facet ], $this->children[ $facet ] );
+			$first = $byFacet[ $facet ][0]['key'];
+			foreach ( $entries as $e ) {
+				$key = $first;
+				if ( null !== $e['n'] ) {
+					foreach ( $byFacet[ $facet ] as $cand ) {
+						if ( $cand['index'] === (int) $e['n'] ) {
+							$key = $cand['key'];
+							break;
+						}
+					}
+				}
+				$this->add_terms( $key, $e['slugs'] );
+				if ( 'and' === $e['logic'] ) {
+					$this->logic[ $key ] = 'and';
+				}
+				if ( null !== $e['children'] ) {
+					$this->children[ $key ] = (bool) $e['children'];
+				}
+			}
+		}
+		$this->legacy = array();
+	}
+
+	/**
+	 * The block position captured by a 3.x link name (null when the name has none).
+	 */
+	private static function position( $m, $i ) {
+		return ( isset( $m[ $i ] ) && '' !== $m[ $i ] ) ? (int) $m[ $i ] : null;
+	}
+
 	/* ------------------------------------------------------------------ keys and taxonomies */
 
 	/**
@@ -519,6 +650,10 @@ class WooBeWoo_PF_Query {
 				return '';
 			}
 			return $key;
+		}
+		// 4.1.0: a second block on the same taxonomy has the key of the first plus "-2", "-3" ...
+		if ( preg_match( '/^(.+)-\d+$/', $key, $m ) ) {
+			return self::taxonomy_for_key( $m[1] );
 		}
 		return '';
 	}
