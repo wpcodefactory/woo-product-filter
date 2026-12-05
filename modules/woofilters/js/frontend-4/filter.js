@@ -87,6 +87,7 @@
 		if (W.Bar) { this.bar = new W.Bar(this); }
 		if (W.Finder) { this.finder = new W.Finder(this); }
 		this.setupShowMore();
+		this.setupTree();
 		this.syncStars();
 		this.renderChips();
 		this.bindRememberDesk();
@@ -1023,6 +1024,48 @@
 
 	Filter.prototype.refold = function () {
 		(this.folds || []).forEach(function (f) { f.update(); });
+	};
+
+	/* ---------------------------------------------------------------- category tree: fold / unfold a parent's children (4.1.0) */
+
+	/**
+	 * A parent row in a tree carries a fold toggle (.wpf4__twist, drawn by PHP with its first state). Its direct children
+	 * follow the toggle; deeper rows follow their own parent's state. Closed rows leave the flow and the tab order.
+	 */
+	Filter.prototype.setupTree = function () {
+		var self = this;
+		function depthOf(el) { return parseInt(el.dataset.depth, 10) || 0; }
+		function toggle(fold) {
+			var opt = fold.closest('.wpf4__opt');
+			if (!opt || !opt.parentNode) { return; }
+			var depth = depthOf(opt);
+			var open = fold.getAttribute('aria-expanded') !== 'true';
+			var inp = opt.querySelector('input');
+			fold.setAttribute('aria-expanded', open ? 'true' : 'false');
+			fold.setAttribute('aria-label', W.t(open ? 'hideSub' : 'showSub', (inp && inp.dataset.label) || opt.textContent.trim()));
+			var el = opt.nextElementSibling, closed = {};
+			while (el && el.classList && el.classList.contains('wpf4__opt') && depthOf(el) > depth) {
+				var d = depthOf(el), hide = !open;
+				for (var k = depth + 1; k < d && !hide; k++) { if (closed[k]) { hide = true; } }
+				el.classList.toggle('wpf4__opt--closed', hide);
+				var f = el.querySelector('.wpf4__twist');
+				closed[d] = f ? f.getAttribute('aria-expanded') !== 'true' : false;
+				el = el.nextElementSibling;
+			}
+			self.refold();
+		}
+		this.root.addEventListener('click', function (e) {
+			var fold = e.target.closest && e.target.closest('.wpf4__twist');
+			if (!fold || !self.root.contains(fold)) { return; }
+			e.preventDefault();
+			e.stopPropagation();
+			toggle(fold);
+		});
+		this.root.addEventListener('keydown', function (e) {
+			if (!e.target.matches || !e.target.matches('.wpf4__twist') || (e.key !== 'Enter' && e.key !== ' ')) { return; }
+			e.preventDefault();
+			toggle(e.target);
+		});
 	};
 
 	/**

@@ -321,6 +321,8 @@ class WooBeWoo_PF_Admin_Schema {
 			'f_max_height'                      => array( 'label' => __( 'Tallest a block can be before it scrolls (px)', 'woo-product-filter' ), 'type' => 'number', 'blocks' => $lists ),
 			'f_mlist'                           => array( 'label' => __( 'Only these choices (ids)', 'woo-product-filter' ), 'type' => 'text', 'blocks' => $taxes ),
 			'f_mlist_with_children'             => array( 'label' => __( 'Include sub-choices of those', 'woo-product-filter' ), 'type' => 'switch', 'blocks' => array( 'wpfCategory', 'wpfPerfectBrand' ) ),
+			'f_multi_collapsible'               => array( 'label' => __( 'Fold subcategories under their parent', 'woo-product-filter' ), 'type' => 'switch', 'blocks' => array( 'wpfCategory', 'wpfPerfectBrand', 'wpfAttribute' ) ),
+			'f_collapse_level'                  => array( 'label' => __( 'Levels that start open', 'woo-product-filter' ), 'type' => 'number', 'blocks' => array( 'wpfCategory', 'wpfPerfectBrand', 'wpfAttribute' ) ),
 			'f_multi_logic_hierarchical'        => array( 'label' => __( 'A product counts when it is in', 'woo-product-filter' ), 'type' => 'select', 'options' => array( 'any' => __( 'The parent or a child', 'woo-product-filter' ), 'child' => __( 'A child only', 'woo-product-filter' ), 'parent' => __( 'The parent only', 'woo-product-filter' ) ), 'blocks' => array( 'wpfCategory' ) ),
 			'f_option_labels'                   => array( 'label' => __( 'Custom names for the choices', 'woo-product-filter' ), 'type' => 'text', 'blocks' => array( 'wpfSortBy', 'wpfCustomField' ) ),
 			'f_order_custom'                    => array( 'label' => __( 'Use the order set in WooCommerce', 'woo-product-filter' ), 'type' => 'switch', 'blocks' => $taxes ),

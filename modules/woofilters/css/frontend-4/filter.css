@@ -388,6 +388,35 @@
 	display: none;
 }
 
+/* 4.1.0: a tree folds under its parents ("Fold subcategories under their parent"); closed rows leave the flow. */
+.wpf4.wpf4 .wpf4__opt.wpf4__opt--closed {
+	display: none;
+}
+.wpf4.wpf4 .wpf4__twist {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 36px;
+	min-height: 36px;
+	margin-inline-start: auto;
+	border-radius: 8px;
+	color: var(--wpf4-ink-2);
+	cursor: pointer;
+}
+.wpf4.wpf4 .wpf4__twist:hover {
+	background: var(--wpf4-chip);
+	color: var(--wpf4-ink);
+}
+.wpf4.wpf4 .wpf4__twist .wpf4__icon {
+	width: 18px;
+	height: 18px;
+	transition: transform .15s;
+}
+.wpf4.wpf4 .wpf4__twist[aria-expanded="true"] .wpf4__icon {
+	transform: rotate(180deg);
+}
+
 /* chips, squares, swatches: the native input stays in the tab order, visually hidden */
 .wpf4.wpf4 .wpf4__chipOpt input,
 .wpf4__square input,

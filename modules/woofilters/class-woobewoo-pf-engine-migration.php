@@ -218,9 +218,8 @@ class WooBeWoo_PF_Engine_Migration {
 	}
 
 	/**
-	 * Blocks the 4.0 engine drops or cannot draw as set up: a second block on the same facet (only the first is
-	 * shown), an attribute shown as a slider (drawn as a list), and parent terms in "Only these choices" of a tree
-	 * (their children are not shown).
+	 * Blocks the 4.0 engine cannot draw as set up: an attribute shown as a slider (drawn as a list).
+	 * 4.1.0: a second block on the same facet and parent terms in "Only these choices" are drawn as in 3.x.
 	 *
 	 * @since 4.0.1
 	 */
@@ -242,23 +241,11 @@ class WooBeWoo_PF_Engine_Migration {
 			}
 			$u = WooBeWoo_PF_Engine::unique_block( $nb, $taken );
 			if ( ! $u ) {
-				$out[] = array( 'key' => 'block', 'block' => (string) $i, 'label' => $title, 'note' => __( 'Another block already filters by the same thing; the 4.0 engine shows only the first one', 'woo-product-filter' ) );
 				continue;
 			}
 			$taken[ $u['key'] ] = $u;
 			if ( 'terms' === $u['kind'] && 'slider' === WooBeWoo_PF_Frontend4::display_type( $b, 'terms' ) ) {
 				$out[] = array( 'key' => 'f_frontend_type', 'block' => (string) $i, 'label' => $title, 'note' => __( 'A slider on an attribute is not available in the 4.0 engine; it shows as a list', 'woo-product-filter' ) );
-			}
-			if ( ! empty( $u['hierarchical'] ) && ! empty( $u['taxonomy'] ) && ! empty( $s['f_show_hierarchical'] ) ) {
-				$mlist = ! empty( $s['f_mlist[]'] ) ? $s['f_mlist[]'] : ( ! empty( $s['f_mlist'] ) ? $s['f_mlist'] : '' );
-				$ids   = array_filter( array_map( 'intval', explode( ',', is_array( $mlist ) ? implode( ',', $mlist ) : (string) $mlist ) ) );
-				foreach ( $ids as $tid ) {
-					$kids = get_term_children( $tid, $u['taxonomy'] );
-					if ( ! is_wp_error( $kids ) && ! empty( $kids ) ) {
-						$out[] = array( 'key' => 'f_mlist[]', 'block' => (string) $i, 'label' => $title, 'note' => __( '"Only these choices" holds parent terms; the 4.0 engine shows them without their children', 'woo-product-filter' ) );
-						break;
-					}
-				}
 			}
 		}
 		return $out;

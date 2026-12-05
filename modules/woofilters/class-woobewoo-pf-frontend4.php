@@ -1679,6 +1679,10 @@ class WooBeWoo_PF_Frontend4 {
 					'remembered'  => __( 'You filtered by %s last time.', 'woo-product-filter' ),
 					'useAgain'    => __( 'Use it again?', 'woo-product-filter' ),
 					'showMore'    => __( 'Show more', 'woo-product-filter' ),
+					/* translators: %s: name of the parent category */
+					'showSub'     => __( 'Show the subcategories of %s', 'woo-product-filter' ),
+					/* translators: %s: name of the parent category */
+					'hideSub'     => __( 'Hide the subcategories of %s', 'woo-product-filter' ),
 					'loading'     => __( 'Loading…', 'woo-product-filter' ),
 					'error'       => __( 'Something went wrong. Try again.', 'woo-product-filter' ),
 					/* translators: %s: price */

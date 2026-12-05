@@ -441,6 +441,18 @@ class WooBeWoo_PF_Frontend4_View {
 		// "Only these choices": 3.x stored f_mlist[], the 4.0 builder's Advanced row writes f_mlist.
 		$mlist   = ! empty( $s['f_mlist[]'] ) ? $s['f_mlist[]'] : ( ! empty( $s['f_mlist'] ) ? $s['f_mlist'] : '' );
 		$include = '' !== $mlist ? array_filter( array_map( 'intval', explode( ',', is_array( $mlist ) ? implode( ',', $mlist ) : (string) $mlist ) ) ) : array();
+		// 4.1.0: "Include sub-choices of those" (f_mlist_with_children) adds the children of the picked ids, as 3.x did.
+		$withKids = false;
+		if ( $include && ! empty( $s['f_mlist_with_children'] ) && $b['hierarchical'] ) {
+			$withKids = true;
+			foreach ( array_values( $include ) as $tid ) {
+				$kids = get_term_children( $tid, $b['taxonomy'] );
+				if ( ! is_wp_error( $kids ) && $kids ) {
+					$include = array_merge( $include, array_map( 'intval', $kids ) );
+				}
+			}
+			$include = array_values( array_unique( $include ) );
+		}
 		$exclude = array();
 		foreach ( array( 'f_exclude_terms[]', 'f_exclude_terms' ) as $k ) {
 			if ( ! empty( $s[ $k ] ) ) {
@@ -495,7 +507,7 @@ class WooBeWoo_PF_Frontend4_View {
 				}
 			}
 		}
-		if ( $b['hierarchical'] && ! $include ) {
+		if ( $b['hierarchical'] && ( ! $include || $withKids ) ) {
 			$terms = $this->tree( $terms );
 		}
 		return apply_filters( 'woobewoo_pf_frontend4_terms', $terms, $b, $this->filter );
@@ -533,11 +545,16 @@ class WooBeWoo_PF_Frontend4_View {
 		$hideEmpty = WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_empty' );
 		$showCount = WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_count' );
 		$name      = 'wpf_' . $b['key'];
+		// 4.1.0: "Hide sub-choices" (f_hide_taxonomy) shows the top level only, as 3.x did.
+		$hideKids  = $b['hierarchical'] && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_taxonomy' );
 		$opts      = array();
 		foreach ( $terms as $t ) {
 			$c  = isset( $counts[ $t->slug ] ) ? (int) $counts[ $t->slug ] : 0;
 			$on = in_array( $t->slug, $picked, true );
 			if ( $hideEmpty && 0 === $c && ! $on ) {
+				continue;
+			}
+			if ( $hideKids && ! empty( $t->depth ) ) {
 				continue;
 			}
 			$opt = array(
@@ -553,7 +570,46 @@ class WooBeWoo_PF_Frontend4_View {
 			}
 			$opts[] = $opt;
 		}
+		if ( $b['hierarchical'] && ! $hideKids && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_multi_collapsible' ) ) {
+			$opts = $this->fold_tree( $opts, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_collapse_level' ) );
+		}
 		return $this->render_options( $b, $display, $name, $opts, $showCount, $mobile );
+	}
+
+	/**
+	 * Fold state of a flattened tree ("Fold subcategories under their parent", 4.1.0): a parent with children gets
+	 * fold = open|closed, a row under a closed ancestor gets hidden = true. A parent starts open when its level is
+	 * above "Levels that start open" (3.x f_collapse_level) or one of its descendants is picked.
+	 */
+	private function fold_tree( $opts, $level ) {
+		$n = count( $opts );
+		for ( $i = 0; $i < $n; $i++ ) {
+			$d = $opts[ $i ]['depth'];
+			if ( $i + 1 < $n && $opts[ $i + 1 ]['depth'] > $d ) {
+				$open = $level > 0 && $d < $level;
+				for ( $j = $i + 1; $j < $n && $opts[ $j ]['depth'] > $d; $j++ ) {
+					if ( $opts[ $j ]['checked'] ) {
+						$open = true;
+						break;
+					}
+				}
+				$opts[ $i ]['fold'] = $open ? 'open' : 'closed';
+			}
+		}
+		$closed = array(); // depth => the nearest ancestor at that depth is closed
+		for ( $i = 0; $i < $n; $i++ ) {
+			$d      = $opts[ $i ]['depth'];
+			$hidden = false;
+			for ( $k = 0; $k < $d; $k++ ) {
+				if ( ! empty( $closed[ $k ] ) ) {
+					$hidden = true;
+					break;
+				}
+			}
+			$opts[ $i ]['hidden'] = $hidden;
+			$closed[ $d ]         = isset( $opts[ $i ]['fold'] ) && 'closed' === $opts[ $i ]['fold'];
+		}
+		return $opts;
 	}
 
 	private function author_options( $b, $display, $mobile ) {
@@ -681,7 +737,10 @@ class WooBeWoo_PF_Frontend4_View {
 		if ( ! empty( $o['depth'] ) ) {
 			$cls .= ' wpf4__opt--child';
 		}
-		$h  = '<label class="' . esc_attr( $cls ) . '" for="' . esc_attr( $id ) . '"' . ( ! empty( $o['depth'] ) ? ' style="--wpf4-depth:' . (int) $o['depth'] . '"' : '' ) . '>';
+		if ( ! empty( $o['hidden'] ) ) {
+			$cls .= ' wpf4__opt--closed';
+		}
+		$h  = '<label class="' . esc_attr( $cls ) . '" for="' . esc_attr( $id ) . '" data-depth="' . ( isset( $o['depth'] ) ? (int) $o['depth'] : 0 ) . '"' . ( ! empty( $o['depth'] ) ? ' style="--wpf4-depth:' . (int) $o['depth'] . '"' : '' ) . '>';
 		$h .= '<input type="' . $type . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $o['value'] ) . '"' . ( $o['checked'] ? ' checked' : '' ) . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control data-label="' . esc_attr( $o['label'] ) . '" data-count="' . (int) $o['count'] . '">';
 		if ( 'swatches' === $display ) {
 			$sw = isset( $o['swatch'] ) ? $o['swatch'] : array( 'type' => 'none' );
@@ -698,6 +757,14 @@ class WooBeWoo_PF_Frontend4_View {
 			$h .= '<span class="wpf4__optText">' . esc_html( $o['label'] ) . '</span>';
 			if ( $showCount ) {
 				$h .= '<span class="wpf4__count" data-count>' . (int) $o['count'] . '</span>';
+			}
+			if ( ! empty( $o['fold'] ) ) {
+				// 4.1.0: the fold toggle of a parent in a tree; a span inside the label (a button there is not valid HTML),
+				// keyboard reachable, the JS stops the click from reaching the box.
+				$open = 'open' === $o['fold'];
+				/* translators: %s: name of the parent category */
+				$aria = sprintf( $open ? __( 'Hide the subcategories of %s', 'woo-product-filter' ) : __( 'Show the subcategories of %s', 'woo-product-filter' ), $o['label'] );
+				$h   .= '<span class="wpf4__twist" role="button" tabindex="0" aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-label="' . esc_attr( $aria ) . '">' . $this->icon( 'chevron' ) . '</span>';
 			}
 		}
 		return $h . '</label>';
