@@ -5,7 +5,7 @@ Tags: product filter, woocommerce product filter, ajax filter, woocommerce filte
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.0.2
+Stable tag: 4.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -296,6 +296,9 @@ This plugin may communicate with the following third-party services:
 
 == Changelog ==
 
+= 4.0.3 - 06/12/2026 =
+* Fix - Security - A user's display name (and any other text the filter prints) can no longer run as a shortcode when a filter is shown through the Product Filter block, a page builder element or a widget. Reported through Patchstack.
+
 = 4.0.2 - 01/12/2026 =
 * Fix - Security - Classic engine: the names shown in Author blocks (a user's display name) and in term blocks are escaped in the option text as well as in the attributes, entity-encoded markup in a name is stripped before it is printed, the storefront script writes names back as text and follows a link from the markup only when it is an http(s) or same-site address. Reported through Wordfence.
 * Fix - Security - Classic engine AJAX counts: the temporary table names built from URL parameter names are cleaned to letters, digits and "_" in every SQL statement, parameter names are matched literally, and custom attribute names may no longer contain ".". Reported through Patchstack.
@@ -365,6 +368,9 @@ This plugin may communicate with the following third-party services:
 [See the changelog for all versions](https://plugins.svn.wordpress.org/woo-product-filter/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 4.0.3 =
+Security release: a user's display name can no longer run as a shortcode when a filter is shown through the Product Filter block, a page builder element or a widget. Update right away.
 
 = 4.0.2 =
 Security release: fixes an SQL injection in the Classic engine's AJAX counts and a stored XSS in the Author block, plus hardening from a full code review. Update right away.
