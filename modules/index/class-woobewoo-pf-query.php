@@ -732,6 +732,35 @@ class WooBeWoo_PF_Query {
 	}
 
 	/**
+	 * The engine key of every block of a filter, by uniqId, with the suffix a second block on the same facet gets
+	 * (category, category-2), in the order the filter lists them: the same rule as WooBeWoo_PF_Frontend4::blocks().
+	 * A block that is off, or that the engine cannot run, gets ''.
+	 *
+	 * @since 4.1.0
+	 */
+	public static function block_keys( $order ) {
+		$out  = array();
+		$seen = array();
+		foreach ( (array) $order as $i => $block ) {
+			$uniq         = ( is_array( $block ) && ! empty( $block['uniqId'] ) ) ? (string) $block['uniqId'] : (string) $i;
+			$out[ $uniq ] = '';
+			if ( ! is_array( $block ) || empty( $block['id'] ) || ! class_exists( 'WooBeWoo_PF_Engine' ) || ! class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
+				continue;
+			}
+			if ( ! WooBeWoo_PF_Frontend4::block_setting( $block, 'f_enable' ) ) {
+				continue;
+			}
+			$nb = WooBeWoo_PF_Engine::unique_block( WooBeWoo_PF_Engine::normalize_block( $block, $i ), $seen );
+			if ( ! $nb ) {
+				continue;
+			}
+			$seen[ $nb['key'] ] = 1;
+			$out[ $uniq ]       = $nb['key'];
+		}
+		return $out;
+	}
+
+	/**
 	 * Taxonomy of a block, when it has one.
 	 */
 	public static function block_taxonomy( $block ) {
