@@ -353,6 +353,8 @@ class WooBeWoo_PF_Engine_Migration {
 				}
 			}
 		}
+		// 4.1.0 (plan G): the classic look carried over where the 4.0 engine has a setting for it.
+		self::lookMappings( $s, $blocks, $out );
 		// 4.0.1: blocks the 4.0 engine drops or cannot draw as set up.
 		foreach ( self::unsupportedBlocks( $blocks ) as $u ) {
 			$out['dropped'][] = $u;
@@ -433,16 +435,137 @@ class WooBeWoo_PF_Engine_Migration {
 	}
 
 	/**
+	 * 4.1.0 (plan G): a switched filter keeps the classic look where the 4.0 engine has a setting for it. The compact
+	 * preset is the closest to the classic lists; two to four choices stay a list (4.0 shows them as tabs otherwise);
+	 * the first colour the classic filter set for its Filter button, ticked boxes, slider or picked buttons becomes
+	 * the accent. Each lands as a mapped entry (not "changed": the shopper sees what they saw).
+	 */
+	private static function lookMappings( $s, $blocks, &$out ) {
+		$out['mapped'][] = array( 'key' => 'wbw_style', 'label' => __( 'Look preset', 'woo-product-filter' ), 'to' => 'wbw_style', 'value' => 'compact', 'note' => __( 'Compact: the closest to the classic lists', 'woo-product-filter' ), 'changed' => false );
+		$notLists = array( 'wpfPrice', 'wpfPriceRange', 'wpfSortBy', 'wpfSearchText', 'wpfSearchNumber', 'wpfPerPage', 'wpfAlpha', 'wpfPlainWords', 'wpfYmm', 'wpfDate', 'wpfDimensions', 'wpfStockQty', 'wpfHidden' );
+		$accent   = '';
+		$from     = array();
+		$fromBlk  = '';
+		// Filter level (the Pro design tab): the Filter button colour, then the ticked box colour.
+		$styles = isset( $s['styles'] ) && is_array( $s['styles'] ) ? $s['styles'] : array();
+		$desk   = isset( $styles['fdesktop'] ) && is_array( $styles['fdesktop'] ) ? $styles['fdesktop'] : array();
+		$cands  = array(
+			array( 'use_button_styles', 'button_bg_color', __( 'Button colour', 'woo-product-filter' ), self::firstOf( array( $styles, $s ), 'button_bg_color' ) ),
+			array( 'use_block_styles', 'block_checkbox_checked_color', __( 'Ticked box colour', 'woo-product-filter' ), self::firstOf( array( $desk, $styles, $s ), 'block_checkbox_checked_color' ) ),
+		);
+		foreach ( $cands as $c ) {
+			$hex = self::accentHex( $c[3] );
+			if ( '' !== $hex && '1' === self::convert( 'bool', isset( $s[ $c[0] ] ) ? $s[ $c[0] ] : '' ) ) {
+				$accent = $hex;
+				$from   = array( 'key' => $c[1], 'label' => $c[2] );
+				break;
+			}
+		}
+		foreach ( $blocks as $bkey => $b ) {
+			if ( ! is_array( $b ) || empty( $b['settings'] ) || ! is_array( $b['settings'] ) ) {
+				continue;
+			}
+			$bs = $b['settings'];
+			if ( isset( $bs['f_enable'] ) && in_array( $bs['f_enable'], array( false, '', '0', 0 ), true ) ) {
+				continue;
+			}
+			$btype = isset( $b['id'] ) ? (string) $b['id'] : '';
+			$bt    = isset( $bs['f_title'] ) && '' !== $bs['f_title'] ? $bs['f_title'] : ( isset( $bs['f_name'] ) ? $bs['f_name'] : (string) $bkey );
+			if ( ! in_array( $btype, $notLists, true ) ) {
+				$out['mapped'][] = array( 'key' => 'f_few_as_tabs', 'block' => (string) $bkey, 'label' => __( 'Short lists as tabs', 'woo-product-filter' ) . ' (' . $bt . ')', 'to' => 'f_few_as_tabs', 'value' => '0', 'note' => __( 'Off: two to four choices stay a list, as on the classic engine', 'woo-product-filter' ), 'changed' => false );
+			}
+			// Block level: the slider colour, then the picked button and switch colours (black and white are the 3.x defaults).
+			if ( '' === $accent ) {
+				foreach ( array( 'f_skin_color' => __( 'Slider colour', 'woo-product-filter' ), 'f_buttons_bg_color_checked' => __( 'Picked button colour', 'woo-product-filter' ), 'f_switch_color_checked' => __( 'Switch colour when on', 'woo-product-filter' ) ) as $k => $label ) {
+					$hex = isset( $bs[ $k ] ) ? self::accentHex( $bs[ $k ] ) : '';
+					if ( '' !== $hex && ! in_array( $hex, array( '#ffffff', '#000000' ), true ) ) {
+						$accent  = $hex;
+						$from    = array( 'key' => $k, 'label' => $label . ' (' . $bt . ')' );
+						$fromBlk = (string) $bkey;
+						break;
+					}
+				}
+			}
+		}
+		if ( '' !== $accent ) {
+			$out['mapped'][] = array_merge( $from, array( 'to' => 'wbw_accent', 'value' => $accent, 'note' => __( 'Becomes the accent colour (buttons, picked choices, slider fill)', 'woo-product-filter' ), 'changed' => false ) );
+			// Carried over, so no longer listed as dropped. (The accent is a filter-level key: no 'block' on its entry.)
+			foreach ( $out['dropped'] as $i => $d ) {
+				if ( isset( $d['key'] ) && $d['key'] === $from['key'] && ( isset( $d['block'] ) ? (string) $d['block'] : '' ) === $fromBlk ) {
+					unset( $out['dropped'][ $i ] );
+				}
+			}
+			$out['dropped'] = array_values( $out['dropped'] );
+		}
+	}
+
+	private static function firstOf( $arrays, $key ) {
+		foreach ( $arrays as $a ) {
+			if ( is_array( $a ) && isset( $a[ $key ] ) && '' !== $a[ $key ] ) {
+				return $a[ $key ];
+			}
+		}
+		return '';
+	}
+
+	/** A 3 or 6 digit hex colour as "#rrggbb", or '' for anything else (rgba, names, empty). */
+	private static function accentHex( $v ) {
+		$v = strtolower( trim( (string) $v ) );
+		if ( ! preg_match( '/^#?([0-9a-f]{6}|[0-9a-f]{3})$/', $v, $m ) ) {
+			return '';
+		}
+		$h = $m[1];
+		if ( 3 === strlen( $h ) ) {
+			$h = $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+		}
+		return '#' . $h;
+	}
+
+	/**
+	 * 4.1.0: blocks live as JSON in filters.order (4.0.1 read them from there; the write side still expected a plain
+	 * array, so no block-level mapping ever landed). $i counts the blocks the way blocksOf() does.
+	 */
+	private static function writeBlockSetting( &$settings, $i, $key, $value ) {
+		if ( ! isset( $settings['settings']['filters'] ) || ! is_array( $settings['settings']['filters'] ) ) {
+			return;
+		}
+		$f    = &$settings['settings']['filters'];
+		$json = array_key_exists( 'order', $f ) && is_string( $f['order'] );
+		$list = array_key_exists( 'order', $f ) ? ( $json ? json_decode( $f['order'], true ) : $f['order'] ) : $f;
+		if ( ! is_array( $list ) ) {
+			return;
+		}
+		$n = 0;
+		foreach ( $list as $k => $b ) {
+			if ( ! is_array( $b ) ) {
+				continue;
+			}
+			if ( $n === $i ) {
+				if ( ! isset( $list[ $k ]['settings'] ) || ! is_array( $list[ $k ]['settings'] ) ) {
+					$list[ $k ]['settings'] = array();
+				}
+				$list[ $k ]['settings'][ $key ] = $value;
+				break;
+			}
+			$n++;
+		}
+		if ( array_key_exists( 'order', $f ) ) {
+			$f['order'] = $json ? wp_json_encode( $list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : $list;
+		} else {
+			$f = $list;
+		}
+	}
+
+	/**
 	 * Apply the analysis to a settings array: mapped keys written, engine set, CSS flag set. Returns the new settings.
 	 */
 	public static function migratedSettings( $filter, $analysis = null ) {
 		$analysis = $analysis ? $analysis : self::analyze( $filter );
 		$settings = $filter['settings'];
 		foreach ( $analysis['mapped'] as $m ) {
-			if ( ! empty( $m['block'] ) ) {
-				if ( isset( $settings['settings']['filters'][ $m['block'] ]['settings'] ) ) {
-					$settings['settings']['filters'][ $m['block'] ]['settings'][ $m['to'] ] = $m['value'];
-				}
+			// 4.1.0: the first block is "0", which empty() took for "no block".
+			if ( isset( $m['block'] ) && '' !== (string) $m['block'] ) {
+				self::writeBlockSetting( $settings, (int) $m['block'], $m['to'], $m['value'] );
 			} else {
 				$settings['settings'][ $m['to'] ] = $m['value'];
 			}
@@ -481,12 +604,13 @@ class WooBeWoo_PF_Engine_Migration {
 		if ( ! self::writeSettings( $filter['id'], $new ) ) {
 			return new WP_Error( 'wpf_write', __( 'The filter could not be saved.', 'woo-product-filter' ) );
 		}
-		// Verify what landed: the same blocks and at least as many settings as before, or put the row back at once.
+		// Verify what landed: the same blocks (type and order; 4.1.0 writes block settings) and at least as many settings
+		// as before, or put the row back at once.
 		$check = self::filterOf( $filter['id'] );
 		$was   = isset( $filter['settings']['settings'] ) ? $filter['settings']['settings'] : array();
 		$now   = $check && isset( $check['settings']['settings'] ) ? $check['settings']['settings'] : array();
-		$wasB  = isset( $was['filters'] ) ? wp_json_encode( $was['filters'] ) : '';
-		$nowB  = isset( $now['filters'] ) ? wp_json_encode( $now['filters'] ) : '';
+		$wasB  = wp_json_encode( wp_list_pluck( self::blocksOf( $was ), 'id' ) );
+		$nowB  = wp_json_encode( wp_list_pluck( self::blocksOf( $now ), 'id' ) );
 		if ( ! $check || count( $now ) < count( $was ) || $wasB !== $nowB || '4' !== (string) ( isset( $now['frontend_engine'] ) ? $now['frontend_engine'] : '' ) ) {
 			WooBeWoo_PF_Db::query( 'UPDATE `@__filters` SET setting_data = %s WHERE id = %d', false, array( (string) $filter['raw'], (int) $filter['id'] ) );
 			WooBeWoo_PF_Frontend4::flush_filters();

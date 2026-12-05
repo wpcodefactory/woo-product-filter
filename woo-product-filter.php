@@ -44,6 +44,19 @@ add_action(
 );
 
 /**
+ * The translations shipped in /languages. WordPress loads a wordpress.org language pack on its own and that one
+ * wins; this call adds the shipped file where no pack exists for the site's language (Hebrew, 4.1.0).
+ *
+ * @since 4.1.0
+ */
+add_action(
+	'init',
+	function () {
+		load_plugin_textdomain( 'woo-product-filter', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
+	}
+);
+
+/**
  * Connect all required core classes.
  *
  * @version 3.4.0

@@ -1,0 +1,418 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Product Filter for WooCommerce by WBW 4.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-product-filter\n"
+"Language: he_IL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"PO-Revision-Date: 2026-12-05T11:04:06+00:00\n"
+"X-Domain: woo-product-filter\n"
+
+#: modules/cli/class-woobewoo-pf-cli.php:138 modules/cli/class-woobewoo-pf-cli.php:139 modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:545 modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:532 modules/importers/models/class-woobewoo-pf-importer-husky-model.php:703 modules/importers/models/class-woobewoo-pf-importer-husky-model.php:724 modules/importers/models/class-woobewoo-pf-importer-wcnative-model.php:572 modules/importers/models/class-woobewoo-pf-importer-yith-model.php:331 modules/importers/models/class-woobewoo-pf-importer-yith-model.php:345 modules/setup/pros-cons.php:19 modules/woofilters/admin-schema.php:89 modules/woofilters/class-woobewoo-pf-frontend4.php:694 modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:29
+msgid "Price"
+msgstr "מחיר"
+
+#: modules/cli/class-woobewoo-pf-cli.php:140 modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:503 modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:553 modules/importers/models/class-woobewoo-pf-importer-yith-model.php:356 modules/woofilters/class-woobewoo-pf-frontend4.php:696
+msgid "Stock"
+msgstr "מלאי"
+
+#: modules/cli/class-woobewoo-pf-cli.php:141 modules/importers/class-woobewoo-pf-importers-controller.php:76 modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:507 modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:567 modules/importers/models/class-woobewoo-pf-importer-husky-model.php:734 modules/importers/models/class-woobewoo-pf-importer-yith-model.php:359 modules/schema/class-woobewoo-pf-schema.php:378 modules/setup/pros-cons.php:67 modules/woofilters/admin-schema.php:90 modules/woofilters/class-woobewoo-pf-frontend4.php:698 modules/woofilters/class-woobewoo-pf-frontend4.php:1467 modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:89
+msgid "On sale"
+msgstr "במבצע"
+
+#: modules/cli/class-woobewoo-pf-cli.php:142 modules/importers/class-woobewoo-pf-importers-controller.php:77 modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:511 modules/importers/models/class-woobewoo-pf-importer-husky-model.php:737 modules/importers/models/class-woobewoo-pf-importer-yith-model.php:362 modules/schema/class-woobewoo-pf-schema.php:380 modules/woofilters/admin-schema.php:91 modules/woofilters/class-woobewoo-pf-frontend4.php:700 modules/woofilters/class-woobewoo-pf-frontend4.php:1470 modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:82 modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2527 modules/woofilters/views/tpl/woofiltersEditTabFiltersFeatured.php:46
+msgid "Featured"
+msgstr "מומלצים"
+
+#: modules/cli/class-woobewoo-pf-cli.php:143 modules/importers/class-woobewoo-pf-importers-controller.php:78 modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:518 modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:523 modules/importers/models/class-woobewoo-pf-importer-husky-model.php:740 modules/importers/models/class-woobewoo-pf-importer-wcnative-model.php:588 modules/importers/models/class-woobewoo-pf-importer-yith-model.php:350 modules/setup/pros-cons.php:43 modules/woofilters/admin-schema.php:87 modules/woofilters/admin-schema.php:349 modules/woofilters/class-woobewoo-pf-frontend4.php:702 modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:103 modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:293 modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2912
+msgid "Rating"
+msgstr "דירוג"
+
+#: modules/cli/class-woobewoo-pf-cli.php:144 modules/importers/class-woobewoo-pf-importers-controller.php:79 modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:522 modules/importers/models/class-woobewoo-pf-importer-yith-model.php:368 modules/woofilters/admin-schema.php:88 modules/woofilters/class-woobewoo-pf-frontend4.php:704 modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:45 modules/woofilters/views/tpl/woofiltersEditTabFiltersAttribute.php:398 modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:105 modules/woofilters/views/tpl/woofiltersEditTabFiltersCategory.php:240 modules/woofilters/views/tpl/woofiltersEditTabFiltersPerfectBrand.php:86 modules/woofilters/views/tpl/woofiltersEditTabFiltersTags.php:153
+msgid "Sort by"
+msgstr "מיון לפי"
+
+#: modules/cli/class-woobewoo-pf-cli.php:145 modules/importers/class-woobewoo-pf-importers-controller.php:80 modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:489 modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:480 modules/importers/models/class-woobewoo-pf-importer-husky-model.php:748 modules/woofilters/class-woobewoo-pf-frontend4.php:706 modules/woofilters/class-woobewoo-pf-frontend4.php:709 modules/woofilters/views/tpl/woofiltersEditTabFiltersAttribute.php:251 modules/woofilters/views/tpl/woofiltersEditTabFiltersAuthor.php:89 modules/woofilters/views/tpl/woofiltersEditTabFiltersTags.php:143
+msgid "Search"
+msgstr "חיפוש"
+
+#: modules/cli/class-woobewoo-pf-cli.php:146 modules/importers/class-woobewoo-pf-importers-controller.php:81 modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:575 modules/woofilters/class-woobewoo-pf-frontend4.php:711
+msgid "Seller"
+msgstr "מוכר"
+
+#: modules/importers/models/class-woobewoo-pf-importer-berocket-model.php:415 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:97
+msgid "Apply"
+msgstr "החל"
+
+#: modules/importers/models/class-woobewoo-pf-importer-berocket-model.php:419 modules/woofilters/class-woobewoo-pf-frontend4.php:1714 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:176
+msgid "Clear all"
+msgstr "נקה הכל"
+
+#: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:212 modules/woofilters/class-woobewoo-pf-frontend4.php:1658
+msgid "Product pages"
+msgstr "עמודי מוצרים"
+
+#. translators: %s: variation label (for example "size 42")
+#: modules/importers/models/class-woobewoo-pf-importer-husky-model.php:731 modules/measures/blocks/class-woobewoo-pf-measures-stockqty.php:47 modules/schema/class-woobewoo-pf-schema.php:376 modules/setup/pros-cons.php:73 modules/woofilters/admin-schema.php:86 modules/woofilters/class-woobewoo-pf-frontend4.php:1235 modules/woofilters/class-woobewoo-pf-frontend4.php:1463 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:896
+msgid "In stock"
+msgstr "במלאי"
+
+#: modules/importers/views/class-woobewoo-pf-importers-view.php:38 modules/setup/class-woobewoo-pf-setup-controller.php:85 modules/setup/views/class-woobewoo-pf-setup-view.php:74 modules/speed/views/class-woobewoo-pf-speed-view.php:37 modules/woofilters/class-woobewoo-pf-frontend4.php:1726 modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:138 modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:198 modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:334
+msgid "Something went wrong. Try again."
+msgstr "משהו השתבש. נסו שוב."
+
+#: modules/measures/blocks/class-woobewoo-pf-measures-dimensions.php:59 modules/measures/blocks/class-woobewoo-pf-measures-stockqty.php:50 modules/measures/class-woobewoo-pf-measures-range.php:338 modules/woofilters/class-woobewoo-pf-frontend4.php:1744
+msgid "Any"
+msgstr "הכל"
+
+#. translators: 1: lower value, 2: higher value with its unit ("2 to 5 kg")
+#. translators: 1: minimum value, 2: maximum value
+#. translators: 1: min price 2: max price
+#. translators: %s: price; and 1: lower price, 2: higher price
+#. translators: 1: lower price, 2: higher price
+#. translators: 1: lower value, 2: higher value
+#. translators: 1: lowest price 2: highest price
+#: modules/measures/class-woobewoo-pf-measures-range.php:174 modules/measures/class-woobewoo-pf-measures-range.php:298 modules/schema/class-woobewoo-pf-schema.php:367 modules/woofilters/class-woobewoo-pf-frontend4.php:1419 modules/woofilters/class-woobewoo-pf-frontend4.php:1512 modules/woofilters/class-woobewoo-pf-frontend4.php:1732 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:660 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1100 modules/woofilters/views/tpl/woofiltersEditAdmin.php:67
+msgid "%1$s to %2$s"
+msgstr "%1$s עד %2$s"
+
+#. translators: %s: value with its unit ("2 kg")
+#. translators: %s: price; and 1: lower price, 2: higher price
+#. translators: %s: price
+#: modules/measures/class-woobewoo-pf-measures-range.php:178 modules/woofilters/class-woobewoo-pf-frontend4.php:1419 modules/woofilters/class-woobewoo-pf-frontend4.php:1741
+msgid "Under %s"
+msgstr "מתחת ל-%s"
+
+#. translators: %s: value with its unit ("5 kg")
+#. translators: %s: price
+#: modules/measures/class-woobewoo-pf-measures-range.php:181 modules/woofilters/class-woobewoo-pf-frontend4.php:1427 modules/woofilters/class-woobewoo-pf-frontend4.php:1743
+msgid "Over %s"
+msgstr "מעל %s"
+
+#. translators: %s: filter block title, lower case
+#: modules/measures/class-woobewoo-pf-measures-range.php:291 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:653 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1093
+msgid "Minimum %s"
+msgstr "מינימום %s"
+
+#. translators: %s: filter block title, lower case
+#: modules/measures/class-woobewoo-pf-measures-range.php:293 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:655 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1095
+msgid "Maximum %s"
+msgstr "מקסימום %s"
+
+#: modules/measures/class-woobewoo-pf-measures-range.php:296 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:658 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1098
+msgid "Min"
+msgstr "מינ'"
+
+#: modules/measures/class-woobewoo-pf-measures-range.php:299 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:661 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1101
+msgid "Max"
+msgstr "מקס'"
+
+#: modules/options/class-woobewoo-pf-options.php:181 modules/overview/views/tpl/overviewTabContent.php:42 modules/setup/models/class-woobewoo-pf-setup-model.php:1362 modules/setup/views/tpl/setupWizard.php:20 modules/woofilters/admin-schema.php:140 modules/woofilters/class-woobewoo-pf-frontend4.php:1713 modules/woofilters/views/tpl/woofiltersAdmin.php:77 modules/woofilters/views/tpl/woofiltersEditTabWbw.php:40
+msgid "Filters"
+msgstr "מסננים"
+
+#. translators: %s: price
+#: modules/schema/class-woobewoo-pf-schema.php:370 modules/woofilters/class-woobewoo-pf-frontend4.php:1519 modules/woofilters/class-woobewoo-pf-frontend4.php:1730
+msgid "from %s"
+msgstr "מ-%s"
+
+#. translators: %s: price
+#: modules/schema/class-woobewoo-pf-schema.php:373 modules/woofilters/class-woobewoo-pf-frontend4.php:1516 modules/woofilters/class-woobewoo-pf-frontend4.php:1728
+msgid "up to %s"
+msgstr "עד %s"
+
+#. translators: %d: stars
+#. translators: %d: number of stars
+#: modules/schema/class-woobewoo-pf-schema.php:383 modules/woofilters/class-woobewoo-pf-frontend4.php:1474 modules/woofilters/class-woobewoo-pf-frontend4.php:1760 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:948 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:978
+msgid "%d stars and up"
+msgstr "%d כוכבים ומעלה"
+
+#: modules/setup/models/class-woobewoo-pf-setup-model.php:1359 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:201 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:989 modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:791 modules/woofilters/views/tpl/woofiltersEditTabOptions.php:644 modules/woofilters/views/tpl/woofiltersEditTabOptions.php:790
+msgid "Clear"
+msgstr "נקה"
+
+#: modules/swatches/class-woobewoo-pf-swatches.php:567 modules/woofilters/class-woobewoo-pf-frontend4.php:1782
+msgid "Your session expired. Reload the page and try again."
+msgstr "פג תוקף ההפעלה. טענו מחדש את העמוד ונסו שוב."
+
+#: modules/swatches/class-woobewoo-pf-swatches.php:570 modules/woofilters/class-woobewoo-pf-frontend4.php:1785
+msgid "You do not have permission to do this."
+msgstr "אין לכם הרשאה לבצע פעולה זו."
+
+#: modules/woofilters/admin-schema.php:181 modules/woofilters/class-woobewoo-pf-frontend4.php:1720 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:317
+msgid "Show more"
+msgstr "הצג עוד"
+
+#. translators: %s: variation label (for example "size 42")
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1227
+msgid "Sold out in %s"
+msgstr "אזל מהמלאי ב-%s"
+
+#. translators: %s: variation label (for example "size 42")
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1227 modules/woofilters/class-woobewoo-pf-frontend4.php:1463 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:897
+msgid "Sold out"
+msgstr "אזל מהמלאי"
+
+#. translators: 1: number of items left in stock, 2: variation label; and %d: number of items left in stock
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1231
+msgid "Only %1$d left in %2$s"
+msgid_plural "Only %1$d left in %2$s"
+msgstr[0] "נותר רק %1$d ב-%2$s"
+msgstr[1] "נותרו רק %1$d ב-%2$s"
+
+#. translators: 1: number of items left in stock, 2: variation label; and %d: number of items left in stock
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1231
+msgid "Only %d left"
+msgid_plural "Only %d left"
+msgstr[0] "נותר רק %d"
+msgstr[1] "נותרו רק %d"
+
+#. translators: %s: variation label (for example "size 42")
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1235
+msgid "In stock in %s"
+msgstr "במלאי ב-%s"
+
+#. translators: %s: number of products
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1321 modules/woofilters/class-woobewoo-pf-frontend4.php:1706 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:980
+msgid "%s product"
+msgid_plural "%s products"
+msgstr[0] "מוצר %s"
+msgstr[1] "%s מוצרים"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1463 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:898
+msgid "On backorder"
+msgstr "בהזמנה מראש"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1642
+msgid "Previous page"
+msgstr "העמוד הקודם"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1642
+msgid "Previous"
+msgstr "הקודם"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1657
+msgid "Next page"
+msgstr "העמוד הבא"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1657 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1199
+msgid "Next"
+msgstr "הבא"
+
+#. translators: %s: number of products
+#. translators: %s: number
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1704 modules/woofilters/views/tpl/woofiltersAdmin.php:197
+msgid "%s products"
+msgstr "%s מוצרים"
+
+#. translators: %s: number of results
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1708
+msgid "Show %s results"
+msgstr "הצג %s תוצאות"
+
+#. translators: %s: number of results
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1710
+msgid "Show %s result"
+msgstr "הצג תוצאה %s"
+
+#. translators: %s: number of products
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1712
+msgid "%s products match"
+msgstr "%s מוצרים מתאימים"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1715 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:175 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1179
+msgid "Close filters"
+msgstr "סגירת המסננים"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1716 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:290
+msgid "remove"
+msgstr "הסרה"
+
+#. translators: %s: list of the remembered filter choices
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1718
+msgid "You filtered by %s last time."
+msgstr "בפעם הקודמת סיננתם לפי %s."
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1719
+msgid "Use it again?"
+msgstr "להשתמש בזה שוב?"
+
+#. translators: %s: name of the parent category
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1722 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:857
+msgid "Show the subcategories of %s"
+msgstr "הצג את תת-הקטגוריות של %s"
+
+#. translators: %s: name of the parent category
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1724 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:857
+msgid "Hide the subcategories of %s"
+msgstr "הסתר את תת-הקטגוריות של %s"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1725 modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:195
+msgid "Loading…"
+msgstr "טוען…"
+
+#. translators: 1: current question number, 2: number of questions
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1734
+msgid "Question %1$d of %2$d"
+msgstr "שאלה %1$d מתוך %2$d"
+
+#. translators: %s: title of the next question
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1736
+msgid "Next: %s"
+msgstr "הבא: %s"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1737 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:177 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1183
+msgid "Show results"
+msgstr "הצג תוצאות"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1738 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1199
+msgid "Back"
+msgstr "חזרה"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1739 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1194
+msgid "Skip to all products"
+msgstr "דלגו לכל המוצרים"
+
+#. translators: 1: number of items left in stock, 2: term name
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1746 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:383
+msgid "%1$d left in %2$s"
+msgstr "נותרו %1$d ב-%2$s"
+
+#. translators: %s: option label
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1748
+msgid "%s, picked"
+msgstr "%s, נבחר"
+
+#. translators: %d: step number
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1750
+msgid "Step %d done"
+msgstr "שלב %d הושלם"
+
+#. translators: %d: step number
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1752
+msgid "Step %d, current"
+msgstr "שלב %d, נוכחי"
+
+#. translators: %d: step number
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1754
+msgid "Step %d"
+msgstr "שלב %d"
+
+#. translators: 1: number of products matching so far
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1756
+msgid "%1$s products so far. Pick one to narrow it down."
+msgstr "%1$s מוצרים עד כה. בחרו אפשרות כדי לצמצם."
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1757
+msgid "and"
+msgstr "וגם"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1758 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:904
+msgid "In stock only"
+msgstr "רק במלאי"
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1761
+msgid "Nothing left to pick here."
+msgstr "לא נותר מה לבחור כאן."
+
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1790
+msgid "Unknown filter"
+msgstr "מסנן לא ידוע"
+
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3503 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:282
+msgid "Picked"
+msgstr "נבחרו"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:89
+msgid "Find it step by step"
+msgstr "מצאו את זה צעד אחר צעד"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:174
+msgid "All filters"
+msgstr "כל המסננים"
+
+#. translators: %s: number of products
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:179
+msgid "Show %s products"
+msgstr "הצג %s מוצרים"
+
+#. translators: %s: filter title or site name
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:189 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1192
+msgid "%s finder"
+msgstr "מאתר %s"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:200
+msgid "Show less"
+msgstr "הצג פחות"
+
+#. translators: 1: the "Show more" label, 2: number of hidden values
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:203
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:211
+msgid "How much do you want to spend?"
+msgstr "כמה תרצו להוציא?"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:213
+msgid "Only show what is in stock?"
+msgstr "להציג רק מה שבמלאי?"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:215
+msgid "How well rated should it be?"
+msgstr "איזה דירוג מינימלי?"
+
+#. translators: %s: filter block title, lower case (for example "size")
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:223
+msgid "Which %s?"
+msgstr "איזה %s?"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:275 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1181
+msgid "Use your last filters again"
+msgstr "השתמשו שוב במסננים האחרונים שלכם"
+
+#. translators: %s: filter block title
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:351
+msgid "Show or hide %s"
+msgstr "הצג או הסתר %s"
+
+#. translators: %s: filter block title
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:766
+msgid "Search %s"
+msgstr "חיפוש %s"
+
+#. translators: %s: filter block title
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:766
+msgid "Search…"
+msgstr "חיפוש…"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:929
+msgid "On sale only"
+msgstr "רק במבצע"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:929
+msgid "Featured only"
+msgstr "רק מומלצים"
+
+#. translators: %d: number of stars
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:948 modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:978
+msgid "5 stars"
+msgstr "5 כוכבים"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1048
+msgid "Search products"
+msgstr "חיפוש מוצרים"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1195
+msgid "Finder steps"
+msgstr "שלבי המאתר"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1196
+msgid "Your answers"
+msgstr "התשובות שלכם"
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1198
+msgid "Answers"
+msgstr "תשובות"
