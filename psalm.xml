@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+	Psalm taint analysis for Product Filter for WooCommerce by WBW.
+
+	This file is tuned for psalm with the taint-analysis switch: it reports where request data (GET, POST, COOKIE, SERVER,
+	FILES, REST parameters, get_query_var(), and the plugin's WooBeWoo_PF_Req wrapper) reaches a sink
+	(echo/print, $wpdb queries, wp_redirect, unserialize, wp_remote_*, file functions, header()) without an
+	escape in between. Ordinary type errors are not the goal of this config.
+
+	Tools live outside the repo in qa\tools (phpcs, psalm, WordPress and WooCommerce stubs, the WBW taint
+	stubs and plugin). Run from the repo root:
+	  qa\tools\scan-psalm.cmd woo-product-filter
+	or directly:
+	  qa\tools\php.cmd qa\tools\vendor\bin\psalm -c psalm.xml (plus the taint-analysis switch, two dashes)
+-->
+<psalm
+	errorLevel="4"
+	resolveFromConfigFile="true"
+	runTaintAnalysis="true"
+	phpVersion="7.4"
+	findUnusedCode="false"
+	findUnusedBaselineEntry="false"
+	cacheDirectory="../../tools/.psalm-cache/woo-product-filter"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns="https://getpsalm.org/schema/config"
+	xsi:schemaLocation="https://getpsalm.org/schema/config ../../tools/vendor/vimeo/psalm/config.xsd"
+>
+	<projectFiles>
+		<directory name="."/>
+		<ignoreFiles allowMissingFiles="true">
+			<directory name="vendor"/>
+			<directory name="node_modules"/>
+			<directory name=".github"/>
+			<directory name=".wordpress-org"/>
+			<directory name="tests"/>
+			<directory name="benchmarks"/>
+			<directory name="docs"/>
+		</ignoreFiles>
+	</projectFiles>
+
+	<!-- WordPress and WooCommerce signatures, then the WBW taint annotations (listed last so they win). -->
+	<stubs>
+		<file name="../../tools/vendor/php-stubs/wordpress-stubs/wordpress-stubs.php"/>
+		<file name="../../tools/vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php"/>
+		<file name="../../tools/vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php"/>
+		<file name="../../tools/psalm/wordpress-taint-stubs.php"/>
+	</stubs>
+
+	<globals>
+		<var name="wpdb" type="wpdb"/>
+		<var name="wp_query" type="WP_Query"/>
+		<var name="wp" type="WP"/>
+		<var name="post" type="WP_Post"/>
+		<var name="product" type="WC_Product"/>
+		<var name="woocommerce" type="WooCommerce"/>
+		<var name="wp_filesystem" type="WP_Filesystem_Base"/>
+	</globals>
+
+	<!-- Adds $_SERVER, $_FILES, WP_REST_Request getters and WooBeWoo_PF_Req::getVar() as taint sources. -->
+	<plugins>
+		<pluginClass class="WbwTaintPlugin"/>
+	</plugins>
+
+	<issueHandlers>
+		<!-- Every TaintedHtml at an echo also raises this one; esc_html()/esc_attr() clear both. -->
+		<TaintedTextWithQuotes errorLevel="suppress"/>
+	</issueHandlers>
+</psalm>
