@@ -127,6 +127,7 @@ Core WordPress and WooCommerce hooks the plugin *applies* (for example `loop_sho
 |  | `modules/woofilters/views/tpl/woofiltersEditTabElementorOptions.php` | 12 | `' 5 Pro feature'` |
 |  | `modules/woofilters_widget/elementor/class-woobewoo-pf-woofilters-elementor-widget.php` | 90 | `' - Pro feature'` |
 | `woobewoo_pf_query_accept_key` | `modules/index/class-woobewoo-pf-query.php` | 221 | `false, $name, $raw` |
+| `woobewoo_pf_query_allowed` | `modules/woofilters/class-woobewoo-pf-frontend4.php` | 840 | `$ok, $filter, $ctx` |
 | `woobewoo_pf_query_from_params` | `modules/index/class-woobewoo-pf-query.php` | 235 | `$q, $vars` |
 | `woobewoo_pf_readiness_checks` | `modules/abilities/models/class-woobewoo-pf-readiness-model.php` | 34 | `$checks` |
 | `woobewoo_pf_render_selected_filters` | `modules/woofilters/class-woobewoo-pf-woofilters.php` | 3421 | `$html, $p` |
