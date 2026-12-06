@@ -7,7 +7,7 @@
 * Add - Engine switch: the check lists only settings that would be dropped, "Recommended" returns for filters with nothing dropped, and a switched filter keeps its Classic look as the compact preset with its button color as the accent; short lists stay lists.
 * Tweak - Builder: plainer labels ("Filter settings", "Display type", "Allow multiple selection", "Classic engine only. No effect with the 4.0 engine.", "Custom block styles"), "Switch off" and "Remove" on the block card, and settings shown only for the look they apply to.
 * Tweak - Hebrew storefront strings; fresh translation template.
-* Fix - Security - The 4.0 engine's JSON endpoint answers only requests that carry the page key printed with the filter (new filter `woobewoo_pf_query_allowed`).
+* Fix - Security - The 4.0 engine's JSON endpoint answers only requests that carry the page key printed with the filter (new filter `woobewoo_pf_query_allowed`); a missing filter, a Classic filter and a wrong key get one and the same answer.
 * Fix - Engine switch: block-level settings mapped on a switch land again (they were lost since 4.0.1).
 * Dev - Index schema 6 (a `direct` column, filled in place on update), `WooBeWoo_PF_Query::block_keys()`.
 * A choice with no products is grayed only when the block shows counts; without counts it is a plain choice, as in 3.x. "Hide empty choices" hides it either way.

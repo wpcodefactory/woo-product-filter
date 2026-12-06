@@ -1322,17 +1322,12 @@ class WooBeWoo_PF_Frontend4 {
 		}
 		$filterRaw = isset( $get['filter'] ) ? sanitize_text_field( (string) $get['filter'] ) : '';
 		$filter    = '' !== $filterRaw ? self::filter( ctype_digit( $filterRaw ) ? (int) $filterRaw : $filterRaw ) : null;
-		if ( ! $filter ) {
-			wp_send_json_error( array( 'message' => 'Unknown filter' ), 404 );
-		}
-		if ( ! self::is_engine4( $filter['id'], $filter['settings'] ) ) {
-			wp_send_json_error( array( 'message' => 'This filter uses the legacy engine' ), 400 );
-		}
-		$ctx = self::sanitize_context( isset( $get['ctx'] ) ? $get['ctx'] : array() );
+		$ctx       = self::sanitize_context( isset( $get['ctx'] ) ? $get['ctx'] : array() );
 		// 4.1.0 (4.0.2 audit follow-up): the endpoint answered any filter id. It now answers a request that carries the
 		// page key printed with the filter (data-ctx "k"), i.e. one from a page that shows it; the saved filters of a
-		// shop are not listable by number from outside.
-		if ( ! self::query_allowed( $filter, $ctx ) ) {
+		// shop are not listable by number from outside. One answer for "no such filter", "Classic filter" and "wrong
+		// key": separate 404 / 400 / 403 answers told which ids exist and which engine they run (security review, 6 Dec 2026).
+		if ( ! $filter || ! self::is_engine4( $filter['id'], $filter['settings'] ) || ! self::query_allowed( $filter, $ctx ) ) {
 			wp_send_json_error( array( 'message' => 'The request does not carry the page key of this filter' ), 403 );
 		}
 		if ( ! empty( $get['wpf_nocache'] ) && ( defined( 'WPF_BENCHMARK' ) || apply_filters( 'woobewoo_pf_allow_nocache', false ) ) ) {
