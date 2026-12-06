@@ -934,15 +934,17 @@
 						var cnt = label.querySelector('.wpf4__count');
 						if (cnt) { cnt.textContent = W.formatCount(n); }
 						var empty = n === 0 && !input.checked;
-						label.classList.toggle('is-empty', empty);
+						// 4.1.0: grayed only when the block shows counts (3.x printed an empty choice as a plain one).
+						var gray = empty && block.dataset.showCount === '1';
+						label.classList.toggle('is-empty', gray);
 						if (block.dataset.hideEmpty === '1' && label.matches('.wpf4__opt')) { label.hidden = empty; }
-						if (block.dataset.kind === 'terms' || block.dataset.kind === 'author') { input.setAttribute('aria-disabled', empty ? 'true' : 'false'); }
+						if (block.dataset.kind === 'terms' || block.dataset.kind === 'author') { input.setAttribute('aria-disabled', gray ? 'true' : 'false'); }
 					}
 				});
 				block.querySelectorAll('select[data-wpf4-control] option').forEach(function (opt) {
 					if (opt.value === '' || block.dataset.kind === 'sort') { return; }
 					var n = f.counts[opt.value] !== undefined ? f.counts[opt.value] : 0;
-					opt.disabled = n === 0 && !opt.selected;
+					opt.disabled = block.dataset.showCount === '1' && n === 0 && !opt.selected;
 					if (opt.dataset.label) { opt.textContent = opt.dataset.label + (opt.dataset.count !== undefined ? ' (' + n + ')' : ''); }
 					opt.dataset.count = n;
 				});

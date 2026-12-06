@@ -324,6 +324,11 @@ class WooBeWoo_PF_Frontend4_View {
 		if ( WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_empty' ) ) {
 			$extra .= ' data-hide-empty="1"';
 		}
+		// 4.1.0: a choice with no products is grayed only when the block shows counts (3.x printed it as a plain
+		// choice); "Hide empty choices" hides it either way. The script follows the same rule on every recount.
+		if ( WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_count' ) ) {
+			$extra .= ' data-show-count="1"';
+		}
 		// Phones (the drawer): "Open this block on phones" off (yes_close) starts it folded; "no" hides the title there.
 		$phoneTitle = isset( $b['block']['settings']['f_enable_title_mobile'] ) ? sanitize_key( (string) $b['block']['settings']['f_enable_title_mobile'] ) : 'yes_open';
 		if ( in_array( $phoneTitle, array( 'yes_close', 'yes_closed', 'no' ), true ) ) {
@@ -745,7 +750,7 @@ class WooBeWoo_PF_Frontend4_View {
 			$h .= '<select class="wpf4__select" id="' . esc_attr( $this->fid( $name, $mobile ) ) . '" name="' . esc_attr( $name ) . '"' . $dis . ' data-wpf4-control>';
 			$h .= '<option value="">' . esc_html( WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_dropdown_first_option_text' ) ) . '</option>';
 			foreach ( $opts as $o ) {
-				$h .= '<option value="' . esc_attr( $o['value'] ) . '"' . ( $o['checked'] ? ' selected' : '' ) . ( 0 === $o['count'] && ! $o['checked'] ? ' disabled' : '' ) . ' data-label="' . esc_attr( $o['label'] ) . '" data-count="' . (int) $o['count'] . '">' . esc_html( str_repeat( '- ', $o['depth'] ) . $o['label'] ) . ( $showCount ? ' (' . (int) $o['count'] . ')' : '' ) . '</option>';
+				$h .= '<option value="' . esc_attr( $o['value'] ) . '"' . ( $o['checked'] ? ' selected' : '' ) . ( $showCount && 0 === $o['count'] && ! $o['checked'] ? ' disabled' : '' ) . ' data-label="' . esc_attr( $o['label'] ) . '" data-count="' . (int) $o['count'] . '">' . esc_html( str_repeat( '- ', $o['depth'] ) . $o['label'] ) . ( $showCount ? ' (' . (int) $o['count'] . ')' : '' ) . '</option>';
 			}
 			return $h . '</select>';
 		}
@@ -818,7 +823,7 @@ class WooBeWoo_PF_Frontend4_View {
 		} elseif ( 'chips' === $display ) {
 			$cls .= ' wpf4__chipOpt';
 		}
-		if ( $empty ) {
+		if ( $empty && $showCount ) { // 4.1.0: grayed only with counts shown, see data-show-count.
 			$cls .= ' is-empty';
 		}
 		if ( $o['checked'] ) {
@@ -980,7 +985,7 @@ class WooBeWoo_PF_Frontend4_View {
 			$label = 5 === $i ? __( '5 stars', 'woo-product-filter' ) : sprintf( __( '%d stars and up', 'woo-product-filter' ), $i );
 			/* translators: %s: number of products */
 			$tip   = $label . ( $showCount ? ' · ' . sprintf( _n( '%s product', '%s products', $c, 'woo-product-filter' ), number_format_i18n( $c ) ) : '' );
-			$cls   = 'wpf4__opt wpf4__star' . ( $on ? ' is-checked' : '' ) . ( $empty ? ' is-empty' : '' );
+			$cls   = 'wpf4__opt wpf4__star' . ( $on ? ' is-checked' : '' ) . ( $empty && $showCount ? ' is-empty' : '' );
 			$h    .= '<label class="' . esc_attr( $cls ) . '" for="' . esc_attr( $id ) . '" title="' . esc_attr( $tip ) . '"' . ( $empty && $hideEmpty ? ' hidden' : '' ) . '>';
 			$h    .= '<input type="radio" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . $i . '"' . ( $on ? ' checked' : '' ) . $dis . ' data-wpf4-control data-label="' . esc_attr( $label ) . '" data-count="' . $c . '">';
 			$h    .= '<span class="wpf4__sr">' . esc_html( $tip ) . '</span>';
