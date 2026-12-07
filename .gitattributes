@@ -3,6 +3,8 @@
 .gitattributes export-ignore
 .github export-ignore
 README.md export-ignore
+phpcs.xml.dist export-ignore
+psalm.xml export-ignore
 composer.lock export-ignore
 CLAUDE.md export-ignore
 

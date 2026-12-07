@@ -162,7 +162,7 @@ class WooBeWoo_PF_Importer_Berocket_Model extends WooBeWoo_PF_Importer_Base_Mode
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$terms = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false, 'fields' => 'ids' ) );
 			if ( ! is_wp_error( $terms ) && $terms ) {
-				$rows = $wpdb->get_results( "SELECT berocket_term_id, meta_value FROM `{$table}` WHERE meta_key = 'color' AND berocket_term_id IN (" . implode( ',', array_map( 'intval', $terms ) ) . ')' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, ids cast to int
+				$rows = $wpdb->get_results( "SELECT berocket_term_id, meta_value FROM `{$table}` WHERE meta_key = 'color' AND berocket_term_id IN (" . implode( ',', array_map( 'intval', $terms ) ) . ')' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table name from $wpdb->prefix, ids cast to int
 				foreach ( (array) $rows as $r ) {
 					$hex = sanitize_hex_color( '#' . ltrim( (string) $r->meta_value, '#' ) );
 					if ( $hex ) {

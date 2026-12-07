@@ -29,6 +29,7 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 	 * Id of the draft being previewed.
 	 */
 	protected $_previewDraftId = '';
+	protected $_previewPlace   = '';
 
 	/**
 	 * True while the draft itself is rendered (other filters are hidden during a preview).
@@ -131,6 +132,7 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 		$place = WooBeWoo_PF_Req::getVar( 'wpf_place', 'get' );
 		if ( $place && in_array( $place, array( 'sidebar', 'above', 'drawer', 'shortcode' ), true ) ) {
 			$draft['settings']['wbw_placement'] = $place;
+			$this->_previewPlace               = $place;
 		}
 		$this->_previewDraft   = $draft;
 		$this->_previewDraftId = (string) $draftId;
@@ -179,7 +181,7 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 			if ( window.top !== window ) {
 				return;
 			}
-			var draft = <?php echo wp_json_encode( $this->_previewDraftId ); ?>, place = <?php echo wp_json_encode( (string) WooBeWoo_PF_Req::getVar( 'wpf_place', 'get' ) ); ?>, T = <?php echo wp_json_encode( $i18n ); ?>, last = 0, KEY = 'wpf-preview-y';
+			var draft = <?php echo wp_json_encode( $this->_previewDraftId, JSON_HEX_TAG | JSON_HEX_AMP ); ?>, place = <?php echo wp_json_encode( $this->_previewPlace, JSON_HEX_TAG | JSON_HEX_AMP ); ?>, T = <?php echo wp_json_encode( $i18n, JSON_HEX_TAG | JSON_HEX_AMP ); ?>, last = 0, KEY = 'wpf-preview-y';
 			try {
 				var y = window.sessionStorage.getItem( KEY );
 				if ( y !== null ) {
@@ -367,7 +369,7 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 		}
 		echo '<div class="wpfAutoPlaceLate" hidden>' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- filter HTML is built and escaped by the woofilters view
 		// The loop is the first candidate that is a real grid: never a menu item or header element with class "products".
-		$js = '(function(){var w=document.querySelector(".wpfAutoPlaceLate");if(!w){return;}var sel=' . wp_json_encode( $selector ) . ';var cands=[sel,"ul.products",".wc-block-product-template",".wp-block-woocommerce-product-collection",".wc-block-grid__products",".e-loop-container",".elementor-loop-container",".woocommerce-loop",".products"];var loop=null;'
+		$js = '(function(){var w=document.querySelector(".wpfAutoPlaceLate");if(!w){return;}var sel=' . wp_json_encode( $selector, JSON_HEX_TAG | JSON_HEX_AMP ) . ';var cands=[sel,"ul.products",".wc-block-product-template",".wp-block-woocommerce-product-collection",".wc-block-grid__products",".e-loop-container",".elementor-loop-container",".woocommerce-loop",".products"];var loop=null;'
 			. 'var ok=function(n){return n&&!n.closest("nav,header,footer,.menu,.site-header,.site-footer,.wpfAutoPlaceLate,[data-wpf4]");};'
 			. 'for(var i=0;i<cands.length&&!loop;i++){var list;try{list=document.querySelectorAll(cands[i]);}catch(e){list=[];}for(var j=0;j<list.length;j++){if(ok(list[j])){loop=list[j];break;}}}'
 			. 'Array.prototype.slice.call(w.children).forEach(function(el){if(el.classList.contains("wpfAutoPlace-drawer")){document.body.appendChild(el);return;}if(loop&&loop.parentNode){loop.parentNode.insertBefore(el,loop);}else{document.body.appendChild(el);}});w.removeAttribute("hidden");w.remove();})();';
