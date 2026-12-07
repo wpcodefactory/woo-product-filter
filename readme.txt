@@ -5,7 +5,7 @@ Tags: product filter, woocommerce product filter, ajax filter, woocommerce filte
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.0.3
+Stable tag: 4.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -296,7 +296,7 @@ This plugin may communicate with the following third-party services:
 
 == Changelog ==
 
-= 4.1.0 - 06/12/2026 =
+= 4.1.0 - 07/12/2026 =
 * Add - 4.0 engine: a filter switched from Classic answers its 3.x links and settings as before. Several blocks on one taxonomy each keep their own choices and combine with AND, as in 3.x; a comma in a 3.x link means AND inside a block; a picked parent category means the category itself, or its subcategories too when the block says so ("A parent also finds products in its subcategories"); "Include sub-choices", "Hide sub-choices" and "Fold subcategories under their parent" from 3.x work on the new engine.
 * Add - 4.0 engine: the Slider look on an attribute block draws a two-handle slider over the numbers in the value names ("135 mm" is 135); typed numbers snap to the values that exist; 3.x links place the handles.
 * Add - 4.0 engine: Classic settings that change results or words carry over on a switch: products per page, the starting sort, the sort choice labels, the stock words, the hidden current category, category pictures, the WooCommerce term order, collapsible trees and "include children" per block.
@@ -305,8 +305,9 @@ This plugin may communicate with the following third-party services:
 * Tweak - Hebrew storefront strings; fresh translation template.
 * Fix - Security - The 4.0 engine's JSON endpoint answers only requests that carry the page key printed with the filter (new filter `woobewoo_pf_query_allowed`); a missing filter, a Classic filter and a wrong key get one and the same answer.
 * Fix - Engine switch: block-level settings mapped on a switch land again (they were lost since 4.0.1).
+* Tweak - Security - Static scan of the code (WordPress security sniffs, Psalm taint analysis): no vulnerability found; the draft preview and auto-place scripts encode their JSON with HTML-safe flags.
 * Dev - Index schema 6 (a `direct` column, filled in place on update), `WooBeWoo_PF_Query::block_keys()`.
-* A choice with no products is grayed only when the block shows counts; without counts it is a plain choice, as in 3.x. "Hide empty choices" hides it either way.
+* Tweak - A choice with no products is grayed only when the block shows counts; without counts it is a plain choice, as in 3.x. "Hide empty choices" hides it either way.
 
 = 4.0.3 - 06/12/2026 =
 * Fix - Security - A user's display name (and any other text the filter prints) can no longer run as a shortcode when a filter is shown through the Product Filter block, a page builder element or a widget. Reported through Patchstack.
