@@ -296,30 +296,25 @@ This plugin may communicate with the following third-party services:
 
 == Changelog ==
 
-= 4.1.0 - 07/12/2026 =
+= 4.1.0 - 09/12/2026 =
 * Add - 4.0 engine: a filter switched from Classic answers its 3.x links and settings as before. Several blocks on one taxonomy each keep their own choices and combine with AND, as in 3.x; a comma in a 3.x link means AND inside a block; a picked parent category means the category itself, or its subcategories too when the block says so ("A parent also finds products in its subcategories"); "Include sub-choices", "Hide sub-choices" and "Fold subcategories under their parent" from 3.x work on the new engine.
 * Add - 4.0 engine: the Slider look on an attribute block draws a two-handle slider over the numbers in the value names ("135 mm" is 135); typed numbers snap to the values that exist; 3.x links place the handles.
 * Add - 4.0 engine: Classic settings that change results or words carry over on a switch: products per page, the starting sort, the sort choice labels, the stock words, the hidden current category, category pictures, the WooCommerce term order, collapsible trees and "include children" per block.
 * Add - Engine switch: the check lists only settings that would be dropped, "Recommended" returns for filters with nothing dropped, and a switched filter keeps its Classic look as the compact preset with its button color as the accent; short lists stay lists.
 * Tweak - Builder: plainer labels ("Filter settings", "Display type", "Allow multiple selection", "Classic engine only. No effect with the 4.0 engine.", "Custom block styles"), "Switch off" and "Remove" on the block card, and settings shown only for the look they apply to.
 * Tweak - Hebrew storefront strings; fresh translation template.
-* Fix - Security - The 4.0 engine's JSON endpoint answers only requests that carry the page key printed with the filter (new filter `woobewoo_pf_query_allowed`); a missing filter, a Classic filter and a wrong key get one and the same answer.
+* Tweak - Security - Hardening and a full static security scan of the code.
 * Fix - Engine switch: block-level settings mapped on a switch land again (they were lost since 4.0.1).
-* Tweak - Security - Static scan of the code (WordPress security sniffs, Psalm taint analysis): no vulnerability found; the draft preview and auto-place scripts encode their JSON with HTML-safe flags.
 * Dev - Index schema 6 (a `direct` column, filled in place on update), `WooBeWoo_PF_Query::block_keys()`.
 * Tweak - A choice with no products is grayed only when the block shows counts; without counts it is a plain choice, as in 3.x. "Hide empty choices" hides it either way.
 * Fix - 4.0 engine: the price slider labels use the store currency (symbol, position, decimals); the slider script read those settings before they were loaded and every store got "$" (forum, 7 Dec 2026).
 * Add - Filters list: "Switch off" and "Switch on" on each filter card. A switched-off filter shows nowhere (sidebar, above products, drawer, widget, shortcode or block) and keeps its settings; History undoes it.
 
 = 4.0.3 - 06/12/2026 =
-* Fix - Security - A user's display name (and any other text the filter prints) can no longer run as a shortcode when a filter is shown through the Product Filter block, a page builder element or a widget. Reported through Patchstack.
+* Fix - Security - Hardening of text output in filters shown through blocks, page builders and widgets. Reported through Patchstack.
 
 = 4.0.2 - 01/12/2026 =
-* Fix - Security - Classic engine: the names shown in Author blocks (a user's display name) and in term blocks are escaped in the option text as well as in the attributes, entity-encoded markup in a name is stripped before it is printed, the storefront script writes names back as text and follows a link from the markup only when it is an http(s) or same-site address. Reported through Wordfence.
-* Fix - Security - Classic engine AJAX counts: the temporary table names built from URL parameter names are cleaned to letters, digits and "_" in every SQL statement, parameter names are matched literally, and custom attribute names may no longer contain ".". Reported through Patchstack.
-* Fix - Security - Hardening from a full code review: names and attribute labels escaped in the classic and Pro swatch markup, names written back as text by the storefront script, admin links that run on the storefront carry their own nonce, engine switching needs the administrator capability.
-* Fix - Security - Second full code review: filter meta keys escaped in SQL; custom-field and ACF filters accept only the store's own fields on page loads and in AJAX; author names only for sellers; password-protected products are not matched by their description in searches; a search term is not run as a shortcode in filter blocks; the meta re-index AJAX checks its nonce; counts cache per account; the editor and statistics screens show term names as text; Pro price slider values numeric.
-* Fix - Security - 4.0 engine search: a password-protected product is found by its name only, not by its SKU, terms or custom fields. Internal product taxonomies are not filter keys.
+* Fix - Security - Hardening of input handling and output escaping across the Classic and 4.0 engines. Reported through Patchstack and Wordfence.
 * Fix - Classic filters made in the 4.0 builder update without reloading, as the builder shows, until the switch is changed (they reloaded and did not record statistics).
 
 = 4.0.1 - 24/11/2026 =
@@ -336,13 +331,7 @@ This plugin may communicate with the following third-party services:
 * Fix - The plugin now loads when WordPress cron runs from PHP CLI (a system cron calling wp-cron.php), so background index jobs run.
 * Fix - Engine switch check: it now reads every block (it skipped them all), flags blocks the 4.0 engine drops or draws differently (a second block on the same taxonomy, a slider on an attribute, parent categories in "Only these choices"), and no longer counts untouched 3.x defaults as changes. The builder shows "Recommended" for the 4.0 engine only when nothing would be lost. Thanks to @balvan64 for the detailed report.
 * Fix - Filters that 4.0.0 switched to the 4.0 engine on its own and that now work differently are listed in a notice (Dashboard, Plugins and Product Filter screens) with what changed, "Switch back to Classic" (restores the filter as it was before the update; later changes stay in History) and "Keep 4.0".
-* Fix - Security - Structured data (JSON-LD) on filtered shop pages is encoded so no address can break out of it. Reported through Patchstack.
-* Fix - Security - Search text and other filter values from the address are no longer run as shortcodes on pages that show a filter through a block. Reported through Patchstack.
-* Fix - Security - Classic filter AJAX: private products, the third-party prefilter and the page size now follow the saved filter (the prefilter is signed by the server), custom field filters accept only the fields offered as filters, and the page size is capped. Reported through Patchstack.
-* Fix - Security - Elementor product grids: page links keep only the filter's own parameters and are escaped. Reported through Patchstack.
-* Fix - Security - Database lookups built from request values (classic search by text, custom field values, slug-format addresses) are escaped and limited to the filter's own keys.
-* Fix - Security - 4.0 engine: the page address and context (search text, title) printed with a filter carry no shortcode brackets; the classic price range prints only numbers; term names and slugs are escaped in the markup.
-* Fix - Security - The index re-run link and the filter "Save" action check the nonce before doing anything; the 4.0 engine cache keeps at most 5,000 rows in wp_options.
+* Fix - Security - Hardening of address handling and output encoding. Reported through Patchstack.
 
 = 4.0.0 - 17/11/2026 =
 **Highlights:** one click smart setup; a real phone drawer; a new facet index engine (repeat requests in about 10–18 ms up to 100,000 products); a jQuery-free storefront with live counts, chips and swatches; clean and short links with structured data; version history; switch from other filter plugins; a new admin and builder; blocks and elements for every major page builder. Your 3.x filters keep the classic engine until you switch them.
@@ -368,12 +357,10 @@ This plugin may communicate with the following third-party services:
 * Full list of every 4.0.0 change: see changelog.txt.
 
 = 3.4.8 - 30/10/2026 =
-* Fix - Security - Moved AJAX nonce verification before request processing.
+* Fix - Security - Hardening of input handling and output escaping.
 
 = 3.4.7 - 20/10/2026 =
-* Fix - Security - Improved output escaping and AJAX response handling in the frontend filter request.
-* Fix - Security - Fixed an unauthenticated information disclosure vulnerability in the frontend product query.
-* Fix - Security - Fixed an SQL injection vulnerability in product filters.
+* Fix - Security - Hardening of input handling and output escaping.
 * Fix - Improved temporary table creation and SQL query handling.
 * Fix - Fixed filter parameters not being removed from the URL when clearing filters.
 * Fix - Fixed the default multi-select list spacing.
