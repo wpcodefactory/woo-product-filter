@@ -378,6 +378,14 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
+	 * 4.1.0: switched off from the filters list (wbw_off): prints nowhere, drives no query, answers no request.
+	 */
+	public static function is_off( $settings ) {
+		$s = isset( $settings['settings'] ) && is_array( $settings['settings'] ) ? $settings['settings'] : (array) $settings;
+		return ! empty( $s['wbw_off'] );
+	}
+
+	/**
 	 * Does the request carry a 4.0 filter parameter (wpf_size, wpf_price, pretty link vars...) and not only the
 	 * 3.x names a classic filter writes (wpf_filter_*, wpf_min_price, pr_*, product_tag_N, wpf_fbv...)?
 	 */
@@ -836,7 +844,7 @@ class WooBeWoo_PF_Frontend4 {
 	public static function query_allowed( $filter, $ctx ) {
 		$ref = empty( $filter['draft'] ) ? (string) (int) $filter['id'] : 'draft_' . $filter['draft'];
 		$k   = isset( $ctx['k'] ) ? (string) $ctx['k'] : '';
-		$ok  = '' !== $k && hash_equals( self::query_key( $ref ), $k );
+		$ok  = '' !== $k && hash_equals( self::query_key( $ref ), $k ) && ! self::is_off( $filter['settings'] );
 		return (bool) apply_filters( 'woobewoo_pf_query_allowed', $ok, $filter, $ctx );
 	}
 
@@ -911,7 +919,7 @@ class WooBeWoo_PF_Frontend4 {
 		$module   = self::$module ? self::$module : WooBeWoo_PF_Frame::_()->getModule( 'woofilters' );
 		$first4   = null;
 		foreach ( self::filters() as $f ) {
-			if ( ! self::is_engine4( $f['id'], $f['settings'] ) ) {
+			if ( ! self::is_engine4( $f['id'], $f['settings'] ) || self::is_off( $f['settings'] ) ) {
 				continue;
 			}
 			if ( null === $first4 ) {
@@ -982,7 +990,7 @@ class WooBeWoo_PF_Frontend4 {
 		$first = null;
 		foreach ( array_unique( $ids ) as $id ) {
 			$f = self::filter( $id );
-			if ( ! $f || ! self::is_engine4( $f['id'], $f['settings'] ) ) {
+			if ( ! $f || ! self::is_engine4( $f['id'], $f['settings'] ) || self::is_off( $f['settings'] ) ) {
 				continue;
 			}
 			if ( null === $first ) {

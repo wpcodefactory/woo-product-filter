@@ -129,7 +129,23 @@
 
 	/* duplicate, delete */
 	document.addEventListener( 'click', function ( e ) {
-		var dup = e.target.closest( '.wpfDuplicateFilter' ), del = e.target.closest( '.wpfDeleteFilter' );
+		var dup = e.target.closest( '.wpfDuplicateFilter' ), del = e.target.closest( '.wpfDeleteFilter' ), tog = e.target.closest( '.wpfToggleFilter' );
+		if ( tog ) {
+			/* 4.1.0: Switch off / Switch on; the page reloads so the card shows the saved state. */
+			tog.disabled = true;
+			post( 'woofilters', 'woobewoo_pf_toggle_filter', { id: tog.getAttribute( 'data-filter-id' ), off: tog.getAttribute( 'data-off' ) === '1' ? '0' : '1' } ).then( function ( res ) {
+				if ( res && res.error ) {
+					tog.disabled = false;
+					window.alert( ( res.errors && res.errors[ 0 ] ) || D.i18n.error );
+					return;
+				}
+				window.location.reload();
+			} ).catch( function () {
+				tog.disabled = false;
+				window.alert( D.i18n.error );
+			} );
+			return;
+		}
 		if ( dup ) {
 			openDialog( '', dup.getAttribute( 'data-filter-id' ), dup.getAttribute( 'data-filter-title' ) + ' ' + D.i18n.copy );
 		}

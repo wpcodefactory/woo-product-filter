@@ -391,6 +391,40 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 	}
 
 	/**
+	 * "Switch off" / "Switch on" on the filter card (4.1.0): a normal save of `wbw_off`, so History records and
+	 * undoes it. An off filter prints nowhere on the storefront (WooBeWoo_PF_Woofilters::getRenderMode()) and the
+	 * 4.0 engine neither picks it for a page nor answers its JSON requests (WooBeWoo_PF_Frontend4::is_off()).
+	 *
+	 * @since 4.1.0
+	 */
+	public function woobewoo_pf_toggle_filter() {
+		WooBeWoo_PF_Req::verifyRequest(); // nonce + manage_options
+		$res   = new WooBeWoo_PF_Response();
+		$id    = absint( WooBeWoo_PF_Req::getVar( 'id', 'post' ) );
+		$off   = '1' === (string) WooBeWoo_PF_Req::getVar( 'off', 'post' );
+		$model = $this->getModel( 'woofilters' );
+		$row   = $id ? $model->getById( $id ) : null;
+		if ( empty( $row ) ) {
+			$res->pushError( esc_html__( 'Filter not found', 'woo-product-filter' ) );
+			return $res->ajaxExec();
+		}
+		$data = woobewoo_pf_decode_settings( $row['setting_data'] );
+		$s    = isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : array();
+		if ( $off ) {
+			$s['wbw_off'] = '1';
+		} else {
+			unset( $s['wbw_off'] );
+		}
+		if ( $model->save( array( 'id' => $id, 'title' => (string) $row['title'], 'settings' => $s ) ) ) {
+			$res->addData( 'off', $off ? 1 : 0 );
+			$res->addMessage( $off ? esc_html__( 'Switched off', 'woo-product-filter' ) : esc_html__( 'Switched on', 'woo-product-filter' ) );
+		} else {
+			$res->pushError( $model->getErrors() );
+		}
+		return $res->ajaxExec();
+	}
+
+	/**
 	 * Export filters as JSON (Free, 4.0.0): the same `wpf-filters/1` file Pro's `woobewoo_pf_export_group`
 	 * writes and both import paths read (ids in listIds[], the JSON text in data.tables), so files move
 	 * between Free and Pro stores unchanged. Rendered when Pro has not registered its own export handler
@@ -1778,6 +1812,9 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 					WPF_ADMIN,
 				),
 				'woobewoo_pf_delete_by_id'        => array(
+					WPF_ADMIN,
+				),
+				'woobewoo_pf_toggle_filter'       => array(
 					WPF_ADMIN,
 				),
 				'woobewoo_pf_save_category_label' => array(

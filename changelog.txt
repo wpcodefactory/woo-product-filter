@@ -13,6 +13,7 @@
 * Dev - Index schema 6 (a `direct` column, filled in place on update), `WooBeWoo_PF_Query::block_keys()`.
 * Tweak - A choice with no products is grayed only when the block shows counts; without counts it is a plain choice, as in 3.x. "Hide empty choices" hides it either way.
 * Fix - 4.0 engine: the price slider labels use the store currency (symbol, position, decimals); the slider script read those settings before they were loaded and every store got "$" (forum, 7 Dec 2026).
+* Add - Filters list: "Switch off" and "Switch on" on each filter card. A switched-off filter shows nowhere (sidebar, above products, drawer, widget, shortcode or block) and keeps its settings; History undoes it.
 
 = 4.0.3 - 06/12/2026 =
 * Fix - Security - A user's display name (and any other text the filter prints) can no longer run as a shortcode when a filter is shown through the Product Filter block, a page builder element or a widget. Reported through Patchstack.

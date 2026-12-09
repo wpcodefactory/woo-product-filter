@@ -83,6 +83,7 @@ class WooBeWoo_PF_Help extends WooBeWoo_PF_Module {
 				'mobile_drawer'   => isset( $s['mobile_drawer'] ) ? $s['mobile_drawer'] : '',
 				'wbw_style'       => isset( $s['wbw_style'] ) ? $s['wbw_style'] : '',
 				'wbw_placement'   => isset( $s['wbw_placement'] ) ? $s['wbw_placement'] : '',
+				'off'             => empty( $s['wbw_off'] ) ? 0 : 1,
 				'versions'        => isset( $stats[ (int) $row['id'] ] ) ? $stats[ (int) $row['id'] ]['count'] : 0,
 			);
 		}

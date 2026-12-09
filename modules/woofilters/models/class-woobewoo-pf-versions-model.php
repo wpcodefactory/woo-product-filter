@@ -161,6 +161,7 @@ class WooBeWoo_PF_Versions_Model extends WooBeWoo_PF_Model {
 			'wbw_style'            => __( 'look', 'woo-product-filter' ),
 			'wbw_accent'           => __( 'accent colour', 'woo-product-filter' ),
 			'wbw_placement'        => __( 'where it shows', 'woo-product-filter' ),
+			'wbw_off'              => __( 'on or off', 'woo-product-filter' ),
 			'display_on_page'      => __( 'which pages', 'woo-product-filter' ),
 			'enable_ajax'          => __( 'update without reloading', 'woo-product-filter' ),
 			'finder'               => __( 'step by step finder', 'woo-product-filter' ),

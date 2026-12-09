@@ -141,6 +141,10 @@ if ( ! $wbwHasExport ) {
 		if ( ! $isDraft && isset( $s['wbw_placement'] ) && 'shortcode' === $s['wbw_placement'] ) {
 			$where = esc_html__( 'only where its shortcode is pasted', 'woo-product-filter' );
 		}
+		$isOff = ! $isDraft && ! empty( $s['wbw_off'] ); // 4.1.0: "Switch off" on this card.
+		if ( $isOff ) {
+			$where = esc_html__( 'nowhere, switched off', 'woo-product-filter' );
+		}
 		$stats    = isset( $this->versionStats[ $fid ] ) ? $this->versionStats[ $fid ] : array( 'count' => 0, 'last' => '', 'user' => 0 );
 		$title    = '' !== trim( (string) $row['title'] ) ? $row['title'] : sprintf( /* translators: %d: filter id */ esc_html__( 'Filter %d', 'woo-product-filter' ), $fid );
 		$edited   = '';
@@ -166,6 +170,8 @@ if ( ! $wbwHasExport ) {
 				<h2 class="wbw-h2"><?php WooBeWoo_PF_Html::echoEscapedHtml( WooBeWoo_PF_Dispatcher::applyFilters( 'prepareFilterListTitle', esc_html( $title ), $row ) ); ?></h2>
 				<?php if ( $isDraft ) { ?>
 					<span class="wbw-tag"><?php esc_html_e( 'Draft', 'woo-product-filter' ); ?></span>
+				<?php } elseif ( $isOff ) { ?>
+					<span class="wbw-tag" title="<?php esc_attr_e( 'Switched off from this list. Its settings are kept; Switch on puts it back.', 'woo-product-filter' ); ?>"><?php esc_html_e( 'Off', 'woo-product-filter' ); ?></span>
 				<?php } elseif ( $isPaused ) { ?>
 					<span class="wbw-tag wbw-tag--partial" title="<?php esc_attr_e( 'Paused by Smart setup so the shop shows one filter. Undo from History.', 'woo-product-filter' ); ?>"><?php esc_html_e( 'Paused', 'woo-product-filter' ); ?></span>
 				<?php } else { ?>
@@ -202,6 +208,9 @@ if ( ! $wbwHasExport ) {
 			<div class="wbw-fcard__actions">
 				<a class="wbw-btn wbw-btn--small wbw-btn--ink" href="<?php echo esc_url( $this->getModule()->getEditLink( $fid ) ); ?>"><?php esc_html_e( 'Edit', 'woo-product-filter' ); ?></a>
 				<button type="button" class="wbw-btn wbw-btn--small wpfDuplicateFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>"><?php esc_html_e( 'Duplicate', 'woo-product-filter' ); ?></button>
+				<?php if ( ! $isDraft ) { ?>
+					<button type="button" class="wbw-btn wbw-btn--small wpfToggleFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-off="<?php echo $isOff ? '1' : '0'; ?>"><?php echo $isOff ? esc_html__( 'Switch on', 'woo-product-filter' ) : esc_html__( 'Switch off', 'woo-product-filter' ); ?></button>
+				<?php } ?>
 				<button type="button" class="wbw-btn wbw-btn--small wpfHistoryOpen" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>"><?php esc_html_e( 'History', 'woo-product-filter' ); ?></button>
 				<button type="button" class="wbw-btn wbw-btn--small wbw-btn--danger wpfDeleteFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>"><?php esc_html_e( 'Delete', 'woo-product-filter' ); ?></button>
 			</div>

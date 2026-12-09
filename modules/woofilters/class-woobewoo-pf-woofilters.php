@@ -2809,6 +2809,12 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 			if ( isset( $settings['settings'] ) ) {
 				$settings = $settings['settings'];
 			}
+			// 4.1.0: "Switch off" on the filter card (wbw_off): the filter prints nowhere on the storefront (placement,
+			// widget, shortcode, block) and keeps its settings. The admin preview still draws it.
+			if ( ! is_admin() && ! empty( $settings['wbw_off'] ) ) {
+				$this->renderModes[ $id ] = 0;
+				return 0;
+			}
 			$displayOnPageShortcode = $this->getFilterSetting( $settings, 'display_on_page_shortcode', false );
 			$displayShop            = ( $displayOnPageShortcode ) ? false : ! $isWidget;
 			$displayCategory        = false;
@@ -3493,7 +3499,8 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		$html = '';
 		if ( class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
 			$filter = $p['id'] ? WooBeWoo_PF_Frontend4::filter( $p['id'] ) : WooBeWoo_PF_Frontend4::active_filter();
-			if ( is_array( $filter ) && ! empty( $filter['id'] ) && WooBeWoo_PF_Frontend4::is_engine4( (int) $filter['id'], $filter['settings'] ) ) {
+			// 4.1.0: a filter switched off from the list prints no chips bar either (is_off), even when the shortcode names it.
+			if ( is_array( $filter ) && ! empty( $filter['id'] ) && WooBeWoo_PF_Frontend4::is_engine4( (int) $filter['id'], $filter['settings'] ) && ! WooBeWoo_PF_Frontend4::is_off( $filter['settings'] ) ) {
 				// The filter's own assets (filter.js registers the chips API) plus the external bar script.
 				WooBeWoo_PF_Frontend4::enqueue( $filter );
 				wp_enqueue_script(
