@@ -37,6 +37,15 @@
 	'use strict';
 	window.wbwPreview = function ( wrap, frame ) {
 		var device = 'desktop', DESKTOP_W = 1024, PHONE_W = 390, PHONE_H = 758;
+		// 4.1.1: the storefront script starts only roots whose token is listed in wpf4Roots (printed by the server
+		// with the script for the roots of the page): list the roots this helper puts into the page before
+		// wpfPreviewUpdated.
+		function trust( d, el ) {
+			var w = d.defaultView, list = Array.isArray( w.wpf4Roots ) ? w.wpf4Roots : ( w.wpf4Roots = [] );
+			var roots = el.matches && el.matches( '[data-wpf4-root]' ) ? [ el ] : [];
+			roots = roots.concat( Array.prototype.slice.call( el.querySelectorAll( '[data-wpf4-root]' ) ) );
+			roots.forEach( function ( r ) { var t = r.getAttribute( 'data-wpf4-root' ); if ( t && list.indexOf( t ) < 0 ) { list.push( t ); } } );
+		}
 		var MAX_ZOOM = 1.6, PAD = 20, CARDS = 1.5;
 		var view = { scale: 1, x: 0 };
 		var card = wrap.closest ? wrap.closest( '.wbw-preview' ) : null;
@@ -240,6 +249,7 @@
 			}
 			var keys = blockKeys( current );
 			current.parentNode.replaceChild( freshDraft, current );
+			trust( d, freshDraft );
 			try {
 				d.dispatchEvent( new d.defaultView.CustomEvent( 'wpfPreviewUpdated' ) );
 			} catch ( e ) {}
@@ -388,6 +398,7 @@
 					d.body.insertBefore( fresh, d.body.firstChild );
 				}
 			}
+			trust( d, fresh );
 			try {
 				d.dispatchEvent( new d.defaultView.CustomEvent( 'wpfPreviewUpdated' ) );
 			} catch ( e ) {}

@@ -5,7 +5,7 @@ Tags: product filter, woocommerce product filter, ajax filter, woocommerce filte
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.1.0
+Stable tag: 4.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -295,6 +295,9 @@ This plugin may communicate with the following third-party services:
 18. Pro: A/B testing. Two filters, half the shoppers each, carts and orders compared.
 
 == Changelog ==
+
+= 4.1.1 - 10/12/2026 =
+* Fix - Security - Hardening. Reported through Patchstack.
 
 = 4.1.0 - 09/12/2026 =
 * Add - 4.0 engine: a filter switched from Classic answers its 3.x links and settings as before. Several blocks on one taxonomy each keep their own choices and combine with AND, as in 3.x; a comma in a 3.x link means AND inside a block; a picked parent category means the category itself, or its subcategories too when the block says so ("A parent also finds products in its subcategories"); "Include sub-choices", "Hide sub-choices" and "Fold subcategories under their parent" from 3.x work on the new engine.

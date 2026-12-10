@@ -25,6 +25,8 @@ class WooBeWoo_PF_Frontend4_View {
 	private $facets = array();
 	private $id     = 0;
 	private $uid    = '';
+	/** 4.1.1: random per-render token printed on the root (WooBeWoo_PF_Frontend4::root_token()). */
+	private $token  = '';
 	private $n      = 0;
 
 	/**
@@ -73,7 +75,11 @@ class WooBeWoo_PF_Frontend4_View {
 		$classes = apply_filters( 'woobewoo_pf_frontend4_wrapper_classes', $classes, $filter );
 
 		$ref = empty( $filter['draft'] ) ? (string) $this->id : 'draft_' . $filter['draft'];
-		$h  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" id="' . esc_attr( $this->uid ) . '" data-wpf4 data-filter="' . esc_attr( $ref ) . '"';
+		// 4.1.1: the storefront script starts a filter only from a root whose token the plugin listed for this page
+		// (WooBeWoo_PF_Frontend4::root_token(), printed with the script in the footer). A [data-wpf4] element written
+		// into post content carries no listed token, so its data-ctx / data-config are never read.
+		$this->token = WooBeWoo_PF_Frontend4::root_token();
+		$h  = '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" id="' . esc_attr( $this->uid ) . '" data-wpf4 data-filter="' . esc_attr( $ref ) . '" data-wpf4-root="' . esc_attr( $this->token ) . '"';
 		$h .= ' data-params="' . esc_attr( wp_json_encode( $query->params() ) ) . '"';
 		// 4.1.0: "k" is the page key of this filter (WooBeWoo_PF_Frontend4::query_key()); the script sends the context
 		// back as it is, and the JSON endpoint answers only requests that carry it, i.e. from a page that printed the filter.

@@ -37,6 +37,8 @@ class WooBeWoo_PF_Frontend4 {
 	private static $booted  = false;
 	private static $loopHooked = false;
 	private static $assetsDone = false;
+	/** 4.1.1: tokens of the filter roots rendered in this request (root_token()). */
+	private static $rootTokens = array();
 	private static $variationCache = array();
 
 	/* ------------------------------------------------------------------ boot */
@@ -1703,6 +1705,42 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/* ------------------------------------------------------------------ assets */
+
+	/**
+	 * 4.1.1: a fresh random token for a filter root rendered now. The tokens of a page are printed with the
+	 * storefront script (footer, print_root_tokens()) and the script starts a filter only from a root that carries
+	 * one of them: a [data-wpf4] element written into post content by a user (no script elements there) is never
+	 * started, so its data-config / data-ctx are never read. The list is printed with the script, not inside the
+	 * filter HTML, because the widget, shortcode and block output pass through wp_kses().
+	 *
+	 * @since 4.1.1
+	 */
+	public static function root_token() {
+		$t = wp_generate_password( 16, false );
+		if ( ! self::$rootTokens ) {
+			add_action( 'wp_print_footer_scripts', array( __CLASS__, 'print_root_tokens' ), 5 );
+			add_action( 'admin_print_footer_scripts', array( __CLASS__, 'print_root_tokens' ), 5 );
+		}
+		self::$rootTokens[] = $t;
+		return $t;
+	}
+
+	/**
+	 * 4.1.1: the root tokens of this page, as a declared global (page markup cannot replace it by an element id)
+	 * right before the storefront script.
+	 */
+	public static function print_root_tokens() {
+		if ( ! self::$rootTokens ) {
+			return;
+		}
+		$js = 'var wpf4Roots = (Array.isArray(window.wpf4Roots) ? window.wpf4Roots : []).concat(' . wp_json_encode( array_values( self::$rootTokens ) ) . ');';
+		if ( wp_script_is( 'woobewoo-pf-frontend-4', 'enqueued' ) && ! wp_script_is( 'woobewoo-pf-frontend-4', 'done' ) ) {
+			wp_add_inline_script( 'woobewoo-pf-frontend-4', $js, 'before' );
+		} else {
+			wp_print_inline_script_tag( $js );
+		}
+		self::$rootTokens = array();
+	}
 
 	public static function enqueue( $filter ) {
 		if ( self::$assetsDone ) {
