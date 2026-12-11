@@ -7,6 +7,66 @@
  */
 
 /**
+ * 4.1.1: the classic engine acts only on filter wrappers the plugin printed. PHP gives every wrapper a fresh random
+ * token (data-wpf-root) and lists the page's tokens in wpf4Roots, an inline script printed with the footer scripts,
+ * before the filter starts. Markup in post content can copy our classes and data attributes but carries no listed
+ * token: it loses our classes and the scripts (Free, Pro, drawer, styles) leave it alone.
+ */
+function wpfIsDomish(v) {
+	return !!v && (typeof v.nodeType === 'number' || (typeof v.length === 'number' && typeof v.item === 'function'));
+}
+function wpfIsAdminPage() {
+	return !!window.wpfAdminPage && !wpfIsDomish(window.wpfAdminPage);
+}
+function wpfTrustedWrapper(el) {
+	var tok = el && el.nodeType === 1 ? Element.prototype.getAttribute.call(el, 'data-wpf-root') : null,
+		list = window.wpf4Roots;
+	return !!tok && Array.isArray(list) && list.indexOf(tok) >= 0;
+}
+// Tokens of a page fetched from this site (theme-template swap), read only from our own inline script.
+function wpfTrustFromHtml(html) {
+	try {
+		var doc = new DOMParser().parseFromString(String(html), 'text/html'),
+			re = /^var wpf4Roots = \(Array\.isArray\(window\.wpf4Roots\) \? window\.wpf4Roots : \[\]\)\.concat\((\[[^\]]*\])\);$/;
+		Array.prototype.forEach.call(doc.querySelectorAll('script'), function (s) {
+			if (s.type && !/javascript/i.test(s.type)) { return; }
+			String(s.textContent).split('\n').forEach(function (line) {
+				var m = re.exec(line.trim());
+				if (!m) { return; }
+				if (!Array.isArray(window.wpf4Roots)) { window.wpf4Roots = []; }
+				JSON.parse(m[1]).forEach(function (t) {
+					if (typeof t === 'string' && window.wpf4Roots.indexOf(t) < 0) { window.wpf4Roots.push(t); }
+				});
+			});
+		});
+	} catch (e) { /* not a page we can read: nothing to trust */ }
+}
+function wpfInEditor() {
+	return wpfIsAdminPage() || jQuery('form#wpfFiltersEditForm').length > 0
+		|| (typeof window.isElementorPreview !== 'undefined' && !wpfIsDomish(window.isElementorPreview) && window.isElementorPreview == 1)
+		|| (typeof window.isElementorEditMode !== 'undefined' && !wpfIsDomish(window.isElementorEditMode));
+}
+function wpfDisarmForged() {
+	if (wpfInEditor()) { return; }
+	jQuery('.wpfMainWrapper').each(function () {
+		if (!wpfTrustedWrapper(this)) { jQuery(this).removeClass('wpfMainWrapper').addClass('wpfUntrusted'); }
+	});
+	jQuery('.wpfFilterWrapper, .wfpHideButton').each(function () {
+		if (!jQuery(this).closest('.wpfMainWrapper').length) { jQuery(this).removeClass('wpfFilterWrapper wfpHideButton').addClass('wpfUntrusted'); }
+	});
+}
+function wpfSafeDecode(s) {
+	try {
+		return decodeURIComponent(s);
+	} catch (e) {
+		return String(s);
+	}
+}
+function wpfEscAttr(v) {
+	return String(v).replace(/[\r\n\f]/g, ' ').replace(/["\\]/g, '\\$&');
+}
+
+/**
  * Detect Thrive editor context.
  *
  * @version 3.4.6
@@ -22,7 +82,7 @@ function wpfIsThriveEditor() {
 	for ( var i = 0; i < query.length; i ++ ) {
 		var key = query[ i ].split( '=' )[ 0 ] || '';
 		try {
-			key = decodeURIComponent( key );
+			key = wpfSafeDecode( key );
 		} catch ( e ) {
 		}
 		key = key.toLowerCase();
@@ -68,10 +128,11 @@ function wpfIsThriveEditor() {
 	 * @version 3.3.0
 	 */
 	function WpfFrontendPage() {
+		wpfDisarmForged();
 		this.$obj = this;
 		this.noWoo = this.$obj.checkNoWooPage();
 		var slugFormatEnable;
-		if ( ! window.wpfAdminPage ) {
+		if ( ! wpfIsAdminPage() ) {
 			var $fgeneralSettings = this.getFilterMainSettings( jQuery( '.wpfMainWrapper' ) );
 			if ( ! $fgeneralSettings ) {
 				return false;
@@ -106,7 +167,7 @@ function wpfIsThriveEditor() {
 		_thisObj.setCurrentLocation();
 		_thisObj.filterLoadTypes = [];
 		_thisObj.defaultProductSelector = 'ul.products';
-		_thisObj.isAdminPreview = jQuery('#wpfFiltersEditForm').length > 0 || (typeof isElementorPreview != 'undefined' && isElementorPreview == 1) || wpfIsThriveEditor();
+		_thisObj.isAdminPreview = jQuery('form#wpfFiltersEditForm').length > 0 || (typeof isElementorPreview != 'undefined' && isElementorPreview == 1) || wpfIsThriveEditor();
 		_thisObj.moveFloatingElements();
 		_thisObj.checkForceFilters();
 		_thisObj.eventsPriceFilter();
@@ -138,7 +199,7 @@ function wpfIsThriveEditor() {
 		}
 		var slugFormat=_thisObj.slugFormat;
 		if(slugFormat !== "" && slugFormat !== 0 && slugFormat && slugFormat !== "0") {
-			if($('.wpfFilterButton').length >0 && !window.wpfAdminPage){
+			if($('.wpfFilterButton').length >0 && !wpfIsAdminPage()){
 				applyFilter(_thisObj,$('.wpfFilterButton'));
 			}
 		}
@@ -443,7 +504,7 @@ function wpfIsThriveEditor() {
 	WpfFrontendPage.prototype.QStringWork = (function ($attr, $value, $noWooPage, $filterWrapper, $type) {
 
 		$noWooPage = false;
-		if (window.wpfAdminPage) {
+		if (wpfIsAdminPage()) {
 			$noWooPage = true;
 		}
 		if($type === 'change'){
@@ -481,11 +542,11 @@ function wpfIsThriveEditor() {
 
 			if (!key || !val || exclude.indexOf(key) !== -1) return;
 
-			var decodedKey = decodeURIComponent(key);
+			var decodedKey = wpfSafeDecode(key);
 			var delim = getDelimiterForFilter(decodedKey);
 			var pathDelim = ('|' === delim) ? '~' : delim;
 			// decode full value first (important!)
-			var decodedVal = decodeURIComponent(val.replace(/\+/g, ' '));
+			var decodedVal = wpfSafeDecode(val.replace(/\+/g, ' '));
 
 			var slugs = decodedVal.split(delim)
 				.map(s => s.trim())
@@ -516,7 +577,7 @@ function wpfIsThriveEditor() {
 
 	// New: Convert slug segments back to param string (slugs → IDs)
 	function getDelimiterForFilter(key) {
-		var $filter = jQuery('.wpfFilterWrapper[data-get-attribute="' + key + '"]');
+		var $filter = jQuery('.wpfFilterWrapper[data-get-attribute="' + wpfEscAttr(key) + '"]');
 		if (!$filter.length) return ','; // safe fallback
 
 		var logic = $filter.attr('data-query-logic') || 'or'; // default most filters to OR
@@ -938,7 +999,7 @@ function wpfIsThriveEditor() {
 				filterWrapper = false;
 			_thisObj.setCurrentLocation();
 
-			jQuery('.wpfFilterWrapper[data-filter-type="'+filterType+'"][data-get-attribute="'+filterAttr+'"]').each(function(){
+			jQuery('.wpfFilterWrapper[data-filter-type="'+wpfEscAttr(filterType)+'"][data-get-attribute="'+wpfEscAttr(filterAttr)+'"]').each(function(){
 				var $this = jQuery(this),
 					filterType = $this.attr("data-filter-type");
 				if (filterType == 'wpfPrice' || filterType == 'wpfPriceRange') {
@@ -2215,13 +2276,13 @@ function wpfIsThriveEditor() {
 			if(key === 'wpf_min_price'){
 				key = 'wpf_min_price,wpf_max_price,tax';
 			}
-			var $elem = jQuery('.wpfFilterWrapper[data-get-attribute="'+key+'"]');
+			var $elem = jQuery('.wpfFilterWrapper[data-get-attribute="'+wpfEscAttr(key)+'"]');
 			if (!$elem.length && isRedirect) {
 				var parts = key.split('_'),
 					cnt = parts.length;
 				if (cnt > 2 && isNumber(parts[cnt-1])) {
 					parts.pop();
-					$elem = jQuery('.wpfFilterWrapper[data-get-attribute^="'+parts.join('_')+'"]');
+					$elem = jQuery('.wpfFilterWrapper[data-get-attribute^="'+wpfEscAttr(parts.join('_'))+'"]');
 					_thisObj.QStringWork(key, '', false, $elem.closest('.wpfMainWrapper'), 'remove');
 
 				}
@@ -2238,12 +2299,12 @@ function wpfIsThriveEditor() {
 
 				var html = '';
 				if(jQuery('.wpfSlugWrapper').length > 0){
-					if( !jQuery('.wpfSlugWrapper .wpfSlug[data-slug="'+$slug+'"]').length > 0 ) {
+					if( !jQuery('.wpfSlugWrapper .wpfSlug[data-slug="'+wpfEscAttr($slug)+'"]').length > 0 ) {
 						html += '<div class="wpfSlug" data-slug="'+wpfEscHtml($slug)+'" data-get-attribute="'+wpfEscHtml($getAttr)+'" data-filter-type="'+wpfEscHtml($filterType)+'"><div class="wpfSlugTitle">'+wpfEscHtml($label)+'</div><div class="wpfSlugDelete">x</div></div>';
 						jQuery('.wpfSlugWrapper').append(html);
 					}
 				}else{
-					if( !jQuery('.wpfSlugWrapper .wpfSlug[data-slug="'+$slug+'"]').length > 0 ) {
+					if( !jQuery('.wpfSlugWrapper .wpfSlug[data-slug="'+wpfEscAttr($slug)+'"]').length > 0 ) {
 						html += '<div class="wpfSlugWrapper">';
 						html += '<div class="wpfSlug" data-slug="'+wpfEscHtml($slug)+'" data-get-attribute="'+wpfEscHtml($getAttr)+'" data-filter-type="'+wpfEscHtml($filterType)+'"><div class="wpfSlugTitle">'+wpfEscHtml($label)+'</div><div class="wpfSlugDelete">x</div></div>';
 						html += '</div>';
@@ -2262,7 +2323,7 @@ function wpfIsThriveEditor() {
 	WpfFrontendPage.prototype.sendFiltersOptionsByAjax = (function ($filtersDataBackend, $queryVars, $filterSettings, $generalSettings, $woocommerceSettings, $shortcodeAttr) {
 		var _thisObj = this.$obj,
 			$wrapperSettings = [];
-		if ( window.wpfAdminPage ) {
+		if ( wpfIsAdminPage() ) {
 			return false;
 		}
 		_thisObj.currentAjaxJSLoaded = false;
@@ -2521,6 +2582,7 @@ function wpfIsThriveEditor() {
 			cache: false,
 			dataType: 'html',
 			success: function(data){
+				wpfTrustFromHtml(data);
 				var block = '',
 					foundContainer = false,
 					noProducts = false,
@@ -2690,6 +2752,7 @@ function wpfIsThriveEditor() {
 	});
 
 	WpfFrontendPage.prototype.afterAjaxFiltering = (function($wrapperSettings){
+		wpfDisarmForged();
 		var _thisObj = this.$obj;
 
 		//if changed min/max price and we have wpfPrice filter
@@ -2863,10 +2926,10 @@ function wpfIsThriveEditor() {
 						if (sliderCurBefore || sliderCurAfter) {
 							setTimeout(function()
 							{
-								$filter.find('span.irs-min:first').html(sliderCurBefore + sliderWrapper['result'].min_pretty + sliderCurAfter);
-								$filter.find('span.irs-max:first').html(sliderCurBefore + sliderWrapper['result'].max_pretty + sliderCurAfter);
-								$filter.find('span.irs-from:first').html(sliderCurBefore + sliderWrapper['result'].from_pretty + sliderCurAfter);
-								$filter.find('span.irs-to:first').html(sliderCurBefore + sliderWrapper['result'].to_pretty + sliderCurAfter);
+								$filter.find('span.irs-min:first').text(sliderCurBefore + sliderWrapper['result'].min_pretty + sliderCurAfter);
+								$filter.find('span.irs-max:first').text(sliderCurBefore + sliderWrapper['result'].max_pretty + sliderCurAfter);
+								$filter.find('span.irs-from:first').text(sliderCurBefore + sliderWrapper['result'].from_pretty + sliderCurAfter);
+								$filter.find('span.irs-to:first').text(sliderCurBefore + sliderWrapper['result'].to_pretty + sliderCurAfter);
 							}, 500);
 						}
 					}
@@ -2930,14 +2993,14 @@ function wpfIsThriveEditor() {
 
 			// If first entry with this name
 			if (typeof query_string[pair[0]] === "undefined") {
-				query_string[pair[0]] = decodeURIComponent(pair[1]);
+				query_string[pair[0]] = wpfSafeDecode(pair[1]);
 				// If second entry with this name
 			} else if (typeof query_string[pair[0]] === "string") {
-				var arr = [query_string[pair[0]], decodeURIComponent(pair[1])];
+				var arr = [query_string[pair[0]], wpfSafeDecode(pair[1])];
 				query_string[pair[0]] = arr;
 				// If third or later entry with this name
 			} else {
-				query_string[pair[0]].push(decodeURIComponent(pair[1]));
+				query_string[pair[0]].push(wpfSafeDecode(pair[1]));
 			}
 		}
 		return query_string;
@@ -3851,10 +3914,10 @@ function wpfIsThriveEditor() {
 		}
 	});
 
-	window.wpIinitialiseImmediately = typeof wpIinitialiseImmediately !== 'undefined' ? wpIinitialiseImmediately : 0;
+	window.wpIinitialiseImmediately = typeof wpIinitialiseImmediately !== 'undefined' && !wpfIsDomish(wpIinitialiseImmediately) ? wpIinitialiseImmediately : 0;
 	jQuery(document).ready(function () {
-		if (!window.wpfFrontendPage) window.wpfFrontendPage = new WpfFrontendPage();
-		if (typeof isElementorEditMode == 'undefined') {
+		if (!(window.wpfFrontendPage instanceof WpfFrontendPage)) window.wpfFrontendPage = new WpfFrontendPage();
+		if (typeof isElementorEditMode == 'undefined' || wpfIsDomish(isElementorEditMode)) {
 			window.wpfFrontendPage.init();
 		}
 	});
@@ -3944,7 +4007,7 @@ function wpfIsThriveEditor() {
 		if (jQuery('a.lmp_button').length > 0) {
 			document.addEventListener('wpfAjaxSuccess', function (event) {
 				if (!window.wpfDoNotLoadMore && typeof load_next_page == 'function') {
-					load_next_page(true, decodeURIComponent(location.href));
+					load_next_page(true, wpfSafeDecode(location.href));
 				}
 			});
 		}
@@ -4049,10 +4112,10 @@ function toggleClear() {
 
 //Get querystring value
 function getParameterByName(name, searchUrl) {
-	name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
+	name = String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 	var regex = new RegExp("[\\?&]" + name + "=([^&#]*)"),
 		results = regex.exec(searchUrl);
-	return results === null ? "" : decodeURIComponent(results[1]);//decodeURIComponent(results[1].replace(/\+/g, " "));
+	return results === null ? "" : wpfSafeDecode(results[1]);//wpfSafeDecode(results[1].replace(/\+/g, " "));
 }
 
 function getCurrentUrlPartsWpf() {
@@ -4069,7 +4132,7 @@ function changeUrl(filterSlug, filterValue, $wooPage, $filterWrapper) {
 
 	var curUrl = getCurrentUrlPartsWpf();
 	if(!$wooPage){
-		var searchUrl = decodeURIComponent(curUrl.search);
+		var searchUrl = wpfSafeDecode(curUrl.search);
 	}else{
 		if($filterWrapper.attr('data-hide-url')){
 			var searchUrl=$filterWrapper.attr('data-hide-url');
@@ -4157,7 +4220,7 @@ function removeQString(key, $wooPage, $filterWrapper) {
 		urlValue=decodeURI(curUrl.href);
 	$wooPage = (typeof $wooPage != 'undefined' ? $wooPage: false);
 	if(!$wooPage){
-		var searchUrl=decodeURIComponent(curUrl.search);
+		var searchUrl=wpfSafeDecode(curUrl.search);
 	}else{
 		if($filterWrapper.attr('data-hide-url')){
 			var searchUrl=decodeURI($filterWrapper.attr('data-hide-url'));
@@ -4176,7 +4239,7 @@ function removeQString(key, $wooPage, $filterWrapper) {
 		}
 	} else {
 		if(!$wooPage){
-			var searchUrl=decodeURIComponent(curUrl.search);
+			var searchUrl=wpfSafeDecode(curUrl.search);
 			urlValue=urlValue.replace(searchUrl,'');
 		}else{
 			var searchUrl=$filterWrapper.attr('data-hide-url');
@@ -4212,8 +4275,8 @@ jQuery.toQueryParams = function(str, separator) {
 			obj[a[i]] = '';
 			continue
 		}
-		var k = decodeURIComponent(a[i].substr(0,p)),
-			v = decodeURIComponent(a[i].substr(p+1)),
+		var k = wpfSafeDecode(a[i].substr(0,p)),
+			v = wpfSafeDecode(a[i].substr(p+1)),
 			bps = k.indexOf('[');
 		if (bps < 0) {
 			obj[k] = v
@@ -4536,6 +4599,6 @@ function wpfDoActionsAfterLoad (fid, isFound, requestData) {
 	}
 }
 
-if (window.wpIinitialiseImmediately && window.wpfFrontendPage) {
-	if (typeof isElementorEditMode == 'undefined') window.wpfFrontendPage.init();
+if (window.wpIinitialiseImmediately && window.wpfFrontendPage && typeof window.wpfFrontendPage.init === 'function') {
+	if (typeof isElementorEditMode == 'undefined' || wpfIsDomish(isElementorEditMode)) window.wpfFrontendPage.init();
 }

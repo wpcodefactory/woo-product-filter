@@ -296,7 +296,7 @@ This plugin may communicate with the following third-party services:
 
 == Changelog ==
 
-= 4.1.1 - 10/12/2026 =
+= 4.1.1 - 11/12/2026 =
 * Fix - Security - Hardening. Reported through Patchstack.
 
 = 4.1.0 - 09/12/2026 =

@@ -4,7 +4,10 @@
  */
 (function () {
 	'use strict';
-	var W = window.WPF4 = window.WPF4 || {};
+	// A plain object only: same-id elements in post content can make window.WPF4 a DOM collection.
+	var W = window.WPF4;
+	if (!W || W.constructor !== Object) { W = {}; }
+	window.WPF4 = W;
 
 	function formatNumber(n, decimals, dec, thou) {
 		var fixed = Number(n).toFixed(decimals);

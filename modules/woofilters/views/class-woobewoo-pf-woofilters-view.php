@@ -919,6 +919,8 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				// 4.0.1: the AJAX endpoint accepts the prefilter only with this signature.
 				( '' === $defaultQueryJs ? '' : '" data-default-query-sig="' . esc_attr( WooBeWoo_PF_Woofilters::defaultQuerySig( (int) explode( '_', $viewId )[0], $defaultQueryJs ) ) ) .
 				'" data-filter-settings="' . $filterSettings . '" ' . $noWooPageData . $proAttributes .
+				// 4.1.1: the storefront scripts act only on wrappers whose token the page lists (see root_token()).
+				( class_exists( 'WooBeWoo_PF_Frontend4' ) ? ' data-wpf-root="' . esc_attr( WooBeWoo_PF_Frontend4::root_token() ) . '"' : '' ) .
 				'>';
 
 		$html = WooBeWoo_PF_Dispatcher::applyFilters( 'addHtmlBeforeFilter', $html, $settings, $viewId );

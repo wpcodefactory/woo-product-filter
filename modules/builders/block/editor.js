@@ -82,7 +82,7 @@
 				} ),
 				el( Button, {
 					variant: 'secondary',
-					href: ( window.wpfBlockEditor && window.wpfBlockEditor.adminUrl ) || 'admin.php?page=woofilters-wpf',
+					href: 'admin.php?page=woofilters-wpf',
 					target: '_blank'
 				}, __( 'Open the filters screen', 'woo-product-filter' ) )
 			)

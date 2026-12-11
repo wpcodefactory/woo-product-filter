@@ -185,7 +185,10 @@
 				var key = Object.keys( L.segments ).filter( function ( k ) {
 					return L.segments[ k ] === hit;
 				} )[ 0 ];
-				var val = decodeURIComponent( seg.substr( hit.length + 1 ) );
+				var val = seg.substr( hit.length + 1 );
+				try {
+					val = decodeURIComponent( val );
+				} catch ( e ) { /* a malformed segment stays as typed */ }
 				params[ key ] = ( FIXED.indexOf( key ) !== -1 && [ 'category', 'tag', 'brand', 'author' ].indexOf( key ) === -1 ) ? val : val.split( ',' );
 			}
 		} );

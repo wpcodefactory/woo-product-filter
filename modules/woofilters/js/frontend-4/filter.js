@@ -6,7 +6,10 @@
  */
 (function () {
 	'use strict';
-	var W = window.WPF4 = window.WPF4 || {};
+	// A plain object only: same-id elements in post content can make window.WPF4 a DOM collection.
+	var W = window.WPF4;
+	if (!W || W.constructor !== Object) { W = {}; }
+	window.WPF4 = W;
 	var cfg = window.wpf4Config || {};
 	var I18N = cfg.i18n || {};
 	var EXTRA = { and: 'and', inStock: 'In stock only', starsUp: '%d stars and up', noOptions: 'Nothing left to pick here.', showLess: 'Show less', clear: 'Clear', moreCount: '%1$s (%2$s)' };
@@ -27,12 +30,12 @@
 	 */
 	W.clean = function (node) {
 		if (!node || node.nodeType !== 1) { return node; }
-		node.querySelectorAll('script').forEach(function (s) { s.remove(); });
+		node.querySelectorAll('script, meta, base, animate, set, animateMotion, animateTransform, handler').forEach(function (s) { s.remove(); });
 		[node].concat(Array.prototype.slice.call(node.querySelectorAll('*'))).forEach(function (el) {
 			for (var i = el.attributes.length - 1; i >= 0; i--) {
 				var a = el.attributes[i], name = a.name.toLowerCase();
 				var val = String(a.value).replace(/[\s\u0000-\u001f]+/g, '').toLowerCase();
-				if (name.indexOf('on') === 0 || (/^(href|src|action|formaction|xlink:href|srcdoc|data)$/.test(name) && (val.indexOf('javascript:') === 0 || name === 'srcdoc'))) {
+				if (name.indexOf('on') === 0 || name === 'srcdoc' || /^(javascript|vbscript):/.test(val)) {
 					el.removeAttribute(a.name);
 				}
 			}
@@ -46,12 +49,17 @@
 	 * roots it swaps in itself (wbw-preview.js).
 	 */
 	W.trusted = function (root) {
-		var tok = root.getAttribute('data-wpf4-root'), list = window.wpf4Roots;
+		var tok = Element.prototype.getAttribute.call(root, 'data-wpf4-root'), list = window.wpf4Roots;
 		return !!tok && Array.isArray(list) && list.indexOf(tok) >= 0;
 	};
 	W.t = function (key, a, b) {
 		var s = I18N[key] || EXTRA[key] || key;
-		return s.replace(/%1\$[sd]/g, a).replace(/%2\$[sd]/g, b).replace(/%[sd]/, a);
+		return s.replace(/%1\$[sd]/g, function () { return a; }).replace(/%2\$[sd]/g, function () { return b; }).replace(/%[sd]/, function () { return a; });
+	};
+	// Same as W.t for HTML: the translated text is escaped, the arguments are HTML the caller already escaped.
+	W.tHtml = function (key, a, b) {
+		var s = W.esc(I18N[key] || EXTRA[key] || key);
+		return s.replace(/%1\$[sd]/g, function () { return a; }).replace(/%2\$[sd]/g, function () { return b; }).replace(/%[sd]/, function () { return a; });
 	};
 	W.esc = function (s) {
 		return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -1366,8 +1374,8 @@
 		var saved = this.remembered();
 		if (!saved || !saved.labels || !saved.labels.length || !saved.params || this.pickedCount() > 0) { btn.hidden = true; return; }
 		var names = saved.labels.map(function (l) { return '<b>' + W.esc(l) + '</b>'; });
-		var list = names.length > 1 ? names.slice(0, -1).join(', ') + ' ' + W.t('and') + ' ' + names[names.length - 1] : names[0];
-		btn.querySelector('[data-wpf4-remember-text]').innerHTML = W.t('remembered', list) + ' <b>' + W.esc(W.t('useAgain')) + '</b>';
+		var list = names.length > 1 ? names.slice(0, -1).join(', ') + ' ' + W.esc(W.t('and')) + ' ' + names[names.length - 1] : names[0];
+		btn.querySelector('[data-wpf4-remember-text]').innerHTML = W.tHtml('remembered', list) + ' <b>' + W.esc(W.t('useAgain')) + '</b>';
 		btn.hidden = false;
 		btn.addEventListener('click', function () {
 			btn.hidden = true;
@@ -1406,7 +1414,9 @@
 	function boot() {
 		document.querySelectorAll('[data-wpf4]').forEach(function (root) {
 			// 4.1.1: only roots the plugin printed (W.trusted); a [data-wpf4] element from post content is left alone.
-			if (!root.wpf4 && W.trusted(root)) { root.wpf4 = new Filter(root); }
+			try {
+				if (!root.wpf4 && W.trusted(root)) { root.wpf4 = new Filter(root); }
+			} catch (e) { /* keep starting the other roots */ }
 		});
 		hideShopSort();
 	}

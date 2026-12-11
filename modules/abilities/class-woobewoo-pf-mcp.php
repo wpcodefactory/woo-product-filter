@@ -423,7 +423,7 @@ class WooBeWoo_PF_MCP {
 		$key    = '' !== $key ? $key : 'product-filter';
 		$url    = self::url();
 		$config = wp_json_encode( array( 'mcpServers' => array( $key => array( 'url' => $url ) ) ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
-		$uid    = 'wpf-mcp-' . wp_unique_id();
+		$uid    = 'wpf-mcp-' . wp_generate_password( 12, false ); // not guessable: post content cannot plant this button
 		$css    = '.wpf-mcp-connect{border:1px solid #d9d9e3;border-radius:8px;padding:16px 18px;margin:16px 0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fafafc;color:#1e1e2a;max-width:720px}'
 			. '.wpf-mcp-connect h4{margin:0 0 8px;font-size:16px}'
 			. '.wpf-mcp-connect p{margin:0 0 10px}'

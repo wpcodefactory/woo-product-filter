@@ -408,7 +408,7 @@ var wpfMultySelectedTraslate = typeof wpfMultySelectedTraslate !== 'undefined' ?
                 // optgroup
                 if( thisOption.hasOwnProperty('options') ) {
                     container.addClass('optgroup');
-                    container.append('<span class="label">'+ thisOption.label +'</span>');
+                    container.append($('<span class="label"></span>').text(thisOption.label));
                     container.find('> .label').css({
                         clear: 'both'
                     });

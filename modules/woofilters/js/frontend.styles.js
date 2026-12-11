@@ -52,6 +52,9 @@
 	}
 
 	function run() {
+		if ( typeof window.wpfDisarmForged === 'function' ) {
+			window.wpfDisarmForged();
+		}
 		Array.prototype.forEach.call( document.querySelectorAll( '.wpfMainWrapper' ), decorate );
 	}
 

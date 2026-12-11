@@ -11,7 +11,7 @@
  */
 (function () {
 	'use strict';
-	var W = window.WPF4;
+	var W = window.WPF4 && window.WPF4.constructor === Object ? window.WPF4 : null;
 	if (!W) { return; }
 
 	function containers(filter) {

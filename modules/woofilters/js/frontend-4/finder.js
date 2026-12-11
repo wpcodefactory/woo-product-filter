@@ -4,7 +4,10 @@
  */
 (function () {
 	'use strict';
-	var W = window.WPF4 = window.WPF4 || {};
+	// A plain object only: same-id elements in post content can make window.WPF4 a DOM collection.
+	var W = window.WPF4;
+	if (!W || W.constructor !== Object) { W = {}; }
+	window.WPF4 = W;
 
 	var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

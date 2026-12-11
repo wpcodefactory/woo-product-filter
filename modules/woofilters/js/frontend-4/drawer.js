@@ -5,7 +5,10 @@
  */
 (function () {
 	'use strict';
-	var W = window.WPF4 = window.WPF4 || {};
+	// A plain object only: same-id elements in post content can make window.WPF4 a DOM collection.
+	var W = window.WPF4;
+	if (!W || W.constructor !== Object) { W = {}; }
+	window.WPF4 = W;
 
 	var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
@@ -140,8 +143,8 @@
 		}
 		var text = this.remember.querySelector('[data-wpf4-remember-text]');
 		var names = saved.labels.map(function (l) { return '<b>' + W.esc(l) + '</b>'; });
-		var list = names.length > 1 ? names.slice(0, -1).join(', ') + ' ' + W.t('and') + ' ' + names[names.length - 1] : names[0];
-		text.innerHTML = W.t('remembered', list) + ' <b>' + W.esc(W.t('useAgain')) + '</b>';
+		var list = names.length > 1 ? names.slice(0, -1).join(', ') + ' ' + W.esc(W.t('and')) + ' ' + names[names.length - 1] : names[0];
+		text.innerHTML = (W.tHtml ? W.tHtml('remembered', list) : W.esc(W.t('remembered', list))) + ' <b>' + W.esc(W.t('useAgain')) + '</b>';
 		this.remember.hidden = false;
 	};
 

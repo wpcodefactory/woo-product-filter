@@ -413,6 +413,9 @@
 	};
 
 	function init() {
+		if ( typeof window.wpfDisarmForged === 'function' ) {
+			window.wpfDisarmForged();
+		}
 		Array.prototype.forEach.call( document.querySelectorAll( '.wpfMainWrapper' ), function ( wrapper ) {
 			if ( wrapper.getAttribute( 'data-wpf-drawer' ) === '1' ) {
 				return;

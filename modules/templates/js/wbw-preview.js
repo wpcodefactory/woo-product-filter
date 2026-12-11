@@ -42,9 +42,10 @@
 		// wpfPreviewUpdated.
 		function trust( d, el ) {
 			var w = d.defaultView, list = Array.isArray( w.wpf4Roots ) ? w.wpf4Roots : ( w.wpf4Roots = [] );
-			var roots = el.matches && el.matches( '[data-wpf4-root]' ) ? [ el ] : [];
-			roots = roots.concat( Array.prototype.slice.call( el.querySelectorAll( '[data-wpf4-root]' ) ) );
-			roots.forEach( function ( r ) { var t = r.getAttribute( 'data-wpf4-root' ); if ( t && list.indexOf( t ) < 0 ) { list.push( t ); } } );
+			var sel = '[data-wpf4-root], [data-wpf-root]';
+			var roots = el.matches && el.matches( sel ) ? [ el ] : [];
+			roots = roots.concat( Array.prototype.slice.call( el.querySelectorAll( sel ) ) );
+			roots.forEach( function ( r ) { var t = r.getAttribute( 'data-wpf4-root' ) || r.getAttribute( 'data-wpf-root' ); if ( t && list.indexOf( t ) < 0 ) { list.push( t ); } } );
 		}
 		var MAX_ZOOM = 1.6, PAD = 20, CARDS = 1.5;
 		var view = { scale: 1, x: 0 };

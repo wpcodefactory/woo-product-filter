@@ -10,7 +10,10 @@
  */
 (function () {
 	'use strict';
-	var W = window.WPF4 = window.WPF4 || {};
+	// A plain object only: same-id elements in post content can make window.WPF4 a DOM collection.
+	var W = window.WPF4;
+	if (!W || W.constructor !== Object) { W = {}; }
+	window.WPF4 = W;
 	var C = {};
 
 	/** Rules of a filter: key => { parent, min, single }. */
@@ -240,7 +243,7 @@
 	}
 
 	W.conditions = C;
-	window.wpf4 = window.wpf4 || {};
+	if (!window.wpf4 || window.wpf4.constructor !== Object) { window.wpf4 = {}; }
 	window.wpf4.conditions = C;
 
 	// filter.js booted before this file ran: evaluate the filters already on the page.

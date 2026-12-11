@@ -1736,6 +1736,9 @@ class WooBeWoo_PF_Frontend4 {
 		$js = 'var wpf4Roots = (Array.isArray(window.wpf4Roots) ? window.wpf4Roots : []).concat(' . wp_json_encode( array_values( self::$rootTokens ) ) . ');';
 		if ( wp_script_is( 'woobewoo-pf-frontend-4', 'enqueued' ) && ! wp_script_is( 'woobewoo-pf-frontend-4', 'done' ) ) {
 			wp_add_inline_script( 'woobewoo-pf-frontend-4', $js, 'before' );
+		} elseif ( wp_script_is( 'woobewoo-pf-frontend-filters', 'enqueued' ) && ! wp_script_is( 'woobewoo-pf-frontend-filters', 'done' ) ) {
+			// 4.1.1: classic filters, script still to print (the "start immediately" option runs it at once).
+			wp_add_inline_script( 'woobewoo-pf-frontend-filters', $js, 'before' );
 		} else {
 			wp_print_inline_script_tag( $js );
 		}
