@@ -103,6 +103,10 @@
 .wpf4.wpf4 .wpf4-drawerBtn[hidden] {
 	display: none !important;
 }
+/* 4.1.2: a block with too few choices stays hidden even if another script clears its hidden attribute. */
+.wpf4.wpf4 .wpf4__block.is-few {
+	display: none !important;
+}
 .wpf4__icon {
 	width: 24px;
 	height: 24px;

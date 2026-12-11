@@ -960,6 +960,25 @@
 		}
 	};
 
+	// 4.1.2: a terms block with data-hide-few="N" ("Hide this block when it has one choice": 1; "Hide empty choices": 0)
+	// hides while it has N usable choices or fewer (a count above 0, or picked) and nothing in it is picked.
+	Filter.prototype.fewCheck = function (block) {
+		var limit = block.getAttribute('data-hide-few');
+		if (limit === null) { return; }
+		limit = parseInt(limit, 10) || 0;
+		var box = block.querySelector('[data-wpf4-options]:not([data-mobile])') || block;
+		var usable = 0, picked = false;
+		box.querySelectorAll('input[data-wpf4-control], select[data-wpf4-control] option').forEach(function (c) {
+			if (c.value === '' || c.dataset.range === '1') { return; }
+			var on = c.tagName === 'OPTION' ? c.selected : c.checked;
+			if (on) { picked = true; }
+			if (on || (parseInt(c.dataset.count, 10) || 0) > 0) { usable++; }
+		});
+		var few = !picked && usable <= limit;
+		block.classList.toggle('is-few', few);
+		if (few) { block.hidden = true; } else if (!block.classList.contains('is-cond-hidden')) { block.hidden = false; }
+	};
+
 	Filter.prototype.applyFacets = function (facets) {
 		var self = this;
 		this.root.querySelectorAll('[data-wpf4-block]').forEach(function (block) {
@@ -992,6 +1011,7 @@
 					if (opt.dataset.label) { opt.textContent = opt.dataset.label + (opt.dataset.count !== undefined ? ' (' + n + ')' : ''); }
 					opt.dataset.count = n;
 				});
+				self.fewCheck(block);
 			}
 			if (f.kind === 'price' || f.kind === 'meta') {
 				self.sliders.forEach(function (s) {

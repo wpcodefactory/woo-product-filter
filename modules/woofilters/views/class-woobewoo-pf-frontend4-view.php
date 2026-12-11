@@ -28,6 +28,8 @@ class WooBeWoo_PF_Frontend4_View {
 	/** 4.1.1: random per-render token printed on the root (WooBeWoo_PF_Frontend4::root_token()). */
 	private $token  = '';
 	private $n      = 0;
+	// 4.1.2: per block key, the usable choices (a count above 0, or picked) and whether one is picked; see block().
+	private $few    = array();
 
 	/**
 	 * Read-only access for block renderers (WooBeWoo_PF_Blocks `render` callbacks): $view->engine, $view->query,
@@ -355,7 +357,20 @@ class WooBeWoo_PF_Frontend4_View {
 				$extra .= ' data-' . esc_attr( $name ) . '="' . esc_attr( (string) $value ) . '"';
 			}
 		}
-		$h  = '<fieldset class="wpf4__block wpf4__block--' . esc_attr( $b['display'] ) . ' wpf4__block--' . esc_attr( $b['kind'] ) . ( $collapsed ? ' is-collapsed' : '' ) . '" id="' . esc_attr( $blockId ) . '" data-wpf4-block data-key="' . esc_attr( $b['key'] ) . '" data-kind="' . esc_attr( $b['kind'] ) . '" data-logic="' . esc_attr( $b['logic'] ) . '" data-display="' . esc_attr( $b['display'] ) . '"' . ( $mobileDisplay ? ' data-display-mobile="' . esc_attr( $mobileDisplay ) . '"' : '' ) . ( $b['uniqId'] ? ' data-uniq="' . esc_attr( $b['uniqId'] ) . '"' : '' ) . ( $b['taxonomy'] ? ' data-taxonomy="' . esc_attr( $b['taxonomy'] ) . '"' : '' ) . $extra . '>';
+		// 4.1.2: "Hide this block when it has one choice" (3.x f_hide_by_single, attribute blocks) and, with "Hide empty
+		// choices" on, a terms block with no choice left: hidden while nothing in it is picked. The body is drawn first
+		// so the count is known; the script checks again after every recount (data-hide-few = the most usable choices
+		// a hidden block may have).
+		$body = $this->options( $b, $b['display'], false ) . ( $mobileDisplay ? $this->options( $b, $mobileDisplay, true ) : '' );
+		$few  = false;
+		if ( 'terms' === $b['kind'] ) {
+			$limit = WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_by_single' ) ? 1 : ( WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_empty' ) ? 0 : -1 );
+			if ( $limit >= 0 ) {
+				$extra .= ' data-hide-few="' . $limit . '"';
+				$few    = isset( $this->few[ $b['key'] ] ) && ! $this->few[ $b['key'] ]['picked'] && $this->few[ $b['key'] ]['usable'] <= $limit;
+			}
+		}
+		$h  = '<fieldset class="wpf4__block wpf4__block--' . esc_attr( $b['display'] ) . ' wpf4__block--' . esc_attr( $b['kind'] ) . ( $collapsed ? ' is-collapsed' : '' ) . ( $few ? ' is-few' : '' ) . '" id="' . esc_attr( $blockId ) . '" data-wpf4-block data-key="' . esc_attr( $b['key'] ) . '" data-kind="' . esc_attr( $b['kind'] ) . '" data-logic="' . esc_attr( $b['logic'] ) . '" data-display="' . esc_attr( $b['display'] ) . '"' . ( $mobileDisplay ? ' data-display-mobile="' . esc_attr( $mobileDisplay ) . '"' : '' ) . ( $b['uniqId'] ? ' data-uniq="' . esc_attr( $b['uniqId'] ) . '"' : '' ) . ( $b['taxonomy'] ? ' data-taxonomy="' . esc_attr( $b['taxonomy'] ) . '"' : '' ) . $extra . ( $few ? ' hidden' : '' ) . '>';
 		$hint = $this->legend_hint( $b );
 		// Title and chevron share one line: the fold button lives inside the legend, pinned to the right edge.
 		$h   .= '<legend class="wpf4__legend' . ( $showTitle ? '' : ' wpf4__sr' ) . '"><span class="wpf4__legendText">' . esc_html( $b['title'] ) . '</span><span class="wpf4__hint" data-wpf4-hint>' . ( $hint ? ' · ' . esc_html( $hint ) : '' ) . '</span>';
@@ -365,10 +380,7 @@ class WooBeWoo_PF_Frontend4_View {
 		}
 		$h .= '</legend>';
 		$h .= '<div class="wpf4__body" id="' . esc_attr( $blockId ) . '-body"' . ( $collapsed ? ' hidden' : '' ) . '>';
-		$h .= $this->options( $b, $b['display'], false );
-		if ( $mobileDisplay ) {
-			$h .= $this->options( $b, $mobileDisplay, true );
-		}
+		$h .= $body;
 		$h .= '</div></fieldset>';
 		return $h;
 	}
@@ -605,6 +617,15 @@ class WooBeWoo_PF_Frontend4_View {
 				}
 			}
 			$opts[] = $opt;
+		}
+		if ( ! $mobile && isset( $this->facets[ $b['key'] ]['counts'] ) ) {
+			$usable = 0;
+			$picked = false;
+			foreach ( $opts as $o ) {
+				$picked  = $picked || $o['checked'];
+				$usable += ( $o['checked'] || $o['count'] > 0 ) ? 1 : 0;
+			}
+			$this->few[ $b['key'] ] = array( 'usable' => $usable, 'picked' => $picked );
 		}
 		if ( $b['hierarchical'] && ! $hideKids && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_multi_collapsible' ) ) {
 			$opts = $this->fold_tree( $opts, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_collapse_level' ) );

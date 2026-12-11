@@ -55,7 +55,7 @@
 	};
 
 	Bar.prototype.isHidden = function (b) {
-		return !!b.hidden || b.classList.contains('is-cond-hidden') || b.getAttribute('data-cond-hidden') === '1';
+		return !!b.hidden || b.classList.contains('is-few') || b.classList.contains('is-cond-hidden') || b.getAttribute('data-cond-hidden') === '1';
 	};
 
 	Bar.prototype.titleOf = function (b) {
