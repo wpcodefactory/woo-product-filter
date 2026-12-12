@@ -128,6 +128,10 @@
 .wbw-mid .wbw-row--multi > .wbw-row__text { flex: none; }
 .wbw-mid .wbw-select-list__count { margin-left: 6px; padding: 2px 8px; border-radius: var(--wbw-r-pill); background: var(--wbw-paper); color: var(--wbw-ink-2); font-size: 12px; font-weight: 600; vertical-align: 2px; white-space: nowrap; }
 .wbw-mid .wbw-select-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+/* 4.1.2: "Choices it shows" picker on Tag, Category and Brand blocks. */
+.wbw-mid .wbw-terms__find { display: block; width: 100%; margin: 0 0 8px; }
+.wbw-mid .wbw-terms__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 320px; overflow: auto; padding: 2px; margin-bottom: 8px; }
+.wbw-mid .wbw-terms__item[hidden] { display: none; }
 .wbw-mid .wbw-select-list__item { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; box-sizing: border-box; border-radius: 12px; background: var(--wbw-paper); box-shadow: inset 0 0 0 1px var(--wbw-hairline); color: var(--wbw-ink-2); font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; transition: background .15s, box-shadow .15s, color .15s; }
 .wbw-mid .wbw-select-list__item:hover { background: var(--wbw-chip); }
 .wbw-mid .wbw-select-list__item input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }

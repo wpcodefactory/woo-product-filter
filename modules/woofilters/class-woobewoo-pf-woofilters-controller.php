@@ -1009,6 +1009,60 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 	 *
 	 * @version 3.4.0
 	 */
+	/**
+	 * 4.1.2: the builder's "Only these choices" picker: id, name (with the parent path) and product count of every
+	 * term of one product taxonomy, so owners pick by name, not by id.
+	 *
+	 * @since 4.1.2
+	 */
+	public function woobewoo_pf_builder_terms() {
+		WooBeWoo_PF_Req::verifyRequest();
+		$res      = new WooBeWoo_PF_Response();
+		$taxonomy = sanitize_key( (string) WooBeWoo_PF_Req::getVar( 'taxonomy' ) );
+		if ( ! in_array( $taxonomy, array( 'product_cat', 'product_tag', 'product_brand', 'pwb-brand' ), true ) || ! taxonomy_exists( $taxonomy ) ) {
+			$res->pushError( __( 'Unknown list.', 'woo-product-filter' ) );
+			return $res->ajaxExec();
+		}
+		$terms = get_terms(
+			array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'number'     => 3000,
+				'orderby'    => 'name',
+			)
+		);
+		$out = array();
+		if ( ! is_wp_error( $terms ) ) {
+			$names   = array();
+			$parents = array();
+			foreach ( $terms as $t ) {
+				$names[ $t->term_id ]   = $t->name;
+				$parents[ $t->term_id ] = (int) $t->parent;
+			}
+			foreach ( $terms as $t ) {
+				$path = array( $t->name );
+				$up   = (int) $t->parent;
+				for ( $i = 0; $up && $i < 5 && isset( $names[ $up ] ); $i++ ) {
+					array_unshift( $path, $names[ $up ] );
+					$up = $parents[ $up ];
+				}
+				$out[] = array(
+					'id'    => (int) $t->term_id,
+					'name'  => html_entity_decode( implode( ' › ', $path ), ENT_QUOTES, 'UTF-8' ),
+					'count' => (int) $t->count,
+				);
+			}
+			usort(
+				$out,
+				function ( $a, $b ) {
+					return strnatcasecmp( $a['name'], $b['name'] );
+				}
+			);
+		}
+		$res->addData( 'terms', $out );
+		return $res->ajaxExec();
+	}
+
 	public function woobewoo_pf_get_taxonomy_terms() {
 		WooBeWoo_PF_Req::verifyRequest(); // 4.0.0: nonce + manage_options on every admin AJAX handler.
 		$res   = new WooBeWoo_PF_Response();
@@ -1824,6 +1878,9 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 					WPF_ADMIN,
 				),
 				'woobewoo_pf_get_taxonomy_terms'  => array(
+					WPF_ADMIN,
+				),
+				'woobewoo_pf_builder_terms'       => array(
 					WPF_ADMIN,
 				),
 				'woobewoo_pf_filters_frontend'    => array(

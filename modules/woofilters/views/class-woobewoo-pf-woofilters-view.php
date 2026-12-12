@@ -339,6 +339,8 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				'offGroup4'           => __( 'Only for the New 4.0 engine', 'woo-product-filter' ),
 				'offGroup4Help'       => __( 'These do nothing while this filter runs Classic. Pick New 4.0 at the top of this page to use them.', 'woo-product-filter' ),
 				'addedTip'            => __( 'Already in this filter. Click it in the list above to change it.', 'woo-product-filter' ),
+				'addAgain'            => __( 'Add another', 'woo-product-filter' ),
+				'addAgainTip'         => __( 'Add another one, then tick the choices each block shows.', 'woo-product-filter' ),
 				'proTip'              => __( 'This block comes with Pro. Click to see what Pro adds.', 'woo-product-filter' ),
 				/* translators: 1: number of ticked choices, 2: number of choices */
 				'pickedOf'            => __( '%1$s of %2$s on', 'woo-product-filter' ),

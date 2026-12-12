@@ -436,6 +436,10 @@
 			case 'wpfTags':
 			case 'wpfBrand':
 			case 'wpfPerfectBrand':
+				n = ( ! forCard && settings ) ? pickedTerms( { settings: settings } ).length : 0; // 4.1.2: "Choices it shows"
+				if ( n ) {
+					return countWord( n );
+				}
 				n = taxCount( TAX[ id ], null );
 				return n === null ? 'list' : countWord( n );
 			case 'wpfPrice':
@@ -547,7 +551,12 @@
 			proHtmlCards.push( { id: 'prohtml_' + i, add: block, label: ( el.textContent || '' ).trim(), icon: svg ? svg.outerHTML : '', group: group, spec: spec, preset: preset, proxy: i, pro: false } );
 		} );
 	}
+	/* 4.1.2: a shop may run several Tag, Category or Brand blocks (one for colors, one for brands); the engine keys them tag, tag-2... */
+	var TERM_TAX = { wpfTags: 'product_tag', wpfCategory: 'product_cat', wpfBrand: 'product_brand', wpfPerfectBrand: 'pwb-brand' };
 	function isAdded( card ) {
+		if ( TERM_TAX[ card.add ] && ! card.preset ) {
+			return false;
+		}
 		if ( card.attr ) {
 			return state.order.some( function ( b ) {
 				return b.id === 'wpfAttribute' && String( b.settings.f_list ) === String( card.attr );
@@ -572,7 +581,10 @@
 		if ( c.pro ) {
 			return '<a class="wbw-pic wbw-pic--pro" href="' + esc( c.href || D.upgradeUrl ) + '"' + proAttrs( 'block_' + c.add, c.label, P ? P.i18n.blockText : '' ) + ' data-wbw-tip="' + esc( T.proTip || '' ) + '" data-search="' + search + '">' + iconHtml( c.add, c.icon ) + '<span class="wbw-pic__name">' + esc( c.label ) + proPill() + '</span><span class="wbw-pic__spec">' + esc( c.spec || '' ) + '</span></a>';
 		}
-		return '<button type="button" class="wbw-pic' + ( added ? ' is-added' : '' ) + '" data-add="' + esc( c.add ) + '"' + ( c.attr ? ' data-attr="' + esc( c.attr ) + '"' : '' ) + ( typeof c.proxy !== 'undefined' ? ' data-proxy="' + c.proxy + '"' : '' ) + ( added ? ' aria-disabled="true" data-wbw-tip="' + esc( T.addedTip || '' ) + '"' : '' ) + ' data-search="' + search + '">' + iconHtml( c.attr ? 'wpfAttribute' : c.add, c.icon ) + '<span class="wbw-pic__name">' + esc( c.label ) + '</span><span class="wbw-pic__spec">' + esc( added ? 'Added' : ( c.spec || '' ) ) + '</span></button>';
+		var again = ! added && TERM_TAX[ c.add ] && state.order.some( function ( b ) {
+			return b.id === c.add;
+		} );
+		return '<button type="button" class="wbw-pic' + ( added ? ' is-added' : '' ) + '" data-add="' + esc( c.add ) + '"' + ( c.attr ? ' data-attr="' + esc( c.attr ) + '"' : '' ) + ( typeof c.proxy !== 'undefined' ? ' data-proxy="' + c.proxy + '"' : '' ) + ( added ? ' aria-disabled="true" data-wbw-tip="' + esc( T.addedTip || '' ) + '"' : '' ) + ( again ? ' data-wbw-tip="' + esc( T.addAgainTip || 'Add another one, then tick the choices each block shows.' ) + '"' : '' ) + ' data-search="' + search + '">' + iconHtml( c.attr ? 'wpfAttribute' : c.add, c.icon ) + '<span class="wbw-pic__name">' + esc( c.label ) + '</span><span class="wbw-pic__spec">' + esc( added ? 'Added' : ( again ? ( T.addAgain || 'Add another' ) : ( c.spec || '' ) ) ) + '</span></button>';
 	}
 	function groupHtml( key, kicker, cards, extra ) {
 		if ( ! cards.length ) {
@@ -888,6 +900,54 @@
 		return true;
 	}
 
+	/* 4.1.2: "Choices it shows": the block's "Only these choices" (f_mlist, 3.x f_mlist[]) picked by name, not by id. */
+	var termCache = {};
+	function pickedTerms( b ) {
+		var v = b.settings[ 'f_mlist[]' ] || b.settings.f_mlist || '';
+		return String( Array.isArray( v ) ? v.join( ',' ) : v ).split( ',' ).map( function ( x ) {
+			return x.trim();
+		} ).filter( Boolean );
+	}
+	function termsHelp( n ) {
+		return n ? ( n === 1 ? 'Only the ticked choice.' : 'Only the ' + n + ' ticked choices.' ) : 'All of them. Tick some to show only those, for example one tag block for colors and one for brands.';
+	}
+	function termsPickerHtml( b ) {
+		var tax = TERM_TAX[ b.id ], picked = pickedTerms( b ), list = termCache[ tax ], box;
+		if ( ! list ) {
+			box = '<p class="wbw-muted">Loading the list…</p>';
+			if ( list !== false ) {
+				termCache[ tax ] = false;
+				var body = new FormData();
+				body.append( 'taxonomy', tax );
+				post( 'woofilters', 'woobewoo_pf_builder_terms', body ).then( function ( res ) {
+					termCache[ tax ] = ( res && res.data && Array.isArray( res.data.terms ) ) ? res.data.terms : [];
+					var cur = selectedBlock();
+					if ( cur && TERM_TAX[ cur.id ] === tax ) {
+						render();
+					}
+				} ).catch( function () {
+					termCache[ tax ] = [];
+				} );
+			}
+		} else if ( ! list.length ) {
+			box = '<p class="wbw-muted">Nothing in this list yet.</p>';
+		} else {
+			box = ( list.length > 8 ? '<input type="search" class="wbw-input wbw-terms__find" data-terms-find="1" placeholder="Find by name" aria-label="Find by name">' : '' ) + '<div class="wbw-terms__list" role="group" aria-label="Choices it shows">';
+			list.forEach( function ( t ) {
+				var on = picked.indexOf( String( t.id ) ) >= 0;
+				box += '<label class="wbw-select-list__item wbw-terms__item' + ( on ? ' is-on' : '' ) + '" data-name="' + esc( String( t.name ).toLowerCase() ) + '"><input type="checkbox" value="' + esc( t.id ) + '"' + ( on ? ' checked' : '' ) + ' data-terms-pick="1"><span class="wbw-select-list__box" aria-hidden="true"></span><span class="wbw-select-list__name">' + esc( t.name ) + ' <span class="wbw-muted">' + esc( num( t.count ) ) + '</span></span></label>';
+			} );
+			box += '</div>' + ( picked.length ? '<button type="button" class="wbw-btn wbw-btn--xs" data-terms-clear="1">Show all again</button>' : '' );
+		}
+		return '<div class="wbw-row wbw-row--multi wbw-row--terms"><div class="wbw-row__text"><p class="wbw-row__title">Choices it shows</p><p class="wbw-row__help" data-terms-help="1">' + esc( termsHelp( picked.length ) ) + '</p></div><div class="wbw-terms">' + box + '</div></div>';
+	}
+	function setPickedTerms( b, ids ) {
+		var v = ids.join( ',' );
+		b.settings.f_mlist = v;
+		b.settings[ 'f_mlist[]' ] = v; // both engines read it; a 3.x value must not win over the new pick
+		touch( true );
+	}
+
 	function renderBlockPanel( b ) {
 		var html = '', shown = {}, cur = currentDisplayType( b ), isOff = ( b.settings.f_enable === false || b.settings.f_enable === '' );
 		// 4.1.0: "Switch off" and "Remove" sit on the card header, not inside Advanced.
@@ -908,6 +968,11 @@
 				html += controlHtml( c, 'block', b.settings );
 			}
 		} );
+		if ( TERM_TAX[ b.id ] ) {
+			shown[ 'f_mlist' ] = true;
+			shown[ 'f_mlist[]' ] = true;
+			html += termsPickerHtml( b );
+		}
 		html += '</div>';
 
 		var types = S.displayFor[ b.id ] || [ 'list', 'chips', 'dropdown' ];
@@ -986,8 +1051,39 @@
 
 	/* ---------------------------------------------------------------- events: middle */
 
+	mid.addEventListener( 'change', function ( e ) {
+		var t = e.target, b = selectedBlock();
+		if ( ! b || ! t.hasAttribute || ! t.hasAttribute( 'data-terms-pick' ) ) {
+			return;
+		}
+		var ids = Array.prototype.map.call( mid.querySelectorAll( '[data-terms-pick]:checked' ), function ( x ) {
+			return x.value;
+		} );
+		t.closest( 'label' ).classList.toggle( 'is-on', t.checked );
+		setPickedTerms( b, ids );
+		renderList();
+		var help = mid.querySelector( '[data-terms-help]' );
+		if ( help ) {
+			help.textContent = termsHelp( ids.length );
+		}
+	} );
+	mid.addEventListener( 'input', function ( e ) {
+		if ( ! e.target.hasAttribute || ! e.target.hasAttribute( 'data-terms-find' ) ) {
+			return;
+		}
+		var q = e.target.value.trim().toLowerCase();
+		Array.prototype.forEach.call( mid.querySelectorAll( '.wbw-terms__item' ), function ( el ) {
+			el.hidden = !! q && el.getAttribute( 'data-name' ).indexOf( q ) < 0;
+		} );
+	} );
 	mid.addEventListener( 'click', function ( e ) {
 		var b = selectedBlock(), t;
+		t = e.target.closest( '[data-terms-clear]' );
+		if ( t && b ) {
+			setPickedTerms( b, [] );
+			render();
+			return;
+		}
 		t = e.target.closest( '.wbw-toggle[data-type="switch"]' );
 		if ( t ) {
 			var on = t.getAttribute( 'aria-checked' ) !== 'true', obj = t.getAttribute( 'data-scope' ) === 'block' ? b.settings : state.main;
@@ -1304,6 +1400,14 @@
 			} );
 		}
 		applyDisplayType( b, ( S.displayFor[ id ] || [ 'list' ] )[ 0 ] );
+		if ( TERM_TAX[ id ] && ! b.settings.f_title ) {
+			var same = state.order.filter( function ( o ) {
+				return o.id === id;
+			} ).length;
+			if ( same ) {
+				b.settings.f_title = blockName( b ) + ' ' + ( same + 1 );
+			}
+		}
 		if ( id === 'wpfPrice' ) {
 			b.settings.f_frontend_type = '';
 		}
