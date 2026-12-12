@@ -92,7 +92,9 @@
 .wbw-pic__name { font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
 .wbw-pic__spec { font-size: 11px; font-weight: 400; color: var(--wbw-ink-3); }
 /* Children dimmed, not the card: the hover tooltip ([data-wbw-tip]) stays fully readable. */
-.wbw-pic--pro > *, .wbw-pic.is-added > * { opacity: .55; }
+.wbw-pic.is-added > * { opacity: .55; }
+/* 4.1.2: Pro cards are not dimmed; a yellow outline and a "Pro" pill say what they are. */
+.wbw-pic--pro { box-shadow: inset 0 0 0 2px #F5B82E; }
 .wbw-pic.is-added { cursor: default; }
 .wbw-pic.is-added:hover { background: var(--wbw-card); }
 .wbw a.wbw-pic--pro:hover { color: var(--wbw-ink); }
@@ -218,3 +220,23 @@
 /* 4.1.0: block card header with its Switch off / Remove buttons */
 .wbw-mid .wbw-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .wbw-mid .wbw-block-head__actions { display: flex; gap: 6px; flex: none; padding-top: 2px; }
+
+/* 4.1.2: Pro moments in the builder (Free only): Pro pill, locked looks, locked rows, the Pro dialog. */
+.wbw-pro-pill { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #F5B82E; color: #171509; font-size: 10px; font-weight: 700; line-height: 1.6; vertical-align: middle; }
+.wbw .wbw-pic-btn--pro { box-shadow: inset 0 0 0 2px #F5B82E; }
+.wbw-card--pro { box-shadow: inset 0 0 0 2px #F5B82E; }
+.wbw-pro-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--wbw-line, #ece9df); background: none; text-align: left; font: inherit; color: var(--wbw-ink); cursor: pointer; }
+.wbw-pro-row:first-of-type { border-top: 0; }
+.wbw-pro-row:hover .wbw-pro-row__title { text-decoration: underline; }
+.wbw-pro-row__text { flex: 1 1 auto; min-width: 0; }
+.wbw-pro-row__title { display: block; font-size: 13px; font-weight: 700; }
+.wbw-pro-row__help { display: block; font-size: 12px; color: var(--wbw-ink-3); }
+.wbw-pro-row__lock { flex: none; width: 16px; height: 16px; color: var(--wbw-ink-3); }
+.wbw-pro-modal { position: fixed; inset: 0; z-index: 100100; display: flex; align-items: center; justify-content: center; background: rgba(23, 21, 9, .45); padding: 16px; }
+.wbw-pro-modal__box { background: #fff; border-radius: 16px; max-width: 460px; width: 100%; padding: 24px 26px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); display: flex; flex-direction: column; gap: 10px; }
+.wbw-pro-modal__box h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+.wbw-pro-modal__box p { margin: 0; font-size: 13px; line-height: 1.5; color: #3c3a33; }
+.wbw-pro-modal__price { font-weight: 700; color: #171509 !important; }
+.wbw-pro-modal__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.wbw .wbw-pro-modal .wbw-btn--primary, .wbw-pro-modal .wbw-btn--primary { background: #F5B82E; color: #171509; }
+.wbw .wbw-pro-modal .wbw-btn--primary:hover, .wbw-pro-modal .wbw-btn--primary:hover { background: #FFC94D; }

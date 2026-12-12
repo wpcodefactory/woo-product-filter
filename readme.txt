@@ -49,7 +49,7 @@ Everything on this page is in the free plugin unless it says Pro. You never need
 
 * **Free:** the one click setup, the phone drawer, every filter type below, swatches, brands, the fast engine, clean links, version history and the switch from other filter plugins.
 * **Pro adds tools for selling more:** answer pages Google and AI assistants can quote, a plain words bar ("red shoes under $100 in 42"), demand insights, saved searches and alerts, A/B testing, merchandising and priority support.
-* **Pro licenses are lifetime or yearly,** each with a 14-day money-back guarantee.
+* **Pro licenses are lifetime or yearly,** for 1, 5 or unlimited sites, from $99 once or $59 a year, each with a 14-day money-back guarantee.
 
 [Compare Free and Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=free-pro) | [Try the live demo](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=free-pro-demo)
 
@@ -160,7 +160,7 @@ Pro is an add-on: the free plugin stays installed and active.
 * **More:** up to four colors per swatch, custom field ranges, a year, make and model finder, product feeds, a headless filter API with keys, and AI agents that can create and change your filters.
 * **Priority support** from the developers, with a first reply within one business day.
 
-Pro licenses are lifetime or yearly, for one site, five sites or unlimited sites. Tell us within 14 days of any purchase or renewal and we refund it in full, no questions asked. If you do not renew a yearly license, the plugin keeps working; updates and support stop.
+Pro licenses are lifetime or yearly, for 1, 5 or unlimited sites: $99, $159 or $249 once, or $59, $89 or $149 a year. Tell us within 14 days of any purchase or renewal and we refund it in full, no questions asked. If you do not renew a yearly license, the plugin keeps working; updates and support stop.
 
 [See Pro and the live demo on woobewoo.com](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=pro-list)
 
@@ -209,7 +209,7 @@ Yes. Every filter type, the smart setup, the phone drawer, swatches, brands, cle
 
 = What does Pro add? =
 
-Pro adds answer pages, the plain words bar, demand insights, saved searches and alerts, A/B testing, merchandising, product feeds and priority support. Licenses are lifetime or yearly, with a full refund within 14 days. [See Product Filter Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=faq&utm_campaign=filter&utm_content=faq-pro).
+Pro adds answer pages, the plain words bar, demand insights, saved searches and alerts, A/B testing, merchandising, product feeds and priority support. Licenses are lifetime or yearly for 1, 5 or unlimited sites, from $99 once or $59 a year, with a full refund within 14 days. [See Product Filter Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=faq&utm_campaign=filter&utm_content=faq-pro).
 
 = Do I need both the free and Pro plugins? =
 

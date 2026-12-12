@@ -737,6 +737,10 @@
 		} else {
 			html += '<div class="wbw-actions"><button type="button" class="wbw-btn wbw-btn--primary" data-act="publish">Publish to my shop</button><button type="button" class="wbw-btn" data-go="back">Back</button><span class="wbw-live" id="wpfPublishMsg" aria-live="polite"></span></div>';
 		}
+		// 4.1.2: one Pro line once the filter is live (Free only).
+		if ( state.published && D.pro && ! D.isPro ) {
+			html += '<div class="wbw-card" style="box-shadow:inset 0 0 0 2px #F5B82E"><p class="wbw-label">' + esc( D.pro.title ) + ' <span style="display:inline-block;padding:1px 7px;border-radius:999px;background:#F5B82E;color:#171509;font-size:11px;font-weight:700">' + esc( D.pro.pill ) + '</span></p><p class="wbw-small">' + esc( D.pro.text ) + '</p><div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( D.pro.url ) + '" target="_blank" rel="noopener">' + esc( D.pro.get ) + '</a></div></div>';
+		}
 		html += '<div class="wbw-card wbw-card--ink wbw-first-week">' + icon( 'calendar', 24 ) + '<div><p class="wbw-label">Your first week card is scheduled</p><p>On ' + esc( D.firstWeekDate ) + ' we show what shoppers used and suggest the first small change, like "nobody used On sale, remove it?"</p></div></div>';
 		// Right column content of the canvas sits in the preview pane on this step.
 		paintPublishAside( id );

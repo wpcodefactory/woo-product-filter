@@ -52,7 +52,7 @@ $wbwDocs = array(
 			<div class="wbw-actions">
 				<a class="wbw-btn" href="https://wordpress.org/support/plugin/woo-product-filter/" target="_blank" rel="noopener"><?php esc_html_e( 'Free support forum', 'woo-product-filter' ); ?></a>
 				<?php if ( $this->isPro ) { ?>
-					<a class="wbw-btn wbw-btn--primary" href="https://woobewoo.com/support/" target="_blank" rel="noopener"><?php esc_html_e( 'Open a Pro ticket', 'woo-product-filter' ); ?></a>
+					<a class="wbw-btn wbw-btn--primary" href="https://woobewoo.com/contact-us/" target="_blank" rel="noopener"><?php esc_html_e( 'Open a Pro ticket', 'woo-product-filter' ); ?></a>
 				<?php } else { ?>
 					<a class="wbw-btn wbw-btn--primary" href="<?php echo esc_url( $this->proLink ); ?>"><?php esc_html_e( 'See what Pro adds', 'woo-product-filter' ); ?></a>
 				<?php } ?>

@@ -115,6 +115,8 @@ if ( ! $wbwHasExport ) {
 
 <?php echo $this->firstWeekCard; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in setupFirstWeekCard.php ?>
 
+<?php echo $this->proStrip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in WooBeWoo_PF_Upgrade_Screen::strip() ?>
+
 <?php if ( empty( $this->filtersList ) ) { ?>
 	<section class="wbw-card wbw-card--ink" aria-label="<?php esc_attr_e( 'No filters yet', 'woo-product-filter' ); ?>">
 		<span class="wbw-kicker"><?php esc_html_e( 'No filters yet', 'woo-product-filter' ); ?></span>

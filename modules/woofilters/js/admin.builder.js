@@ -278,8 +278,95 @@
 			inner = '<svg viewBox="0 0 56 28" width="56" height="28"><rect x="1" y="1" width="16" height="15" rx="3" fill="#fff"/><rect x="20" y="1" width="16" height="15" rx="3" fill="#fff"/><rect x="39" y="1" width="16" height="15" rx="3" fill="#fff"/><rect x="14" y="19" width="28" height="8" rx="4" fill="#6BBFFF"/></svg>';
 		} else if ( key === '' ) {
 			inner = '<span style="font-family:ui-monospace,monospace;font-size:10px">[wpf-filters]</span>';
+		} else if ( key === 'colors' ) {
+			inner = '<span class="wbw-mini-dot" style="background:linear-gradient(135deg,#D63A26 50%,#171509 50%);width:20px;height:20px;border-radius:999px"></span><span class="wbw-mini-dot" style="background:linear-gradient(135deg,#6BBFFF 50%,#F5B82E 50%);width:20px;height:20px;border-radius:999px"></span>';
+		} else if ( key === 'buttons' ) {
+			inner = '<span class="wbw-mini-sq wbw-mini-sq--on" style="width:auto;padding:0 6px">42</span><span class="wbw-mini-sq" style="width:auto;padding:0 6px">43</span>';
+		} else if ( key === 'switch' ) {
+			inner = '<span style="display:inline-flex;width:30px;height:16px;border-radius:999px;background:#171509;position:relative"><span style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#fff"></span></span>';
 		}
 		return '<span class="wbw-pic-btn__pic" aria-hidden="true">' + inner + '</span>';
+	}
+
+	/* ---------------------------------------------------------------- Pro moments (4.1.2, Free only)
+	   D.pro is null when Pro is active. Locked looks, locked rows and Pro block cards open one dialog with the
+	   price line and a button to the pricing page; nothing is taken away from Free. */
+	var P = D.isPro ? null : D.pro, proReturn = null;
+	function proPill() {
+		return P ? '<span class="wbw-pro-pill">' + esc( P.i18n.pill ) + '</span>' : ' · Pro';
+	}
+	function proAttrs( id, title, text ) {
+		return P ? ' data-pro="' + esc( id ) + '" data-pro-title="' + esc( title ) + '" data-pro-text="' + esc( text || '' ) + '"' : '';
+	}
+	function proLooksHtml( b, types ) {
+		if ( ! P || ! P.looks || ! P.looks[ b.id ] ) {
+			return '';
+		}
+		var h = '';
+		P.looks[ b.id ].forEach( function ( t ) {
+			if ( types.indexOf( t ) >= 0 ) {
+				return;
+			}
+			var label = P.lookLabels[ t ] || t;
+			h += '<button type="button" class="wbw-pic-btn wbw-pic-btn--pro"' + proAttrs( 'look_' + t, label, '' ) + '>' + pic( t, blockName( b ) ) + esc( label ) + proPill() + '</button>';
+		} );
+		return h;
+	}
+	function proRowsCard( rows ) {
+		if ( ! P || ! rows || ! rows.length ) {
+			return '';
+		}
+		var h = '<div class="wbw-card wbw-card--pro"><span class="wbw-kicker">' + esc( P.i18n.kicker ) + proPill() + '</span>';
+		rows.forEach( function ( r ) {
+			h += '<button type="button" class="wbw-pro-row"' + proAttrs( 'row_' + r.id, r.title, r.help ) + '><span class="wbw-pro-row__text"><span class="wbw-pro-row__title">' + esc( r.title ) + '</span><span class="wbw-pro-row__help">' + esc( r.help ) + '</span></span><svg class="wbw-pro-row__lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>';
+		} );
+		return h + '</div>';
+	}
+	function proClose() {
+		var m = document.getElementById( 'wbwProModal' );
+		if ( m ) {
+			m.parentNode.removeChild( m );
+		}
+		if ( proReturn && proReturn.focus ) {
+			proReturn.focus();
+		}
+		proReturn = null;
+	}
+	function proOpen( el ) {
+		proClose();
+		proReturn = el;
+		var id = el.getAttribute( 'data-pro' ) || 'pro', buy = P.buy + ( P.buy.indexOf( '?' ) >= 0 ? '&' : '?' ) + 'utm_content=' + encodeURIComponent( id ),
+			text = el.getAttribute( 'data-pro-text' ) || '', m = document.createElement( 'div' );
+		m.className = 'wbw-pro-modal';
+		m.id = 'wbwProModal';
+		m.innerHTML = '<div class="wbw-pro-modal__box" role="dialog" aria-modal="true" aria-labelledby="wbwProModalTitle"><span class="wbw-kicker">' + esc( P.i18n.pill ) + '</span><h2 id="wbwProModalTitle">' + esc( P.i18n.title.replace( '%s', el.getAttribute( 'data-pro-title' ) || '' ) ) + '</h2>' + ( text ? '<p>' + esc( text ) + '</p>' : '' ) + '<p class="wbw-pro-modal__price">' + esc( P.from ) + '</p><p>' + esc( P.sites + ' ' + P.refund ) + '</p><div class="wbw-pro-modal__actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( buy ) + '" target="_blank" rel="noopener">' + esc( P.i18n.get ) + '</a><a class="wbw-btn" href="' + esc( D.upgradeUrl ) + '" target="_blank" rel="noopener">' + esc( P.i18n.see ) + '</a><button type="button" class="wbw-btn wbw-btn--chip" data-pro-close="1">' + esc( P.i18n.notNow ) + '</button></div></div>';
+		document.body.appendChild( m );
+		var first = m.querySelector( '.wbw-btn--primary' );
+		if ( first ) {
+			first.focus();
+		}
+	}
+	if ( P ) {
+		// Capture phase: the builder's own click handlers never see a Pro item (no look switch, no block added).
+		document.addEventListener( 'click', function ( e ) {
+			var close = e.target.closest( '[data-pro-close]' ), el;
+			if ( close || ( e.target.classList && e.target.classList.contains( 'wbw-pro-modal' ) ) ) {
+				e.preventDefault();
+				proClose();
+				return;
+			}
+			el = e.target.closest( '[data-pro]' );
+			if ( el ) {
+				e.preventDefault();
+				e.stopPropagation();
+				proOpen( el );
+			}
+		}, true );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Escape' && document.getElementById( 'wbwProModal' ) ) {
+				proClose();
+			}
+		} );
 	}
 
 	/* Value counts for the spec lines: terms per taxonomy, the price range and the authors, cached server side
@@ -319,7 +406,8 @@
 		PRO_PLACEHOLDERS = [
 			{ id: 'pro_searchtext', add: 'wpfSearchText', label: 'Search by text', spec: 'text', group: 'basics' },
 			{ id: 'pro_cfrange', add: 'wpfSearchNumber', label: 'Custom field range', spec: 'range', group: 'product' },
-			{ id: 'pro_cftext', add: 'wpfSearchText', label: 'Custom field text', spec: 'text', group: 'product' }
+			{ id: 'pro_cftext', add: 'wpfSearchText', label: 'Custom field text', spec: 'text', group: 'product' },
+			{ id: 'pro_vendors', add: 'wpfVendors', label: 'Vendors', spec: 'list', group: 'product' }
 		],
 		ATTRS_FIRST = 6,
 		findInput = document.getElementById( 'wpfBlockFind' ),
@@ -482,7 +570,7 @@
 	function cardHtml( c ) {
 		var added = ! c.pro && isAdded( c ), search = esc( ( c.label + ' ' + ( c.spec || '' ) + ' ' + ( c.attrTax || '' ) ).toLowerCase() );
 		if ( c.pro ) {
-			return '<a class="wbw-pic wbw-pic--pro" href="' + esc( c.href || D.upgradeUrl ) + '" data-wbw-tip="' + esc( T.proTip || '' ) + '" data-search="' + search + '">' + iconHtml( c.add, c.icon ) + '<span class="wbw-pic__name">' + esc( c.label ) + ' · Pro</span><span class="wbw-pic__spec">' + esc( c.spec || '' ) + '</span></a>';
+			return '<a class="wbw-pic wbw-pic--pro" href="' + esc( c.href || D.upgradeUrl ) + '"' + proAttrs( 'block_' + c.add, c.label, P ? P.i18n.blockText : '' ) + ' data-wbw-tip="' + esc( T.proTip || '' ) + '" data-search="' + search + '">' + iconHtml( c.add, c.icon ) + '<span class="wbw-pic__name">' + esc( c.label ) + proPill() + '</span><span class="wbw-pic__spec">' + esc( c.spec || '' ) + '</span></a>';
 		}
 		return '<button type="button" class="wbw-pic' + ( added ? ' is-added' : '' ) + '" data-add="' + esc( c.add ) + '"' + ( c.attr ? ' data-attr="' + esc( c.attr ) + '"' : '' ) + ( typeof c.proxy !== 'undefined' ? ' data-proxy="' + c.proxy + '"' : '' ) + ( added ? ' aria-disabled="true" data-wbw-tip="' + esc( T.addedTip || '' ) + '"' : '' ) + ' data-search="' + search + '">' + iconHtml( c.attr ? 'wpfAttribute' : c.add, c.icon ) + '<span class="wbw-pic__name">' + esc( c.label ) + '</span><span class="wbw-pic__spec">' + esc( added ? 'Added' : ( c.spec || '' ) ) + '</span></button>';
 	}
@@ -702,6 +790,7 @@
 		html += group( 'phone', 'Phone' );
 		html += group( 'where', 'Where it shows' );
 		html += renderFinder();
+		html += proRowsCard( P ? P.main : null );
 		html += renderAdvancedMain();
 		mid.innerHTML = html;
 	}
@@ -826,6 +915,7 @@
 		types.forEach( function ( t ) {
 			html += '<button type="button" class="wbw-pic-btn" role="radio" aria-checked="' + ( cur === t ? 'true' : 'false' ) + '" data-display="' + t + '">' + pic( t, blockName( b ) ) + esc( S.displayTypes[ t ] ? S.displayTypes[ t ].label : t ) + '</button>';
 		} );
+		html += proLooksHtml( b, types );
 		html += '</div>';
 		// Plain words Look controls for this block (show more rows, the link text, Pro additions).
 		S.controls.forEach( function ( c ) {
@@ -837,6 +927,8 @@
 			}
 		} );
 		html += '</div>';
+
+		html += proRowsCard( P && P.rows ? P.rows[ b.id ] : null );
 
 		var mo = state.main.mobile_overrides.blocks[ b.uniqId ];
 		html += '<div class="wbw-card"><span class="wbw-kicker">Phone</span>';

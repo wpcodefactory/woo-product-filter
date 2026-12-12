@@ -165,6 +165,18 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 		$setup = WooBeWoo_PF_Frame::_()->getModule( 'setup' );
 		$this->assign( 'firstWeekCard', $setup ? $setup->getView()->getFirstWeekCard() : '' );
 
+		// 4.1.2: one Pro strip under the list while Pro is not active.
+		$proStrip = '';
+		if ( ! WooBeWoo_PF_Frame::_()->isPro() && file_exists( WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php' ) ) {
+			require_once WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php';
+			$proStrip = WooBeWoo_PF_Upgrade_Screen::strip(
+				'filters-list',
+				__( 'Multi-color swatches, buttons, every slider style and search with suggestions', 'woo-product-filter' ),
+				__( 'Pro adds the looks and blocks Free does not have, plus Insights on what shoppers looked for and could not find.', 'woo-product-filter' )
+			);
+		}
+		$this->assign( 'proStrip', $proStrip );
+
 		WooBeWoo_PF_Dispatcher::doAction( 'woobewoo_pf_admin_woofilters_list_enqueue_script' );
 
 		return parent::getContent( 'woofiltersAdmin' );
@@ -310,6 +322,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 			'filtersUrl'   => $options->getTabUrl( 'woofilters' ),
 			'upgradeUrl'   => $options->getTabUrl( 'gopro' ),
 			'isPro'        => (bool) WooBeWoo_PF_Frame::_()->isPro(),
+			'pro'          => $this->builderProMoments(),
 			'isDraft'      => $isDraft,
 			'productCount' => isset( $counts->publish ) ? (int) $counts->publish : 0,
 			'versions'     => (int) $vs['count'],
@@ -545,6 +558,98 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 		// Every attribute and text node is escaped where the view builds it; the legacy kses template would strip
 		// the accessibility attributes (aria-valuetext, role=switch) and the <output> element.
 		return $html;
+	}
+
+	/**
+	 * Pro moments for the builder (Free only): locked looks per block, locked rows per block and for the whole
+	 * filter, and the offer lines for the Pro dialog. Every item is a real Pro setting (woofilter-pro
+	 * includes/class-woobewoo-pf-pro-schema.php); nothing here takes anything away from Free.
+	 *
+	 * @since 4.1.2
+	 */
+	private function builderProMoments() {
+		if ( WooBeWoo_PF_Frame::_()->isPro() || ! file_exists( WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php' ) ) {
+			return null;
+		}
+		require_once WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php';
+		$lines = WooBeWoo_PF_Upgrade_Screen::lines();
+
+		$r = array(
+			'colors4' => array( __( 'Multi-color swatches', 'woo-product-filter' ), __( 'Up to four colors per value, for two-tone and patterned products.', 'woo-product-filter' ) ),
+			'buttons' => array( __( 'Buttons in your own colors', 'woo-product-filter' ), __( 'Shape, size and colors for normal and pressed buttons.', 'woo-product-filter' ) ),
+			'abc'     => array( __( 'A to Z letter index above the list', 'woo-product-filter' ), __( 'Long lists jump to a letter.', 'woo-product-filter' ) ),
+			'group'   => array( __( 'Group blocks with AND or OR', 'woo-product-filter' ), __( 'Blocks with the same group name are combined the way you pick.', 'woo-product-filter' ) ),
+			'images'  => array( __( 'Show the category pictures', 'woo-product-filter' ), __( 'A picture next to each category.', 'woo-product-filter' ) ),
+			'desc'    => array( __( 'Show the brand description', 'woo-product-filter' ), __( 'The brand text under its name.', 'woo-product-filter' ) ),
+			'skins'   => array( __( 'Every slider style', 'woo-product-filter' ), __( 'Slider skins, your color, a scale, and the lowest and highest price labels.', 'woo-product-filter' ) ),
+			'minmax'  => array( __( 'Set the lowest and highest price by hand', 'woo-product-filter' ), __( 'And start with that range picked.', 'woo-product-filter' ) ),
+			'under'   => array( __( 'Add "Under" and "Over" ranges', 'woo-product-filter' ), __( 'With your own words for each range.', 'woo-product-filter' ) ),
+			'stars'   => array( __( 'Star colors and size', 'woo-product-filter' ), __( 'And "3 stars" can mean exactly 3, not 3 and up.', 'woo-product-filter' ) ),
+			'switch'  => array( __( 'Switch look in your own colors', 'woo-product-filter' ), __( 'An on/off switch instead of a tick box.', 'woo-product-filter' ) ),
+		);
+		$rows = array(
+			'wpfAttribute'    => array( 'colors4', 'buttons', 'abc', 'group' ),
+			'wpfTags'         => array( 'colors4', 'buttons', 'abc', 'group' ),
+			'wpfCategory'     => array( 'images', 'buttons', 'abc', 'group' ),
+			'wpfBrand'        => array( 'desc', 'buttons', 'abc', 'group' ),
+			'wpfPerfectBrand' => array( 'desc', 'buttons', 'abc', 'group' ),
+			'wpfAuthor'       => array( 'buttons', 'group' ),
+			'wpfCustomField'  => array( 'buttons', 'group' ),
+			'wpfPrice'        => array( 'skins', 'minmax' ),
+			'wpfPriceRange'   => array( 'under' ),
+			'wpfRating'       => array( 'stars' ),
+			'wpfInStock'      => array( 'switch' ),
+			'wpfOnSale'       => array( 'switch' ),
+			'wpfFeatured'     => array( 'switch' ),
+		);
+		$blockRows = array();
+		foreach ( $rows as $block => $ids ) {
+			foreach ( $ids as $id ) {
+				$blockRows[ $block ][] = array( 'id' => $id, 'title' => $r[ $id ][0], 'help' => $r[ $id ][1] );
+			}
+		}
+		return array(
+			// Looks Pro adds to each block (same list as the Pro schema's displayFor); the builder drops the ones Free already has.
+			'looks'      => array(
+				'wpfAttribute'    => array( 'colors', 'buttons', 'switch', 'slider' ),
+				'wpfTags'         => array( 'colors', 'buttons' ),
+				'wpfCategory'     => array( 'buttons' ),
+				'wpfBrand'        => array( 'buttons' ),
+				'wpfPerfectBrand' => array( 'buttons' ),
+				'wpfAuthor'       => array( 'buttons' ),
+				'wpfCustomField'  => array( 'buttons' ),
+				'wpfInStock'      => array( 'switch' ),
+				'wpfOnSale'       => array( 'switch' ),
+				'wpfFeatured'     => array( 'switch' ),
+			),
+			'lookLabels' => array(
+				'colors'  => __( 'Multi-color swatches', 'woo-product-filter' ),
+				'buttons' => __( 'Buttons', 'woo-product-filter' ),
+				'switch'  => __( 'Switch', 'woo-product-filter' ),
+				'slider'  => __( 'Slider', 'woo-product-filter' ),
+			),
+			'rows'       => $blockRows,
+			'main'       => array(
+				array( 'id' => 'anypage', 'title' => __( 'Filters on any page', 'woo-product-filter' ), 'help' => __( 'Not only the shop and category pages: landing pages, posts, anywhere.', 'woo-product-filter' ) ),
+				array( 'id' => 'insights', 'title' => __( 'Insights for this filter', 'woo-product-filter' ), 'help' => __( 'What shoppers picked, what found nothing, and revenue per filter.', 'woo-product-filter' ) ),
+				array( 'id' => 'merch', 'title' => __( 'Merchandising in filtered results', 'woo-product-filter' ), 'help' => __( 'Pin, boost and bury products, for example "boost in stock".', 'woo-product-filter' ) ),
+				array( 'id' => 'words', 'title' => __( 'Plain words bar', 'woo-product-filter' ), 'help' => __( 'Shoppers type "red shoes under $100" and the filter picks the chips.', 'woo-product-filter' ) ),
+			),
+			'buy'        => WooBeWoo_PF_Upgrade_Screen::pricingUrl( 'builder' ),
+			'from'       => $lines['from'],
+			'sites'      => $lines['sites'],
+			'refund'     => $lines['refund'],
+			'i18n'       => array(
+				'kicker'    => __( 'More options', 'woo-product-filter' ),
+				/* translators: %s: feature name */
+				'title'     => __( '%s comes with Pro', 'woo-product-filter' ),
+				'get'       => __( 'Get Pro', 'woo-product-filter' ),
+				'see'       => __( 'See everything in Pro', 'woo-product-filter' ),
+				'notNow'    => __( 'Not now', 'woo-product-filter' ),
+				'pill'      => __( 'Pro', 'woo-product-filter' ),
+				'blockText' => __( 'This block is part of Pro. Your filter keeps working without it.', 'woo-product-filter' ),
+			),
+		);
 	}
 
 	private function getVendor() {

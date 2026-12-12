@@ -51,6 +51,7 @@ class WooBeWoo_PF_Setup_View extends WooBeWoo_PF_View {
 			'colours'        => $model->getThemeColours(),
 			'hasFilters'     => $module->countFilters(),
 			'isPro'          => (bool) WooBeWoo_PF_Frame::_()->isPro(),
+			'pro'            => $this->proLine(),
 			'health'         => $health,
 			'firstWeekDate'  => date_i18n( 'j F', time() + 7 * DAY_IN_SECONDS ),
 			'builderExists'  => (bool) WooBeWoo_PF_Frame::_()->getModule( 'woofilters' ),
@@ -102,5 +103,23 @@ class WooBeWoo_PF_Setup_View extends WooBeWoo_PF_View {
 		$this->assign( 'editLink', WooBeWoo_PF_Frame::_()->getModule( 'woofilters' )->getEditLink( $card['filter_id'] ) );
 		$this->assign( 'nonce', wp_create_nonce( 'woobewoo-pf-save-nonce' ) );
 		return parent::getContent( 'setupFirstWeekCard' );
+	}
+
+	/**
+	 * 4.1.2: the Pro line on the last step of the wizard, after Publish (Free only).
+	 */
+	private function proLine() {
+		if ( WooBeWoo_PF_Frame::_()->isPro() || ! file_exists( WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php' ) ) {
+			return null;
+		}
+		require_once WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php';
+		$lines = WooBeWoo_PF_Upgrade_Screen::lines();
+		return array(
+			'title' => __( 'Want multi-color swatches, buttons or every slider style?', 'woo-product-filter' ),
+			'text'  => __( 'Pro adds them to this filter, plus Insights on what shoppers looked for and could not find.', 'woo-product-filter' ) . ' ' . $lines['from'] . ' ' . $lines['refund'],
+			'url'   => WooBeWoo_PF_Upgrade_Screen::pricingUrl( 'setup', 'published' ),
+			'get'   => __( 'Get Pro', 'woo-product-filter' ),
+			'pill'  => __( 'Pro', 'woo-product-filter' ),
+		);
 	}
 }

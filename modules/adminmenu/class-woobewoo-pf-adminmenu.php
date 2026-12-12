@@ -31,6 +31,11 @@ class WooBeWoo_PF_Adminmenu extends WooBeWoo_PF_Module {
 		/* translators: %s: plugin name */
 		$twitterStatus = sprintf( esc_html__( 'Cool WordPress plugins from woobewoo.com developers. I tried %s - and this was what I need! #woobewoo.com', 'woo-product-filter' ), WPF_WP_PLUGIN_NAME );
 		array_unshift( $links, '<a href="' . esc_url( $this->getMainLink() ) . '">' . esc_html__( 'Settings', 'woo-product-filter' ) . '</a>' );
+		// 4.1.2: "Get Pro" next to Settings while Pro is not active, straight to the pricing page.
+		if ( ! WooBeWoo_PF_Frame::_()->isPro() && file_exists( WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php' ) ) {
+			require_once WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php';
+			array_splice( $links, 1, 0, '<a href="' . esc_url( WooBeWoo_PF_Upgrade_Screen::pricingUrl( 'plugin-row', 'get-pro' ) ) . '" target="_blank" rel="noopener" style="color:#00a32a;font-weight:700">' . esc_html__( 'Get Pro', 'woo-product-filter' ) . '</a>' );
+		}
 		array_push( $links, '<a title="' . esc_attr__( 'More plugins for your WordPress site here!', 'woo-product-filter' ) . '" href="' . esc_url( $mainLink ) . '" target="_blank">' . esc_html( WPF_WP_PLUGIN_URL ) . '</a>' );
 		array_push( $links, '<a title="' . esc_attr__( 'Spread the word!', 'woo-product-filter' ) . '" href="https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $mainLink ) . '" target="_blank" class="dashicons-before dashicons-facebook-alt"></a>' );
 		array_push( $links, '<a title="' . esc_attr__( 'Spread the word!', 'woo-product-filter' ) . '" href="https://twitter.com/home?status=' . rawurlencode( $twitterStatus ) . '" target="_blank" class="dashicons-before dashicons-twitter"></a>' );
