@@ -85,6 +85,25 @@ class WooBeWoo_PF_Speed_View extends WooBeWoo_PF_View {
 		$this->assign( 'legacyOptions', $this->legacyOptions() );
 		$this->assign( 'readiness', $this->readinessScore() );
 		$this->assign( 'isPro', (bool) WooBeWoo_PF_Frame::_()->isPro() );
+		// 4.1.2: Pro moments next to the cards Pro extends (empty while Pro is active).
+		$proSeo    = '';
+		$proAgents = '';
+		if ( ! WooBeWoo_PF_Frame::_()->isPro() && file_exists( WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php' ) ) {
+			require_once WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php';
+			$proSeo    = WooBeWoo_PF_Upgrade_Screen::strip(
+				'speed-answer-pages',
+				__( 'Answer pages Google and AI assistants can quote', 'woo-product-filter' ),
+				__( 'Pro suggests landing pages from what shoppers really searched for, each with a title, H1, meta description and intro for you to approve, edit or skip. Approved pages go into the sitemap with FAQ schema.', 'woo-product-filter' )
+			);
+			$proAgents = WooBeWoo_PF_Upgrade_Screen::strip(
+				'speed-ai-agents',
+				__( 'The fixes next to your score, and AI agents that work with your filters', 'woo-product-filter' ),
+				__( 'Pro adds an AI and agents screen: an on/off switch for each agent ability with the MCP endpoint shown, a plain words bar above the filter ("red shoes under $100"), and an attribute clean up assistant that finds "XL" and "X-Large".', 'woo-product-filter' ),
+				false
+			);
+		}
+		$this->assign( 'proSeo', $proSeo );
+		$this->assign( 'proAgents', $proAgents );
 		return parent::getContent( 'speedTab' );
 	}
 

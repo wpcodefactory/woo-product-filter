@@ -181,12 +181,16 @@ abstract class WooBeWoo_PF_Importer_Base_Model extends WooBeWoo_PF_Model {
 
 	/* ------------------------------------------------------------------ report helpers */
 
-	protected function row( &$list, $setting, $value, $ours = '' ) {
-		$list[] = array(
+	protected function row( &$list, $setting, $value, $ours = '', $pro = false ) {
+		$r = array(
 			'setting' => (string) $setting,
 			'value'   => is_scalar( $value ) || null === $value ? (string) $value : wp_json_encode( $value ),
 			'ours'    => (string) $ours,
 		);
+		if ( $pro ) {
+			$r['pro'] = true; // 4.1.2: comes over with Pro (the switch screen shows a Pro label and the plans)
+		}
+		$list[] = $r;
 	}
 
 	/**

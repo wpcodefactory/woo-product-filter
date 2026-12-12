@@ -23,6 +23,7 @@ class WooBeWoo_PF_Importers_View extends WooBeWoo_PF_View {
 			array(
 				'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
 				'nonce'    => wp_create_nonce( 'woobewoo-pf-save-nonce' ),
+				'pro'      => $this->proMoment(),
 				'filters'  => WooBeWoo_PF_Frame::_()->getModule( 'options' )->getTabUrl( 'woofilters' ),
 				'i18n'     => array(
 					'working'   => __( 'Working', 'woo-product-filter' ),
@@ -100,6 +101,33 @@ class WooBeWoo_PF_Importers_View extends WooBeWoo_PF_View {
 		}
 		$this->assign( 'rivals', $rivals );
 		$this->assign( 'switches', $switches );
+		$this->assign( 'proCss', $this->proCssBuf );
 		return parent::getContent( 'importersTab' );
+	}
+
+	/** 4.1.2: the Pro strip CSS, printed with the screen while Pro is not active. */
+	private $proCssBuf = '';
+
+	/**
+	 * 4.1.2: their settings that come over only with Pro get a Pro label and the plans (null while Pro is active).
+	 *
+	 * @since 4.1.2
+	 */
+	private function proMoment() {
+		if ( WooBeWoo_PF_Frame::_()->isPro() || ! file_exists( WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php' ) ) {
+			return null;
+		}
+		require_once WPF_MODULES_DIR . 'upgrade' . WPF_DS . 'class-woobewoo-pf-upgrade-screen.php';
+		$this->proCssBuf = WooBeWoo_PF_Upgrade_Screen::css();
+		$lines           = WooBeWoo_PF_Upgrade_Screen::lines();
+		return array(
+			'url'   => WooBeWoo_PF_Upgrade_Screen::pricingUrl( 'switch-from', 'not-mapped' ),
+			'one'   => __( 'One of their settings comes over with Pro', 'woo-product-filter' ),
+			/* translators: %d: number of settings */
+			'title' => __( '%d of their settings come over with Pro', 'woo-product-filter' ),
+			'text'  => __( 'With Pro active, run the switch again and these come over too.', 'woo-product-filter' ) . ' ' . $lines['from'] . ' ' . $lines['refund'],
+			'get'   => __( 'Get Pro', 'woo-product-filter' ),
+			'pill'  => __( 'Pro', 'woo-product-filter' ),
+		);
 	}
 }

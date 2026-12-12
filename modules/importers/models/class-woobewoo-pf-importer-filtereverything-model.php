@@ -435,10 +435,10 @@ class WooBeWoo_PF_Importer_Filtereverything_Model extends WooBeWoo_PF_Importer_B
 		$loc = $this->location( $post );
 		if ( 'custom_cats' === $loc['pages'] && ! $isPro ) {
 			$main['display_on_page'] = 'category';
-			$this->row( $unmapped, __( 'Where to filter', 'woo-product-filter' ), $loc['label'], __( 'Limiting to some categories needs Pro; ours shows on every category page.', 'woo-product-filter' ) );
+			$this->row( $unmapped, __( 'Where to filter', 'woo-product-filter' ), $loc['label'], __( 'Limiting to some categories needs Pro; ours shows on every category page.', 'woo-product-filter' ), true );
 		} elseif ( in_array( $loc['pages'], array( 'specific', 'all_pages' ), true ) && ! $isPro ) {
 			$main['display_on_page'] = 'both';
-			$this->row( $unmapped, __( 'Where to filter', 'woo-product-filter' ), $loc['label'], __( 'Showing on normal pages needs Pro.', 'woo-product-filter' ) );
+			$this->row( $unmapped, __( 'Where to filter', 'woo-product-filter' ), $loc['label'], __( 'Showing on normal pages needs Pro.', 'woo-product-filter' ), true );
 		} else {
 			$main['display_on_page'] = $loc['pages'];
 			if ( $loc['cats'] ) {
@@ -470,7 +470,7 @@ class WooBeWoo_PF_Importer_Filtereverything_Model extends WooBeWoo_PF_Importer_B
 	private function searchBlock( $set, $isPro, &$blocks, &$mapped, &$unmapped ) {
 		$label = isset( $set['search_field_label'] ) ? html_entity_decode( (string) $set['search_field_label'], ENT_QUOTES ) : '';
 		if ( ! $isPro ) {
-			$this->row( $unmapped, 'use_search_field', 'yes', __( 'Text search block needs Pro.', 'woo-product-filter' ) );
+			$this->row( $unmapped, 'use_search_field', 'yes', __( 'Text search block needs Pro.', 'woo-product-filter' ), true );
 			return;
 		}
 		$settings = array();

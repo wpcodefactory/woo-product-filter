@@ -10,6 +10,17 @@
 		return;
 	}
 	var D = window.wpfImportersData, T = D.i18n, root = document.getElementById( 'wpfImporters' );
+	var P = D.pro || null; // 4.1.2: null while Pro is active
+	/* Their settings that come over only with Pro: one visible strip with the plans (not inside the folded list). */
+	function proStrip( rows ) {
+		var n = P && rows ? rows.filter( function ( r ) {
+			return r.pro;
+		} ).length : 0;
+		if ( ! n ) {
+			return '';
+		}
+		return '<section class="wbw-pro-strip"><div class="wbw-pro-strip__text"><strong>' + esc( n === 1 ? P.one : P.title.replace( '%d', n ) ) + '<span class="wbw-pro-pill">' + esc( P.pill ) + '</span></strong><p class="wbw-small">' + esc( P.text ) + '</p></div><div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( P.url ) + '" target="_blank" rel="noopener">' + esc( P.get ) + '</a></div></section>';
+	}
 	if ( ! root ) {
 		return;
 	}
@@ -79,7 +90,7 @@
 		rows.forEach( function ( r ) {
 			h += '<tr>';
 			cols.forEach( function ( c ) {
-				h += '<td>' + esc( r[ c[ 0 ] ] ) + '</td>';
+				h += '<td>' + esc( r[ c[ 0 ] ] ) + ( c[ 0 ] === 'ours' && r.pro && P ? ' <span class="wbw-pro-pill">' + esc( P.pill ) + '</span>' : '' ) + '</td>';
 			} );
 			h += '</tr>';
 		} );
@@ -147,6 +158,7 @@
 			h += '<td><input type="text" class="wbw-input" value="' + esc( b.title ) + '" aria-label="' + esc( T.titleCol + ': ' + b.source ) + '"></td><td>' + look + '</td></tr>';
 		} );
 		h += '</tbody></table>';
+		h += proStrip( d.unmapped );
 		h += '<details class="wbw-details"' + ( d.unmapped.length ? '' : ' hidden' ) + '><summary>' + esc( T.notCome ) + ' <span class="wbw-tag wbw-tag--partial">' + d.unmapped.length + '</span></summary>';
 		h += table( d.unmapped, [ [ 'setting', T.setting ], [ 'value', T.value ], [ 'ours', T.reason ] ] ) + '</details>';
 		if ( ! d.unmapped.length ) {
@@ -368,7 +380,7 @@
 				if ( r.edit ) {
 					h += ' <a class="wbw-btn wbw-btn--small" href="' + esc( r.edit ) + '">' + esc( T.open ) + '</a>';
 				}
-				h += '</div>' + table( r.unmapped, [ [ 'setting', T.setting ], [ 'value', T.value ], [ 'ours', T.reason ] ] ) + '</div>';
+				h += '</div>' + proStrip( r.unmapped ) + table( r.unmapped, [ [ 'setting', T.setting ], [ 'value', T.value ], [ 'ours', T.reason ] ] ) + '</div>';
 			} );
 			out.innerHTML = h;
 			say( res.messages && res.messages.join ? res.messages.join( ' ' ) : '' );

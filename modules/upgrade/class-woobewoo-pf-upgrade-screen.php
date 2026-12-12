@@ -255,7 +255,7 @@ class WooBeWoo_PF_Upgrade_Screen {
 	 *
 	 * @since 4.1.2
 	 */
-	public static function strip( $medium, $title, $text ) {
+	public static function strip( $medium, $title, $text, $offer = true ) {
 		if ( WooBeWoo_PF_Frame::_()->isPro() ) {
 			return '';
 		}
@@ -267,7 +267,7 @@ class WooBeWoo_PF_Upgrade_Screen {
 		<section class="wbw-pro-strip" aria-label="<?php esc_attr_e( 'Pro', 'woo-product-filter' ); ?>">
 			<div class="wbw-pro-strip__text">
 				<strong><?php echo esc_html( $title ); ?><span class="wbw-pro-pill"><?php esc_html_e( 'Pro', 'woo-product-filter' ); ?></span></strong>
-				<p class="wbw-small"><?php echo esc_html( $text . ' ' . $lines['from'] . ' ' . $lines['refund'] ); ?></p>
+				<p class="wbw-small"><?php echo esc_html( $offer ? $text . ' ' . $lines['from'] . ' ' . $lines['refund'] : $text ); ?></p>
 			</div>
 			<div class="wbw-actions">
 				<a class="wbw-btn wbw-btn--primary" href="<?php echo esc_url( self::pricingUrl( $medium, 'get-pro' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get Pro', 'woo-product-filter' ); ?></a>

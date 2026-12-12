@@ -474,7 +474,7 @@ class WooBeWoo_PF_Importer_Annasta_Model extends WooBeWoo_PF_Importer_Base_Model
 			case 'search':
 				if ( ! $isPro ) {
 					/* translators: %s: filter name */
-					$this->row( $unmapped, $label, __( 'product search box', 'woo-product-filter' ), __( 'The search block needs Product Filter Pro.', 'woo-product-filter' ) );
+					$this->row( $unmapped, $label, __( 'product search box', 'woo-product-filter' ), __( 'The search block needs Product Filter Pro.', 'woo-product-filter' ), true );
 					return null;
 				}
 				$set = array();

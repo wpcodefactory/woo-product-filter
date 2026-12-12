@@ -59,6 +59,7 @@ $segOn = (int) round( $h['percent'] / 100 * 13 );
 			<?php $row( 'wbw_short_links', __( 'Short links to share', 'woo-product-filter' ), __( '/shop/f/red-shoes-42 and a QR code for any combination.', 'woo-product-filter' ), $v['wbw_short_links'] ); ?>
 		</div>
 	</section>
+	<?php echo $this->proSeo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in WooBeWoo_PF_Upgrade_Screen::strip() ?>
 
 	<section class="wbw-card" aria-label="<?php esc_attr_e( 'Calm bots', 'woo-product-filter' ); ?>">
 		<div class="wbw-card__head"><h2 class="wbw-h2"><?php esc_html_e( 'Calm bots', 'woo-product-filter' ); ?></h2><span class="wbw-tag wbw-tag--pass"><?php echo esc_html( sprintf( /* translators: %s: number */ _n( '%s request slowed today', '%s requests slowed today', $this->slowedToday, 'woo-product-filter' ), number_format_i18n( $this->slowedToday ) ) ); ?></span></div>
@@ -81,6 +82,7 @@ $segOn = (int) round( $h['percent'] / 100 * 13 );
 		</div>
 		<div class="wbw-actions"><button type="button" class="wbw-btn" id="wpfReadinessRun"><?php esc_html_e( 'Check again', 'woo-product-filter' ); ?></button><button type="button" class="wbw-btn" id="wpfReadinessLlms" <?php echo $r && ! $this->readinessNeeds( $r, 'llms' ) ? 'hidden' : ''; ?>><?php esc_html_e( 'Create llms.txt', 'woo-product-filter' ); ?></button><span class="wbw-live" id="wpfReadinessMsg" aria-live="polite"></span></div>
 	</section>
+	<?php echo $this->proAgents; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in WooBeWoo_PF_Upgrade_Screen::strip() ?>
 
 	<section class="wbw-card" id="help" aria-label="<?php esc_attr_e( 'Help', 'woo-product-filter' ); ?>">
 		<h2 class="wbw-h2"><?php esc_html_e( 'Help', 'woo-product-filter' ); ?></h2>

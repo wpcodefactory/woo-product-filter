@@ -26,6 +26,7 @@ $stateTag = function ( $r ) {
 	return '<span class="wbw-tag">' . esc_html__( 'Not found', 'woo-product-filter' ) . '</span>';
 };
 ?>
+<?php echo $this->proCss; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS from WooBeWoo_PF_Upgrade_Screen::css() ?>
 <div class="wbw-importers" id="wpfImporters">
 	<section class="wbw-card wbw-importers__hero">
 		<span class="wbw-kicker"><?php esc_html_e( 'Switch from another filter', 'woo-product-filter' ); ?></span>

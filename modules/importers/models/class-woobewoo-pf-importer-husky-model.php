@@ -747,7 +747,7 @@ class WooBeWoo_PF_Importer_Husky_Model extends WooBeWoo_PF_Importer_Base_Model {
 					$this->row( $mapped, $item . '.show', '1', 'wpfSearchText' );
 					return array( 'type' => 'search', 'title' => ! empty( $o['title'] ) ? (string) $o['title'] : __( 'Search', 'woo-product-filter' ), 'source' => 'by_text' === $item ? __( 'Search by Text', 'woo-product-filter' ) : __( 'Search by SKU', 'woo-product-filter' ) );
 				}
-				$this->row( $unmapped, $item . '.show', '1', __( 'Text search block needs Pro.', 'woo-product-filter' ) );
+				$this->row( $unmapped, $item . '.show', '1', __( 'Text search block needs Pro.', 'woo-product-filter' ), true );
 				return null;
 			case 'by_backorder':
 				$this->row( $unmapped, 'by_backorder.show', '1', __( 'Use the "In stock" block or hide backorders in WooCommerce.', 'woo-product-filter' ) );
