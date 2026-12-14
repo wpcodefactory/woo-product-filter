@@ -2,7 +2,7 @@
 /**
  * Product Filter by WBW - WooBeWoo_PF_Woofilters_Model Class
  *
- * @version 4.0.0
+ * @version 4.1.2
  *
  * @author woobewoo
  */
@@ -475,13 +475,12 @@ class WooBeWoo_PF_Woofilters_Model extends WooBeWoo_PF_Model {
 	/**
 	 * WPML string translation.
 	 *
-	 * @version 3.4.6
+	 * @version 4.1.2
 	 */
 	private function translateStrings( $data_settings ) {
 		$filters_arr = json_decode( $data_settings['filters']['order'], true );
-		// print_r($filters_arr);
-		// die;
-		// here goes othes filter options strings
+
+		// here goes others filter options strings
 		if ( is_array( $filters_arr ) ) {
 			foreach ( $filters_arr as $key => $filter ) {
 				if ( isset( $filter['settings']['f_dropdown_first_option_text'] ) ) {
@@ -520,6 +519,16 @@ class WooBeWoo_PF_Woofilters_Model extends WooBeWoo_PF_Model {
 			}
 		}
 		// here goes other plugin settings strings
+		if ( empty( $data_settings['settings']['frontend_engine'] ) && class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
+			$get_translatable_settings = WooBeWoo_PF_Frontend4::get_translatable_settings();
+			$schema                    = WooBeWoo_PF_Frontend4::schema();
+			foreach ( $get_translatable_settings as $key ) {
+				$value = array_key_exists( $key, $data_settings ) ? (string) $data_settings[ $key ] : ( isset( $schema[ $key ]['default'] ) ? (string) $schema[ $key ]['default'] : '' );
+				if ( '' !== trim( $value ) ) {
+					woobewoo_pf_translate_string( $value, '', 'woo-product-filter', true );
+				}
+			}
+		}
 		if ( ! empty( $data_settings['filtering_button_word'] ) ) {
 			woobewoo_pf_translate_string( $data_settings['filtering_button_word'], '', 'woo-product-filter', true );
 		}
