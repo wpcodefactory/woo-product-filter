@@ -5,7 +5,7 @@ Tags: product filter, woocommerce product filter, ajax filter, woocommerce filte
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.1.1
+Stable tag: 4.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -295,6 +295,16 @@ This plugin may communicate with the following third-party services:
 18. Pro: A/B testing. Two filters, half the shoppers each, carts and orders compared.
 
 == Changelog ==
+
+= 4.1.2 - 14/12/2026 =
+* Fix - 4.0 engine: "Hide this block when it has one choice" works, and a block with no choice left hides when "Hide choices with no products" is on.
+* Fix - Builder: a filter can have more than one Tag, Category or Brand block again, and each block's choices are picked by name.
+* Fix - Unchecked checkboxes and radio buttons show again when plugin styles are disabled.
+* Fix - Help: the Pro ticket link opened a missing page.
+* Tweak - Upgrade screen: plans for 1, 5 or unlimited sites with yearly and lifetime prices, and the 14-day refund, the same as on woobewoo.com.
+* Tweak - Builder: Pro looks and settings are shown with a Pro label and open the plans; nothing changes in the filter.
+* Tweak - Speed and SEO, Switch from another filter: the Pro features that extend them are shown with the plans; nothing shows while Pro is active.
+* Tweak - Fresh translation template.
 
 = 4.1.1 - 11/12/2026 =
 * Fix - Security - Hardening. Reported through Patchstack.
