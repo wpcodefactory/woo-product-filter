@@ -2147,6 +2147,8 @@ select.woobewoo-flat-input {
 	width: 18px;
 	min-width: 18px;
 	height: 18px;
+	/* The browser's own box is turned off below, so draw an edge; without it an unchecked box is invisible when plugin styles are disabled. */
+	border: 1px solid #767676;
 	background-color: transparent;
 	border-radius: 0;
 	box-shadow: none;
