@@ -296,6 +296,9 @@ This plugin may communicate with the following third-party services:
 
 == Changelog ==
 
+= 4.1.2 - 14/12/2026 =
+* Fix - 4.0 engine: Sort by SKU orders by the product SKU (index schema 7 adds a `sku` column, filled in place on update) instead of the product id.
+
 = 4.1.1 - 11/12/2026 =
 * Fix - Security - Hardening. Reported through Patchstack.
 

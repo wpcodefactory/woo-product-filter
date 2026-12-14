@@ -24,7 +24,7 @@
  * currency and language; bumping the index version drops them. Counts of an earlier version are served while the
  * new ones are computed after the response (stale while revalidate).
  *
- * @version 4.0.0
+ * @version 4.1.2
  * @since   4.0.0
  *
  * @author woobewoo
@@ -1206,6 +1206,11 @@ class WooBeWoo_PF_Engine {
 		return $sort;
 	}
 
+	/**
+	 * order_sql.
+	 *
+	 * @version 4.1.2
+	 */
 	private function order_sql( $sort ) {
 		$sort = $sort ? $sort : 'default';
 		switch ( $sort ) {
@@ -1228,9 +1233,9 @@ class WooBeWoo_PF_Engine {
 			case 'title-desc':
 				return 'p.title DESC, p.product_id ASC';
 			case 'sku':
-				return 'p.product_id ASC';
+				return "p.sku ASC, p.product_id ASC";
 			case 'sku-desc':
-				return 'p.product_id DESC';
+				return "p.sku DESC, p.product_id ASC";
 		}
 		$custom = apply_filters( 'woobewoo_pf_engine_order_sql', '', $sort, $this );
 		if ( $custom ) {

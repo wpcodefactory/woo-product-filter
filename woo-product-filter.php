@@ -3,7 +3,7 @@
  * Plugin Name: Product Filter for WooCommerce by WBW
  * Plugin URI: https://woobewoo.com/product/woocommerce-filter/
  * Description: Filter products in your store in most efficient way
- * Version: 4.1.1
+ * Version: 4.1.2-dev
  * Author: woobewoo
  * Author URI: https://woobewoo.com/
  * Requires at least: 6.0
