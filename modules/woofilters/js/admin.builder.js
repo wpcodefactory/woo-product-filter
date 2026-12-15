@@ -952,7 +952,8 @@
 			} );
 			box += '</div>' + ( picked.length ? '<button type="button" class="wbw-btn wbw-btn--xs" data-terms-clear="1">Show all again</button>' : '' );
 		}
-		return '<div class="wbw-row wbw-row--multi wbw-row--terms"><div class="wbw-row__text"><p class="wbw-row__title">Choices it shows</p><p class="wbw-row__help" data-terms-help="1">' + esc( termsHelp( picked.length ) ) + '</p></div><div class="wbw-terms">' + box + '</div></div>';
+		// 4.1.3: data-picked lets PRO's swatch editor list only these values.
+		return '<div class="wbw-row wbw-row--multi wbw-row--terms" data-picked="' + esc( picked.join( ',' ) ) + '"><div class="wbw-row__text"><p class="wbw-row__title">Choices it shows</p><p class="wbw-row__help" data-terms-help="1">' + esc( termsHelp( picked.length ) ) + '</p></div><div class="wbw-terms">' + box + '</div></div>';
 	}
 	function setPickedTerms( b, ids ) {
 		var v = ids.join( ',' );
