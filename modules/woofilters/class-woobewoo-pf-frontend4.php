@@ -603,6 +603,11 @@ class WooBeWoo_PF_Frontend4 {
 	public static function display_type( $block, $kind, $mobile = false, $preset = '' ) {
 		$s = isset( $block['settings'] ) && is_array( $block['settings'] ) ? $block['settings'] : array();
 		$d = isset( $s['display_type'] ) ? sanitize_key( $s['display_type'] ) : '';
+		// 4.1.3: a block set to swatches on its own (classic "Colors", or its own Swatches style) keeps them under any
+		// filter wide look; before, the "Swatches" look turned a tag block into a tick box list.
+		if ( '' === $d && ( ( isset( $s['f_frontend_type'] ) && in_array( $s['f_frontend_type'], array( 'colors', 'swatches' ), true ) ) || ( isset( $s['f_wbw_style'] ) && 'swatches' === $s['f_wbw_style'] ) ) ) {
+			$d = 'swatches';
+		}
 		if ( '' === $d && 'terms' === $kind && $preset ) {
 			// The look preset decides the default display of attribute and taxonomy blocks.
 			$tax = WooBeWoo_PF_Query::block_taxonomy( $block );

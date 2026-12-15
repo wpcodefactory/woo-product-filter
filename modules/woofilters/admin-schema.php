@@ -68,6 +68,9 @@ class WooBeWoo_PF_Admin_Schema {
 				return array( 'list', 'dropdown' );
 			case 'wpfAttribute':
 				return array( 'list', 'chips', 'squares', 'swatches', 'dropdown' );
+			case 'wpfTags':
+				// 4.1.3: tags can show as swatches too (a color or picture per tag, set under Products > Tags).
+				return array( 'list', 'chips', 'swatches', 'dropdown' );
 			default:
 				// A registered block (WooBeWoo_PF_Blocks) lists its own display types, the first one being its default.
 				$displays = class_exists( 'WooBeWoo_PF_Blocks' ) ? WooBeWoo_PF_Blocks::displays( $blockId ) : null;
@@ -175,6 +178,8 @@ class WooBeWoo_PF_Admin_Schema {
 			array( 'id' => 'display_type', 'group' => 'look', 'scope' => 'block', 'key' => 'display_type', 'type' => 'display_type', 'label' => __( 'Display type', 'woo-product-filter' ) ),
 			array( 'id' => 'show_more_rows', 'engine4Only' => true, 'group' => 'look', 'scope' => 'block', 'key' => 'show_more_rows', 'type' => 'number', 'not_looks' => array( 'slider', 'toggle', 'dropdown' ), 'label' => __( 'Show more after this many rows', 'woo-product-filter' ), 'help' => __( '0 shows everything. Above that, the rest sits behind a "Show more" link.', 'woo-product-filter' ), 'default' => '0', 'blocks' => array( 'wpfAttribute', 'wpfCategory', 'wpfTags', 'wpfBrand', 'wpfPerfectBrand', 'wpfAuthor', 'wpfCustomField', 'wpfInStock' ) ), // star pills and price ranges sit in one short group, they never fold
 			array( 'id' => 'f_open_desktop', 'engine4Only' => true, 'group' => 'look', 'scope' => 'block', 'key' => 'f_enable_title', 'type' => 'switch', 'label' => __( 'Open this block on desktop', 'woo-product-filter' ), 'help' => __( 'Off: the block starts folded under its title; shoppers open it with the arrow.', 'woo-product-filter' ), 'on' => 'yes_open', 'off' => 'yes_close' ),
+			// 4.1.3: where the swatch of each choice is set (Pro shows its own per value editor in the builder instead).
+			array( 'id' => 'swatch_where', 'engine4Only' => true, 'group' => 'look', 'scope' => 'block', 'key' => 'swatch_where', 'type' => 'note', 'looks' => array( 'swatches' ), 'free_only' => true, 'label' => __( 'Color or picture of each choice', 'woo-product-filter' ), 'help' => __( 'Set it on the value itself: Products > Tags, or Products > Attributes > Configure terms. A value without one gets its color from its name.', 'woo-product-filter' ), 'blocks' => array( 'wpfAttribute', 'wpfTags' ) ),
 			array( 'id' => 'f_price_bars', 'engine4Only' => true, 'group' => 'look', 'scope' => 'block', 'key' => 'f_price_bars', 'type' => 'switch', 'looks' => array( 'slider' ), 'label' => __( 'Show where most prices are', 'woo-product-filter' ), 'help' => __( 'Little bars above the slider: tall where many products cost that much.', 'woo-product-filter' ), 'default' => '1', 'blocks' => array( 'wpfPrice' ) ),
 			array( 'id' => 'f_few_as_tabs', 'engine4Only' => true, 'group' => 'look', 'scope' => 'block', 'key' => 'f_few_as_tabs', 'type' => 'switch', 'not_looks' => array( 'slider', 'toggle', 'dropdown' ), 'label' => __( 'Two to four choices become tabs', 'woo-product-filter' ), 'help' => __( 'A short list such as "Men · Women · Kids" shows as one row of tabs, easy to tap.', 'woo-product-filter' ), 'default' => '1', 'blocks' => array( 'wpfAttribute', 'wpfCategory', 'wpfTags', 'wpfBrand', 'wpfPerfectBrand', 'wpfAuthor', 'wpfCustomField', 'wpfInStock' ) ),
 			array( 'id' => 'show_more_top', 'engine4Only' => true, 'group' => 'look', 'scope' => 'block', 'key' => 'show_more_top', 'type' => 'number', 'not_looks' => array( 'slider', 'toggle', 'dropdown' ), 'label' => __( 'Show the most popular values first', 'woo-product-filter' ), 'help' => __( 'How many values show before "Show more", most products first. 0 uses the rows setting above. Colour dots and category trees always use rows.', 'woo-product-filter' ), 'default' => '0', 'blocks' => array( 'wpfAttribute', 'wpfCategory', 'wpfTags', 'wpfBrand', 'wpfPerfectBrand', 'wpfAuthor', 'wpfCustomField', 'wpfInStock' ) ),
@@ -437,6 +442,11 @@ class WooBeWoo_PF_Admin_Schema {
 		$controls = self::controls();
 		$front    = class_exists( 'WooBeWoo_PF_Frontend4' ) && method_exists( 'WooBeWoo_PF_Frontend4', 'schema' ) ? WooBeWoo_PF_Frontend4::schema() : array();
 		foreach ( $controls as $i => $c ) {
+			// 4.1.3: rows for Free alone (PRO 4.x brings its own per value swatch editor).
+			if ( ! empty( $c['free_only'] ) && class_exists( 'WooBeWoo_PF_Pro_Schema' ) ) {
+				unset( $controls[ $i ] );
+				continue;
+			}
 			// The storefront engine's defaults (settings-schema.php) win, so the builder shows what the shop does.
 			$d = self::frontDefault( $front, $c );
 			if ( null !== $d ) {
@@ -457,6 +467,7 @@ class WooBeWoo_PF_Admin_Schema {
 				$blockKeys[ $key ]['default'] = $d;
 			}
 		}
+		$controls = array_values( $controls );
 		$schema = array(
 			'controls'      => $controls,
 			'mainKeys'      => $main,

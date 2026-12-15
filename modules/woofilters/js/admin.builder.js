@@ -224,6 +224,16 @@
 		if ( b.settings.f_wbw_style === 'chips' ) {
 			return 'chips';
 		}
+		// 4.1.3: a classic "Colors" block (PRO 3.x) is the PRO multi colour look when offered, else the Free swatches.
+		if ( legacy === 'colors' ) {
+			var offered = S.displayFor[ b.id ] || [];
+			if ( offered.indexOf( 'colors' ) >= 0 ) {
+				return 'colors';
+			}
+			if ( offered.indexOf( 'swatches' ) >= 0 ) {
+				return 'swatches';
+			}
+		}
 		if ( legacy === 'dropdown' || legacy === 'mul_dropdown' ) {
 			return 'dropdown';
 		}
@@ -746,6 +756,9 @@
 			return '';
 		}
 		switch ( c.type ) {
+			case 'note':
+				// 4.1.3: text only (where a setting lives outside the builder).
+				return row( c.label, c.help, '' );
 			case 'switch':
 				var onV = typeof c.on !== 'undefined' ? c.on : '1', on = String( value ) === String( onV ) || ( onV === '1' && isOn( value ) );
 				return row( c.label, c.help, toggleHtml( on, attrs + ' data-type="switch" data-on="' + esc( onV ) + '" data-off="' + esc( typeof c.off !== 'undefined' ? c.off : '' ) + '"', c.label ) );

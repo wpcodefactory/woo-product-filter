@@ -27,6 +27,7 @@ class WooBeWoo_PF_Swatches {
 	const AJAX_DETECT  = 'woobewoo_pf_swatch_detect';
 	const NONCE        = 'woobewoo_pf_swatch';
 	const IMAGE_BUDGET = 10;
+	const TAGS_CACHE   = 'wpf_swatch_tags';
 
 	private static $booted   = false;
 	private static $words    = null;
@@ -40,6 +41,11 @@ class WooBeWoo_PF_Swatches {
 		add_action( 'init', array( __CLASS__, 'hookTaxonomies' ), 20 );
 		add_action( 'wp_ajax_' . self::AJAX_DETECT, array( __CLASS__, 'ajaxDetect' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'adminAssets' ) );
+		add_filter( 'woobewoo_pf_filter_settings_saving_data', array( __CLASS__, 'onFilterSave' ), 10, 1 );
+		if ( class_exists( 'WooBeWoo_PF_Dispatcher' ) ) {
+			WooBeWoo_PF_Dispatcher::addFilter( 'woobewoo_pf_filter_settings_saving_data', array( __CLASS__, 'onFilterSave' ), 10, 1 );
+		}
+		add_action( 'woobewoo_pf_filter_restored', array( __CLASS__, 'onFilterSave' ) );
 	}
 
 	/**
@@ -55,7 +61,67 @@ class WooBeWoo_PF_Swatches {
 				$list[] = $t;
 			}
 		}
+		// 4.1.3: product tags too, once a filter shows a tag block as swatches (other stores see no new fields).
+		if ( taxonomy_exists( 'product_tag' ) && self::tags_in_use() ) {
+			$list[] = 'product_tag';
+		}
 		return array_values( array_unique( (array) apply_filters( 'woobewoo_pf_swatch_taxonomies', $list ) ) );
+	}
+
+	/**
+	 * Does any filter show a product tag block as swatches (4.0 look, or the classic "colors" type)? Cached for a day
+	 * and dropped on every filter save.
+	 *
+	 * @since 4.1.3
+	 */
+	public static function tags_in_use() {
+		static $on = null;
+		if ( null !== $on ) {
+			return $on;
+		}
+		$cached = get_transient( self::TAGS_CACHE );
+		if ( false !== $cached ) {
+			$on = '1' === (string) $cached;
+			return $on;
+		}
+		global $wpdb;
+		$on   = false;
+		$rows = $wpdb->get_col( 'SELECT setting_data FROM `' . $wpdb->prefix . 'wpf_filters`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( (array) $rows as $row ) {
+			$s      = function_exists( 'woobewoo_pf_decode_settings' ) ? woobewoo_pf_decode_settings( $row ) : maybe_unserialize( $row );
+			$blocks = ( is_array( $s ) && isset( $s['settings'] ) && class_exists( 'WooBeWoo_PF_Engine_Migration' ) ) ? WooBeWoo_PF_Engine_Migration::blocksOf( $s['settings'] ) : array();
+			foreach ( $blocks as $b ) {
+				if ( isset( $b['id'] ) && 'wpfTags' === $b['id'] && self::block_is_swatches( isset( $b['settings'] ) ? (array) $b['settings'] : array() ) ) {
+					$on = true;
+					break 2;
+				}
+			}
+		}
+		set_transient( self::TAGS_CACHE, $on ? '1' : '0', DAY_IN_SECONDS );
+		return $on;
+	}
+
+	/**
+	 * A block set to show swatches: the 4.0 look (Free "Swatches", Pro "Swatches · multi colour") or the classic type.
+	 *
+	 * @since 4.1.3
+	 */
+	public static function block_is_swatches( $s ) {
+		$dt = isset( $s['display_type'] ) ? (string) $s['display_type'] : '';
+		if ( '' !== $dt ) {
+			return in_array( $dt, array( 'swatches', 'colors' ), true );
+		}
+		return ( isset( $s['f_frontend_type'] ) && 'colors' === $s['f_frontend_type'] ) || ( isset( $s['f_wbw_style'] ) && 'swatches' === $s['f_wbw_style'] );
+	}
+
+	/**
+	 * Filter save (`woobewoo_pf_filter_settings_saving_data`): the tag check runs again on the next request.
+	 *
+	 * @since 4.1.3
+	 */
+	public static function onFilterSave( $data ) {
+		delete_transient( self::TAGS_CACHE );
+		return $data;
 	}
 
 	public static function hookTaxonomies() {
