@@ -97,7 +97,9 @@ class WooBeWoo_PF_Engine_Migration {
 			// Block level.
 			'f_show_hierarchical'         => array( 'to' => null, 'block' => true, 'note' => __( '4.0 shows categories as a tree when the taxonomy is hierarchical', 'woo-product-filter' ) ),
 			'f_dropdown_search'           => array( 'to' => 'f_show_search_input', 'fn' => 'bool', 'always' => true, 'block' => true, 'note' => __( 'Dropdown search becomes the search box above the list', 'woo-product-filter' ) ),
-			'f_hide_empty_active'         => array( 'to' => 'f_hide_empty', 'fn' => 'bool', 'always' => true, 'block' => true, 'note' => __( 'Hide empty choices', 'woo-product-filter' ) ),
+			// 4.1.3: only when on. With 'always' an off "while filtering" overwrote the block's own "Hide empty" (same 4.0 key),
+			// so a block that hid empty choices on the classic engine listed every value of the attribute after the switch.
+			'f_hide_empty_active'         => array( 'to' => 'f_hide_empty', 'fn' => 'bool', 'block' => true, 'note' => __( 'Hide empty choices', 'woo-product-filter' ) ),
 			'f_skin_type'                 => array( 'to' => null, 'block' => true, 'note' => __( '4.0 has one slider look, coloured by the accent', 'woo-product-filter' ) ),
 			'f_colors_singleselect'       => array( 'to' => 'f_single_select', 'fn' => 'bool', 'always' => true, 'block' => true, 'note' => __( 'One swatch at a time', 'woo-product-filter' ) ),
 			'f_text_singleselection'      => array( 'to' => 'f_single_select', 'fn' => 'bool', 'always' => true, 'block' => true, 'note' => __( 'One value at a time', 'woo-product-filter' ) ),
