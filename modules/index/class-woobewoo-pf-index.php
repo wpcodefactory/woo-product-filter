@@ -595,7 +595,10 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 			return true;
 		}
 		if ( function_exists( 'as_schedule_single_action' ) ) {
-			if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( $hook, $args, 'woo-product-filter' ) ) {
+			// 4.1.3: only a pending twin counts. as_has_scheduled_action() also matches the action that is running
+			// right now, so a job that rescheduled itself with the same arguments (a batch that found the lock busy,
+			// the queue runner with more ids left) was dropped and the rebuild stopped for good.
+			if ( self::has_pending( $hook, $args ) ) {
 				return true;
 			}
 			as_schedule_single_action( time() + (int) $delay, $hook, $args, 'woo-product-filter' );
@@ -604,6 +607,54 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		if ( ! wp_next_scheduled( $hook, $args ) ) {
 			wp_schedule_single_event( time() + (int) $delay, $hook, $args );
 		}
+		return true;
+	}
+
+	/**
+	 * A pending (not running) Action Scheduler action for this hook and these arguments.
+	 */
+	private static function has_pending( $hook, $args ) {
+		if ( ! function_exists( 'as_get_scheduled_actions' ) || ! class_exists( 'ActionScheduler_Store' ) ) {
+			return function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( $hook, $args, 'woo-product-filter' );
+		}
+		$ids = as_get_scheduled_actions(
+			array(
+				'hook'     => $hook,
+				'args'     => $args,
+				'group'    => 'woo-product-filter',
+				'status'   => ActionScheduler_Store::STATUS_PENDING,
+				'per_page' => 1,
+			),
+			'ids'
+		);
+		return ! empty( $ids );
+	}
+
+	/**
+	 * 4.1.3: a rebuild marked running whose next batch is gone (a crashed or killed batch, a lost cron event) picks
+	 * up where it stopped instead of sitting at the same count until the 15-minute stale limit. Called by the Speed
+	 * and SEO meter while it polls and by the Rebuild button. Returns true when a batch was put back in the queue.
+	 */
+	public static function resume_stalled() {
+		$p = self::progress();
+		if ( empty( $p['running'] ) || empty( $p['started'] ) ) {
+			return false;
+		}
+		$last = empty( $p['updated'] ) ? (int) $p['started'] : (int) $p['updated'];
+		if ( ( time() - $last ) < 2 * MINUTE_IN_SECONDS ) {
+			return false; // a batch may still be working
+		}
+		$args = array( empty( $p['last_id'] ) ? 0 : (int) $p['last_id'], (int) $p['started'] );
+		if ( function_exists( 'as_schedule_single_action' ) ) {
+			if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::HOOK_BATCH, null, 'woo-product-filter' ) ) {
+				return false; // a batch is pending or running
+			}
+		} elseif ( wp_next_scheduled( self::HOOK_BATCH, $args ) ) {
+			return false;
+		}
+		$p['updated'] = time();
+		self::save_progress( $p );
+		self::schedule( self::HOOK_BATCH, $args, 0 );
 		return true;
 	}
 
@@ -625,6 +676,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	public static function schedule_full_rebuild() {
 		global $wpdb;
 		if ( self::progress_running() ) {
+			self::resume_stalled();
 			return self::progress();
 		}
 		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status NOT IN ('trash','auto-draft')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

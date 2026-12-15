@@ -26,6 +26,10 @@ class WooBeWoo_PF_Speed_Controller extends WooBeWoo_PF_Controller {
 		if ( wp_next_scheduled( 'wpf_calc_meta_indexing' ) && ( ! defined( 'DISABLE_WP_CRON' ) || ! DISABLE_WP_CRON ) ) {
 			spawn_cron();
 		}
+		// A rebuild whose next batch was lost continues from where it stopped (4.1.3).
+		if ( class_exists( 'WooBeWoo_PF_Index' ) && method_exists( 'WooBeWoo_PF_Index', 'resume_stalled' ) ) {
+			WooBeWoo_PF_Index::resume_stalled();
+		}
 		foreach ( $this->getModule()->indexHealth() as $k => $v ) {
 			$res->addData( $k, $v );
 		}
