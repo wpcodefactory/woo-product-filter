@@ -296,7 +296,7 @@ This plugin may communicate with the following third-party services:
 
 == Changelog ==
 
-= 4.1.2 - 15/12/2026 =
+= 4.1.3 - 15/12/2026 =
 * Fix - 4.0 engine: Sort by SKU orders by the product SKU (index schema 7 adds a `sku` column, filled in place on update) instead of the product id.
 * Fix - Builder: Fixed the missing Filter title setting, allowing users to customize or hide the filter heading.
 * Fix - 4.0 engine: Fixed translation for dynamic filter texts.

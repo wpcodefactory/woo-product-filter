@@ -2,7 +2,7 @@
 /**
  * Product Filter by WBW - Functions
  *
- * @version 4.1.2
+ * @version 4.1.3
  *
  * @author woobewoo
  */
@@ -446,7 +446,7 @@ if ( ! function_exists( 'woobewoo_pf_pro_incompatible_notice' ) ) {
 /**
  * woobewoo_pf_translate_string.
  *
- * @version 4.1.2
+ * @version 4.1.3
  */
 if ( ! function_exists( 'woobewoo_pf_translate_string' ) ) {
 	function woobewoo_pf_translate_string( $value, $name = '', $context = 'woo-product-filter', $register = null ) {

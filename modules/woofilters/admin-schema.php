@@ -22,7 +22,7 @@
  *
  * Filter `woobewoo_pf_admin_schema` to add or change controls (Pro adds its own).
  *
- * @version 4.1.2
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -108,7 +108,7 @@ class WooBeWoo_PF_Admin_Schema {
 	/**
 	 * The controls of the plain words groups. Values are read and written through `key`.
 	 *
-	 * @version 4.1.2
+	 * @version 4.1.3
 	 */
 	public static function controls() {
 		$yesNoOpen = array(

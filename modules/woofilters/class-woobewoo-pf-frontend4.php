@@ -6,7 +6,7 @@
  * the facet index, serves the JSON endpoint the vanilla JS talks to, hooks the WooCommerce loop for
  * "variations as products", runs the structural accessibility report and renders the WCAG badge shortcode.
  *
- * @version 4.1.2
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -290,8 +290,8 @@ class WooBeWoo_PF_Frontend4 {
 	/**
 	 * Gets translatable filter settings.
 	 *
-	 * @version 4.1.2
-	 * @since   4.1.2
+	 * @version 4.1.3
+	 * @since   4.1.3
 	 */
 	public static function get_translatable_settings() {
 		return array(
@@ -306,7 +306,7 @@ class WooBeWoo_PF_Frontend4 {
 	/**
 	 * A typed filter level setting with the schema default.
 	 *
-	 * @version 4.1.2
+	 * @version 4.1.3
 	 */
 	public static function setting( $settings, $key, $default = null ) {
 		$schema = self::schema();

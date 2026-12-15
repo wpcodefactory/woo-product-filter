@@ -21,7 +21,7 @@
  *   $vars = WooBeWoo_PF_Query::to_params( $q );         // canonical query vars array
  *   $url  = $q->to_url( $base );                       // filtered through `woobewoo_pf_filter_url` for pretty paths
  *
- * @version 4.1.2
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -416,7 +416,7 @@ class WooBeWoo_PF_Query {
 	/**
 	 * Current page URL without any filter query vars (the base filter links are built on).
 	 *
-	 * @version 4.1.2
+	 * @version 4.1.3
 	 */
 	public static function current_base() {
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';

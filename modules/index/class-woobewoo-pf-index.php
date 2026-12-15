@@ -17,7 +17,7 @@
  * all other taxonomies (categories, tags, brand, attributes that are not used for variations, and "any" attributes),
  * so a query over leaf rows (everything except variable parents) is variation aware by construction.
  *
- * @version 4.1.2
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -118,7 +118,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	/**
 	 * Create or upgrade the tables (dbDelta), stamp the state option and remember filters that pre-date 4.0.
 	 *
-	 * @version 4.1.2
+	 * @version 4.1.3
 	 */
 	public static function install_tables() {
 		global $wpdb;
@@ -209,7 +209,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		$prevVersion         = empty( $state['db_version'] ) ? '' : (string) $state['db_version'];
 		$layoutChanged       = '' !== $prevVersion && self::DB_VERSION !== $prevVersion && ! empty( $state['last_full_run'] );
 
-		// 6 -> 7 added `sku` (4.1.2): copy the product's _sku meta in place, no rebuild needed. Done before the version
+		// 6 -> 7 added `sku` (4.1.3): copy the product's _sku meta in place, no rebuild needed. Done before the version
 		if ( '' !== $prevVersion && (int) $prevVersion < 7 ) {
 			$wpdb->query( "UPDATE {$t['products']} i INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = i.product_id AND pm.meta_key = '_sku' SET i.sku = LEFT(pm.meta_value, 191)" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
 		}
@@ -1220,7 +1220,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	/**
 	 * One products table row from a WC product or variation.
 	 *
-	 * @version 4.1.2
+	 * @version 4.1.3
 	 */
 	private static function product_row( $product, $parent_id, $visible, $now, $post, $parent = null ) {
 		$price   = $product->get_price( 'edit' );

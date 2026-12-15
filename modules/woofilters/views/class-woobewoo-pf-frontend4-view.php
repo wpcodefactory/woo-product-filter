@@ -5,7 +5,7 @@
  * Renders the 4.0 storefront markup: semantic fieldset/legend blocks with native inputs, chips, the phone drawer
  * shell and the step by step finder shell. No inline scripts; the vanilla JS in js/frontend-4 does the rest.
  *
- * @version 4.1.2
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -90,7 +90,7 @@ class WooBeWoo_PF_Frontend4_View {
 		if ( '' !== $before ) {
 			$h .= '<div class="wpf4__before">' . $before . '</div>';
 		}
-		// 4.1.2: the filter title can be empty (no heading); the form keeps no aria-label then instead of an empty one.
+		// 4.1.3: the filter title can be empty (no heading); the form keeps no aria-label then instead of an empty one.
 		$title = (string) WooBeWoo_PF_Frontend4::setting( $this->settings, 'filter_title' );
 		$h    .= '<form class="wpf4__form" method="get" action="' . esc_url( $ctx['base'] ) . '"' . ( '' !== $title ? ' aria-label="' . esc_attr( $title ) . '"' : '' ) . ' data-wpf4-form>';
 		$h .= $this->head();
@@ -277,7 +277,7 @@ class WooBeWoo_PF_Frontend4_View {
 	/**
 	 * head.
 	 *
-	 * @version 4.1.2
+	 * @version 4.1.3
 	 */
 	private function head() {
 		$title = WooBeWoo_PF_Frontend4::setting( $this->settings, 'filter_title' );

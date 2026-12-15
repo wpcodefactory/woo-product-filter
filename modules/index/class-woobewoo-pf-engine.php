@@ -24,7 +24,7 @@
  * currency and language; bumping the index version drops them. Counts of an earlier version are served while the
  * new ones are computed after the response (stale while revalidate).
  *
- * @version 4.1.2
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -1209,7 +1209,7 @@ class WooBeWoo_PF_Engine {
 	/**
 	 * order_sql.
 	 *
-	 * @version 4.1.2
+	 * @version 4.1.3
 	 */
 	private function order_sql( $sort ) {
 		$sort = $sort ? $sort : 'default';
