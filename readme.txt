@@ -301,6 +301,7 @@ This plugin may communicate with the following third-party services:
 * Fix - Builder: Fixed the missing Filter title setting, allowing users to customize or hide the filter heading.
 * Fix - 4.0 engine: Fixed translation for dynamic filter texts.
 * Fix - 4.0 engine: Fixed Load more button visibility when no more products are available.
+* Fix - 4.0 engine: Fixed the URL not resetting after clearing filters when the page reloads.
 
 = 4.1.1 - 11/12/2026 =
 * Fix - Security - Hardening. Reported through Patchstack.

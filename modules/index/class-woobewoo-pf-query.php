@@ -21,7 +21,7 @@
  *   $vars = WooBeWoo_PF_Query::to_params( $q );         // canonical query vars array
  *   $url  = $q->to_url( $base );                       // filtered through `woobewoo_pf_filter_url` for pretty paths
  *
- * @version 4.0.0
+ * @version 4.1.2
  * @since   4.0.0
  *
  * @author woobewoo
@@ -415,10 +415,22 @@ class WooBeWoo_PF_Query {
 
 	/**
 	 * Current page URL without any filter query vars (the base filter links are built on).
+	 *
+	 * @version 4.1.2
 	 */
 	public static function current_base() {
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		if ( class_exists( 'WooBeWoo_PF_Links' ) ) {
+			$links = WooBeWoo_PF_Frame::_()->getModule( 'links' );
+			if ( $links && ! empty( $links->active ) && method_exists( $links, 'currentBase' ) ) {
+				$archive  = $links->currentBase();
+				$basePath = $archive ? (string) wp_parse_url( $archive, PHP_URL_PATH ) : '';
+				if ( '' !== $basePath ) {
+					$path = $basePath;
+				}
+			}
+		}
 		$path = preg_replace( '#/page/\d+/?$#', '/', $path );
 		// 4.0.1: the address is printed in markup WordPress may run a second shortcode pass over, so no brackets.
 		$path = str_replace( array( '[', ']' ), '', $path );
