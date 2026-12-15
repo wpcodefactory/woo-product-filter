@@ -97,6 +97,7 @@
 }
 /* 4.0.1: !important so no display rule (chips, tabs, swatches) can show an element the script hid. */
 .wpf4 [hidden],
+.wpf4-loadMore[hidden],
 .wpf4-drawer[hidden],
 .wpf4-finder[hidden],
 .wpf4-scrim[hidden],

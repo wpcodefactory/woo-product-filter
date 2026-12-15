@@ -17,7 +17,7 @@
  * all other taxonomies (categories, tags, brand, attributes that are not used for variations, and "any" attributes),
  * so a query over leaf rows (everything except variable parents) is variation aware by construction.
  *
- * @version 4.0.0
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 
 class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 
-	const DB_VERSION   = '6';
+	const DB_VERSION   = '7';
 	const OPT_STATE    = 'wpf_index_state';
 	const OPT_PROGRESS = 'wpf_index_rebuild';
 	const OPT_QUEUE    = 'wpf_index_queue';
@@ -117,6 +117,8 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 
 	/**
 	 * Create or upgrade the tables (dbDelta), stamp the state option and remember filters that pre-date 4.0.
+	 *
+	 * @version 4.1.3
 	 */
 	public static function install_tables() {
 		global $wpdb;
@@ -146,6 +148,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
   menu_order int(11) NOT NULL DEFAULT 0,
   author_id bigint(20) unsigned NOT NULL DEFAULT 0,
   title varchar(191) NOT NULL DEFAULT '',
+  sku varchar(191) NOT NULL DEFAULT '',
   created datetime NULL,
   modified datetime NULL,
   indexed_at datetime NOT NULL,
@@ -155,6 +158,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
   KEY published_stock_price (published,stock_status,price),
   KEY published_price (published,price),
   KEY sort_default (published,parent_id,menu_order,title),
+  KEY published_sku (published,sku),
   KEY author_id (author_id),
   KEY root_id (root_id)
 ) $charset;"
@@ -204,6 +208,12 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		}
 		$prevVersion         = empty( $state['db_version'] ) ? '' : (string) $state['db_version'];
 		$layoutChanged       = '' !== $prevVersion && self::DB_VERSION !== $prevVersion && ! empty( $state['last_full_run'] );
+
+		// 6 -> 7 added `sku` (4.1.3): copy the product's _sku meta in place, no rebuild needed. Done before the version
+		if ( '' !== $prevVersion && (int) $prevVersion < 7 ) {
+			$wpdb->query( "UPDATE {$t['products']} i INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = i.product_id AND pm.meta_key = '_sku' SET i.sku = LEFT(pm.meta_value, 191)" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
+		}
+
 		$state['db_version'] = self::DB_VERSION;
 		update_option( self::OPT_STATE, $state, true );
 		// Keys replaced since 4.0.0 development builds (dbDelta only adds).
@@ -1199,7 +1209,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		foreach ( $rowsP as $r ) {
 			$vals[] = $wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- self::num() returns a numeric literal or NULL, never request data
-				'(%d,%d,%d,%s,' . self::num( $r['price'] ) . ',' . self::num( isset( $r['price_max'] ) ? $r['price_max'] : $r['price'] ) . ',' . self::num( $r['regular_price'] ) . ',' . self::num( $r['sale_price'] ) . ',%d,%s,' . self::num( $r['stock_qty'], true ) . ',%f,%d,%d,%d,%d,%d,%d,%s,%s,%s,%s)',
+				'(%d,%d,%d,%s,' . self::num( $r['price'] ) . ',' . self::num( isset( $r['price_max'] ) ? $r['price_max'] : $r['price'] ) . ',' . self::num( $r['regular_price'] ) . ',' . self::num( $r['sale_price'] ) . ',%d,%s,' . self::num( $r['stock_qty'], true ) . ',%f,%d,%d,%d,%d,%d,%d,%s,%s,%s,%s,%s)',
 				$r['product_id'],
 				$r['parent_id'],
 				isset( $r['root_id'] ) ? $r['root_id'] : ( $r['parent_id'] ? $r['parent_id'] : $r['product_id'] ),
@@ -1214,12 +1224,13 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 				$r['menu_order'],
 				$r['author_id'],
 				$r['title'],
+				$r['sku'] ?? '',
 				$r['created'],
 				$r['modified'],
 				$now
 			);
 		}
-		$wpdb->query( "INSERT INTO {$t['products']} (product_id,parent_id,root_id,product_type,price,price_max,regular_price,sale_price,on_sale,stock_status,stock_qty,rating,review_count,total_sales,featured,published,menu_order,author_id,title,created,modified,indexed_at) VALUES " . implode( ',', $vals ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every value tuple comes out of $wpdb->prepare() (self::num() returns a numeric literal or NULL); only our own index table names are interpolated
+		$wpdb->query( "INSERT INTO {$t['products']} (product_id,parent_id,root_id,product_type,price,price_max,regular_price,sale_price,on_sale,stock_status,stock_qty,rating,review_count,total_sales,featured,published,menu_order,author_id,title,sku,created,modified,indexed_at) VALUES " . implode( ',', $vals ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every value tuple comes out of $wpdb->prepare() (self::num() returns a numeric literal or NULL); only our own index table names are interpolated
 
 		if ( $rowsT ) {
 			$vals = array();
@@ -1260,6 +1271,8 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 
 	/**
 	 * One products table row from a WC product or variation.
+	 *
+	 * @version 4.1.3
 	 */
 	private static function product_row( $product, $parent_id, $visible, $now, $post, $parent = null ) {
 		$price   = $product->get_price( 'edit' );
@@ -1299,6 +1312,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 			'menu_order'    => (int) ( $parent ? $parent->get_menu_order( 'edit' ) : $product->get_menu_order( 'edit' ) ),
 			'author_id'     => (int) $post->post_author,
 			'title'         => mb_substr( (string) $post->post_title, 0, 191 ),
+			'sku'           => mb_substr( (string) $product->get_sku(), 0, 191 ),
 			'created'       => $created ? $created->date( 'Y-m-d H:i:s' ) : $post->post_date_gmt,
 			'modified'      => $modified ? $modified->date( 'Y-m-d H:i:s' ) : $post->post_modified_gmt,
 		);

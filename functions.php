@@ -2,7 +2,7 @@
 /**
  * Product Filter by WBW - Functions
  *
- * @version 3.4.6
+ * @version 4.1.3
  *
  * @author woobewoo
  */
@@ -446,40 +446,41 @@ if ( ! function_exists( 'woobewoo_pf_pro_incompatible_notice' ) ) {
 /**
  * woobewoo_pf_translate_string.
  *
- * @version 3.4.6
+ * @version 4.1.3
  */
 if ( ! function_exists( 'woobewoo_pf_translate_string' ) ) {
 	function woobewoo_pf_translate_string( $value, $name = '', $context = 'woo-product-filter', $register = null ) {
-		if ( has_action( 'wpml_register_single_string' ) ) {
-			// Each string needs its own name: with an empty name WPML/Polylang keep only the last string
-			// registered and Polylang copies translations between them. The lookup below uses the value as name.
-			if ( '' === (string) $name ) {
-				$name = $value;
-			}
-			// Register the string only when a filter is saved or in wp-admin screens, never on
-			// front-end page views or AJAX filtering (Polylang/WPML write to the DB on each call).
-			if ( null === $register ) {
-				$register = is_admin() && ! wp_doing_ajax();
-			}
-			if ( $register ) {
-				do_action(
-					'wpml_register_single_string', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-					$context,
-					$name,
-					$value
-				);
-			}
+		if ( ! has_action( 'wpml_register_single_string' ) ) {
+			return $value;
+		}
 
-			// Get the translated value.
-			return apply_filters(
-				'wpml_translate_single_string', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-				$value,
+		// Each string needs its own name: with an empty name WPML/Polylang keep only the last string
+		// registered and Polylang copies translations between them. The lookup below uses the value as name.
+		if ( '' === (string) $name ) {
+			$name = $value;
+		}
+		// Register the string only when a filter is saved or in wp-admin screens, never on
+		// front-end page views or AJAX filtering (Polylang/WPML write to the DB on each call).
+		if ( null === $register ) {
+			$register = is_admin() && ! wp_doing_ajax();
+		}
+		if ( $register ) {
+			do_action(
+				'wpml_register_single_string', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 				$context,
+				$name,
 				$value
 			);
 		}
 
-		return $value;
+		// Get the translated value.
+		return apply_filters(
+			'wpml_translate_single_string', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+			$value,
+			$context,
+			$name
+		);
+
 	}
 }
 

@@ -6,7 +6,7 @@
  * the facet index, serves the JSON endpoint the vanilla JS talks to, hooks the WooCommerce loop for
  * "variations as products", runs the structural accessibility report and renders the WCAG badge shortcode.
  *
- * @version 4.0.0
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -290,7 +290,25 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
+	 * Gets translatable filter settings.
+	 *
+	 * @version 4.1.3
+	 * @since   4.1.3
+	 */
+	public static function get_translatable_settings() {
+		return array(
+			'filter_title',
+			'show_clean_button_word',
+			'apply_button_word',
+			'mobile_drawer_text',
+			'text_no_products'
+		);
+	}
+
+	/**
 	 * A typed filter level setting with the schema default.
+	 *
+	 * @version 4.1.3
 	 */
 	public static function setting( $settings, $key, $default = null ) {
 		$schema = self::schema();
@@ -299,10 +317,12 @@ class WooBeWoo_PF_Frontend4 {
 			$def['default'] = $default;
 		}
 		$s = ( isset( $settings['settings'] ) && is_array( $settings['settings'] ) ) ? $settings['settings'] : $settings;
-		if ( ! is_array( $s ) || ! array_key_exists( $key, $s ) ) {
-			return $def['default'];
+		$value = ( is_array( $s ) && array_key_exists( $key, $s ) ) ? self::cast( $s[ $key ], $def ) : $def['default'];
+
+		if ( in_array( $key, self::get_translatable_settings(), true ) && is_string( $value ) && '' !== $value  ) {
+			$value = woobewoo_pf_translate_string( $value );
 		}
-		return self::cast( $s[ $key ], $def );
+		return $value;
 	}
 
 	/**

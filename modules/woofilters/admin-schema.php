@@ -22,7 +22,7 @@
  *
  * Filter `woobewoo_pf_admin_schema` to add or change controls (Pro adds its own).
  *
- * @version 4.0.0
+ * @version 4.1.3
  * @since   4.0.0
  *
  * @author woobewoo
@@ -110,6 +110,8 @@ class WooBeWoo_PF_Admin_Schema {
 
 	/**
 	 * The controls of the plain words groups. Values are read and written through `key`.
+	 *
+	 * @version 4.1.3
 	 */
 	public static function controls() {
 		$yesNoOpen = array(
@@ -119,6 +121,7 @@ class WooBeWoo_PF_Admin_Schema {
 		);
 		$controls  = array(
 			/* ---------------------------------------------------------- whole filter: basics */
+			array( 'id' => 'filter_title', 'group' => 'basics', 'scope' => 'main', 'key' => 'filter_title', 'type' => 'text', 'label' => __( 'Filter Title', 'woo-product-filter' ), 'help' => __( 'Heading shown above the filter. Leave blank to show no heading.', 'woo-product-filter' ) ),
 			array( 'id' => 'enable_ajax', 'group' => 'basics', 'scope' => 'main', 'key' => 'enable_ajax', 'type' => 'switch', 'label' => __( 'Update results without reloading', 'woo-product-filter' ), 'help' => __( 'The back button still works.', 'woo-product-filter' ) ),
 			array( 'id' => 'auto_update_filter', 'group' => 'basics', 'scope' => 'main', 'key' => 'auto_update_filter', 'type' => 'switch', 'label' => __( 'Apply as soon as shoppers pick', 'woo-product-filter' ), 'help' => __( 'Off: shoppers press a "Filter" button first.', 'woo-product-filter' ), 'writes' => array( 'show_filtering_button' => array( '1' => '0', '' => '1' ) ) ),
 			array( 'id' => 'filter_recount', 'group' => 'basics', 'scope' => 'main', 'key' => 'filter_recount', 'type' => 'switch', 'label' => __( 'Update the counts as shoppers pick', 'woo-product-filter' ), 'help' => __( 'Choices that would lead to zero products are hidden or greyed out.', 'woo-product-filter' ) ),
