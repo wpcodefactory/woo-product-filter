@@ -113,7 +113,9 @@ class WooBeWoo_PF_Frontend4 {
 	public static function addonWrappers() {
 		return apply_filters(
 			'woobewoo_pf_frontend4_addon_wrappers',
-			array( '.eael-product-grid', '.eael-woo-product-gallery', '.hfe-woo-products-wrapper', '.uael-woo-products', '.uael-woocommerce', '.bdt-wc-products', '.bdt-ep-wc-products', '.bdt-wc-carousel', '.jet-woo-products', '.dipl_woo_products' )
+			// 4.1.3: Elementor Pro Loop Grid (product loop). Its cards come from a loop template and its page links are
+			// Elementor's own, so the whole widget is swapped from the filtered page (the classic engine handled it too).
+			array( 'div.elementor-widget[data-widget_type="loop-grid.product"]', '.eael-product-grid', '.eael-woo-product-gallery', '.hfe-woo-products-wrapper', '.uael-woo-products', '.uael-woocommerce', '.bdt-wc-products', '.bdt-ep-wc-products', '.bdt-wc-carousel', '.jet-woo-products', '.dipl_woo_products' )
 		);
 	}
 
