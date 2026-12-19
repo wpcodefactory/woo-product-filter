@@ -1428,7 +1428,9 @@ class WooBeWoo_PF_Frontend4 {
 			$page     = $engine->ids( $query->page, $per, $query->sort, false );
 			$out['pages']       = (int) $page['pages'];
 			$out['per_page']    = $per;
+			$setup              = self::card_setup( $ctx );
 			$out['html']        = self::render_products( $page['ids'], $page, $filter );
+			self::card_setup_end( $setup );
 			$out['result_count_html'] = self::result_count_html( $page );
 			$out['pagination_html']   = 'pages' === $mode ? self::pagination_html( $query, $page, $base ) : '';
 			$out['has_more']    = $page['page'] < $page['pages'];
@@ -1651,6 +1653,108 @@ class WooBeWoo_PF_Frontend4 {
 		$site   = get_bloginfo( 'name' );
 		$parts  = array_filter( array( $labels ? implode( ', ', $labels ) : '', $page, $site ) );
 		return apply_filters( 'woobewoo_pf_frontend4_title', implode( ' – ', $parts ), $query, $filter, $ctx );
+	}
+
+	/**
+	 * 4.1.3: the live update renders cards in admin-ajax, where WordPress never fires `wp`. Themes that change the
+	 * product cards there (many add their card hooks on `wp`, behind is_shop() and the like) got plain WooCommerce cards
+	 * after a pick. The main query is set to the page the filter is on (conditionals only, no SQL) and the active
+	 * theme's own `wp` callbacks run once before the cards; plugins, WordPress and WooCommerce callbacks stay out.
+	 * `woobewoo_pf_frontend4_card_setup_hooks` (default array( 'wp' )) and `woobewoo_pf_frontend4_card_setup_callback`
+	 * (true/false per callback, with its file) widen or narrow that. Returns what card_setup_end() puts back.
+	 */
+	public static function card_setup( $ctx ) {
+		global $wp_filter;
+		static $done = false;
+		$saved = array( isset( $GLOBALS['wp_query'] ) ? $GLOBALS['wp_query'] : null, isset( $GLOBALS['wp_the_query'] ) ? $GLOBALS['wp_the_query'] : null );
+		if ( $done || ! wp_doing_ajax() ) {
+			return null;
+		}
+		$done = true;
+		$vars = array( 'post_type' => 'product' );
+		if ( ! empty( $ctx['taxonomy'] ) && ! empty( $ctx['term_id'] ) ) {
+			$term = get_term( (int) $ctx['term_id'], (string) $ctx['taxonomy'] );
+			$tx   = get_taxonomy( (string) $ctx['taxonomy'] );
+			if ( $term instanceof WP_Term && $tx && ! empty( $tx->query_var ) ) {
+				$vars = array( $tx->query_var => $term->slug );
+			}
+		} elseif ( isset( $ctx['search'] ) && '' !== (string) $ctx['search'] ) {
+			$vars['s'] = (string) $ctx['search'];
+		} elseif ( ! empty( $ctx['base'] ) && function_exists( 'wc_get_page_id' ) ) {
+			$pid = url_to_postid( (string) $ctx['base'] );
+			if ( $pid && (int) $pid !== (int) wc_get_page_id( 'shop' ) ) {
+				$vars = array( 'page_id' => (int) $pid );
+			}
+		}
+		$page = new WP_Query();
+		$page->parse_query( $vars );
+		$GLOBALS['wp_query']     = $page; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- put back by card_setup_end()
+		$GLOBALS['wp_the_query'] = $page; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- put back by card_setup_end()
+		$dirs = array_unique( array( trailingslashit( wp_normalize_path( get_stylesheet_directory() ) ), trailingslashit( wp_normalize_path( get_template_directory() ) ) ) );
+		$wp   = isset( $GLOBALS['wp'] ) ? $GLOBALS['wp'] : null;
+		ob_start();
+		foreach ( (array) apply_filters( 'woobewoo_pf_frontend4_card_setup_hooks', array( 'wp' ) ) as $hook ) {
+			if ( empty( $wp_filter[ $hook ] ) || ! is_object( $wp_filter[ $hook ] ) || empty( $wp_filter[ $hook ]->callbacks ) ) {
+				continue;
+			}
+			$byPriority = $wp_filter[ $hook ]->callbacks;
+			ksort( $byPriority, SORT_NUMERIC );
+			foreach ( $byPriority as $callbacks ) {
+				foreach ( $callbacks as $cb ) {
+					$file  = self::callback_file( $cb['function'] );
+					$theme = false;
+					foreach ( $dirs as $dir ) {
+						if ( '' !== $file && 0 === strpos( $file, $dir ) ) {
+							$theme = true;
+						}
+					}
+					if ( ! apply_filters( 'woobewoo_pf_frontend4_card_setup_callback', $theme, $cb['function'], $file, $hook ) ) {
+						continue;
+					}
+					try {
+						call_user_func_array( $cb['function'], array_slice( array( $wp ), 0, max( 0, (int) $cb['accepted_args'] ) ) );
+					} catch ( Throwable $e ) {
+						continue;
+					}
+				}
+			}
+		}
+		ob_end_clean();
+		return $saved;
+	}
+
+	/**
+	 * Puts back the main query card_setup() replaced.
+	 */
+	public static function card_setup_end( $saved ) {
+		if ( ! is_array( $saved ) ) {
+			return;
+		}
+		$GLOBALS['wp_query']     = $saved[0]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the value card_setup() found
+		$GLOBALS['wp_the_query'] = $saved[1]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the value card_setup() found
+	}
+
+	/**
+	 * File a hook callback is defined in ('' when unknown), with forward slashes.
+	 */
+	private static function callback_file( $fn ) {
+		try {
+			if ( is_array( $fn ) && isset( $fn[0], $fn[1] ) ) {
+				$r = new ReflectionMethod( $fn[0], $fn[1] );
+			} elseif ( is_string( $fn ) && false !== strpos( $fn, '::' ) ) {
+				$r = new ReflectionMethod( $fn );
+			} elseif ( $fn instanceof Closure || is_string( $fn ) ) {
+				$r = new ReflectionFunction( $fn );
+			} elseif ( is_object( $fn ) && method_exists( $fn, '__invoke' ) ) {
+				$r = new ReflectionMethod( $fn, '__invoke' );
+			} else {
+				return '';
+			}
+			$file = $r->getFileName();
+			return $file ? wp_normalize_path( $file ) : '';
+		} catch ( Throwable $e ) {
+			return '';
+		}
 	}
 
 	/**
