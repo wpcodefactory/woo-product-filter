@@ -298,9 +298,8 @@ This plugin may communicate with the following third-party services:
 
 = 4.1.3 - 21/12/2026 =
 * New - Classic mode: one setting keeps the classic 3.x engine for the whole site, with normal updates. Turning it on puts back, as it was, every filter that was switched to 4.0. It is on by default for sites that had filters before 4.x and still run all of them on the classic engine. Both engines stay: the classic engine no longer has an end date.
-* Fix - Classic engine: a filter placed "In the shop sidebar" sits in the theme's shop sidebar instead of under the products, and the Chips and Swatches looks show their choices side by side.
-* Tweak - Setup wizard: says when Classic mode is on, and leaves out the 4.0 index, which Classic mode does not use.
 * New - 4.0 engine: product tag blocks can show as swatches, with a color or picture per tag under Products > Tags.
+* Fix - Classic engine: a filter placed "In the shop sidebar" sits in the theme's shop sidebar instead of under the products, and the Chips and Swatches looks show their choices side by side.
 * Fix - Classic filters on attributes with non-Latin names (for example Hebrew) filter the products again when a 4.0 filter is also active on the page.
 * Fix - 4.0 engine: an index rebuild no longer stops halfway and stays at the same count.
 * Fix - 4.0 engine: products missing from the filter index are added back automatically.
@@ -315,6 +314,7 @@ This plugin may communicate with the following third-party services:
 * Fix - 4.0 engine: clearing the filters resets the page address when the page reloads.
 * Fix - Builder: the Filter title setting is back, so the filter heading can be changed or hidden.
 * Fix - Switch to the 4.0 engine: blocks that hid empty choices keep hiding them.
+* Tweak - Setup wizard: says when Classic mode is on, and leaves out the 4.0 index, which Classic mode does not use.
 * Tweak - Fresh translation template.
 
 = 4.1.2 - 14/12/2026 =
