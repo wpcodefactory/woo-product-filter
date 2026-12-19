@@ -23,6 +23,33 @@
 	W.sameOrigin = function (u) {
 		try { return new URL(u, window.location.href).origin === window.location.origin; } catch (e) { return false; }
 	};
+
+	/**
+	 * 4.1.3: true when el is a theme or builder pager: every link in it goes to another page of the list this page shows
+	 * (/page/2/, ?paged=2, ?product-page=2, Elementor's ?e-page-…=2, or page 1 itself) and one at least names a page.
+	 */
+	var PAGE_PATH = /\/page\/\d+\/?$/;
+	var PAGE_ARG = /(^|&)(paged|product-page|page|e-page-[\w-]+)=\d+(&|$)/;
+	W.isPager = function (el) {
+		var links = el.querySelectorAll('a[href]');
+		if (!links.length || links.length > 40 || el.querySelector('img, form, input, select, textarea, .product')) { return false; }
+		var here = window.location.pathname.replace(PAGE_PATH, '/').replace(/\/$/, '');
+		var named = false;
+		for (var i = 0; i < links.length; i++) {
+			var u;
+			try { u = new URL(links[i].getAttribute('href'), window.location.href); } catch (e) { return false; }
+			if (u.origin !== window.location.origin || u.pathname.replace(PAGE_PATH, '/').replace(/\/$/, '') !== here) { return false; }
+			if (PAGE_PATH.test(u.pathname) || PAGE_ARG.test(u.search.slice(1))) { named = true; }
+		}
+		return named;
+	};
+
+	/** 4.1.3: hide a pager the filter has made stale (inline, so a theme rule cannot show it again). */
+	W.hidePager = function (el) {
+		el.hidden = true;
+		el.style.setProperty('display', 'none', 'important');
+		el.setAttribute('data-wpf4-stale', '1');
+	};
 	/**
 	 * 4.1.1: markup fetched from a page of this site, before it is put into the live document: no script elements,
 	 * no on* handlers, no javascript: addresses. The page is the site's own, so this changes nothing a product grid
@@ -352,6 +379,8 @@
 		rc.forEach(function (n, i) { if (rc2[i] && !n.closest('[data-wpf4]')) { n.replaceWith(W.clean(document.importNode(rc2[i], true))); } });
 		var pg = document.querySelectorAll('.woocommerce-pagination'), pg2 = doc.querySelectorAll('.woocommerce-pagination');
 		pg.forEach(function (n, i) { if (!n.closest('[data-wpf4]')) { if (pg2[i]) { n.replaceWith(W.clean(document.importNode(pg2[i], true))); } else { n.remove(); } } });
+		// 4.1.3: "Show more" and infinite scroll keep their own control; the swapped in page numbers stay hidden.
+		if (this.config.pagination === 'load_more' || this.config.pagination === 'infinite') { this.hideServerPagers(); }
 		// Widgets with their own scripts (EA masonry, UAE grid) re-init on this event; jQuery widgets listen too.
 		document.dispatchEvent(new CustomEvent('wpf:addon-swapped', { detail: { filterId: this.id, selector: this.addonSelector } }));
 		if (window.jQuery) { window.jQuery(document.body).trigger('post-load'); }
@@ -945,7 +974,9 @@
 		if (res.result_count_html !== undefined) {
 			rc.forEach(function (n) { var t = document.createElement('div'); t.innerHTML = res.result_count_html; if (t.firstElementChild) { n.replaceWith(t.firstElementChild); } });
 		}
-		var pag = document.querySelectorAll('.woocommerce-pagination');
+		// 4.1.3: a theme's own pager still links the unfiltered pages: hidden (WooCommerce's is replaced below).
+		this.themePagers().forEach(W.hidePager);
+		var pag = document.querySelectorAll('.woocommerce-pagination:not([data-wpf4-stale])');
 		if (this.config.pagination === 'pages') {
 			if (pag.length) {
 				pag.forEach(function (n, i) { if (i === 0 && res.pagination_html) { var t = document.createElement('div'); t.innerHTML = res.pagination_html; n.replaceWith(t.firstElementChild); } else { n.remove(); } });
@@ -1326,6 +1357,37 @@
 		});
 	};
 
+	/**
+	 * 4.1.3: pagers next to the product list that are not WooCommerce's (.woocommerce-pagination, handled on its own):
+	 * a theme's or builder's own page links after the list or after one of the two wrappers around it.
+	 */
+	Filter.prototype.themePagers = function () {
+		var c = this.container || this.findContainer();
+		var out = [], self = this;
+		if (!c) { return out; }
+		var scopes = [c], p = c;
+		for (var i = 0; i < 2 && p.parentElement && p.parentElement !== document.body; i++) { p = p.parentElement; scopes.push(p); }
+		var skip = '.woocommerce-pagination, .wpf4-pagination, .wpf4-loadMore, .wpf4-sentinel, [data-wpf4], [data-wpf4-stale]';
+		var test = function (n) {
+			if (n === self.more || n.closest(skip) || out.some(function (o) { return o.contains(n); }) || n.querySelector(skip)) { return false; }
+			if (W.isPager(n)) { out.push(n); return true; }
+			return false;
+		};
+		scopes.forEach(function (s) {
+			for (var n = s.nextElementSibling; n; n = n.nextElementSibling) {
+				// The pager itself, or one inside a wrapper the theme prints after the list (with the sort box, the count).
+				if (!test(n)) { Array.prototype.slice.call(n.querySelectorAll('nav, ul, ol, div, p'), 0, 60).forEach(test); }
+			}
+		});
+		return out;
+	};
+
+	/** 4.1.3: "Show more" and infinite scroll replace the page links: WooCommerce's and the theme's are hidden from the start. */
+	Filter.prototype.hideServerPagers = function () {
+		document.querySelectorAll('.woocommerce-pagination').forEach(function (n) { if (!n.closest('[data-wpf4]')) { W.hidePager(n); } });
+		this.themePagers().forEach(W.hidePager);
+	};
+
 	Filter.prototype.setupLoadMore = function () {
 		var self = this;
 		var wrap = document.createElement('div');
@@ -1344,6 +1406,7 @@
 		});
 		this.placeMore();
 		this.updateMore({ has_more: this.initialHasMore() });
+		this.hideServerPagers();
 	};
 
 	Filter.prototype.setupInfinite = function () {
@@ -1354,6 +1417,7 @@
 		this.more = sentinel;
 		this.placeMore();
 		this.hasMore = this.initialHasMore();
+		this.hideServerPagers();
 		if (!('IntersectionObserver' in window)) { return; }
 		this.observer = new IntersectionObserver(function (entries) {
 			if (!entries[0].isIntersecting || self.loading || !self.hasMore) { return; }
@@ -1364,7 +1428,9 @@
 	};
 
 	Filter.prototype.initialHasMore = function () {
-		return !!document.querySelector('.woocommerce-pagination a.next, .woocommerce-pagination .next');
+		if (document.querySelector('.woocommerce-pagination a.next, .woocommerce-pagination .next')) { return true; }
+		// 4.1.3: a theme pager instead of WooCommerce's.
+		return this.themePagers().some(function (n) { return !!n.querySelector('a.next, a[rel~="next"], .next a, a.next-page, a.page-numbers.next'); });
 	};
 
 	Filter.prototype.placeMore = function () {
