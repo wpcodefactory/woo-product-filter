@@ -5,7 +5,7 @@ Tags: product filter, woocommerce product filter, ajax filter, woocommerce filte
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.1.2
+Stable tag: 4.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -217,7 +217,7 @@ Yes. Pro is an add-on, so the free plugin stays installed and active.
 
 = I am updating from 3.x. Will my filters change? =
 
-No. Filters made before 4.0 keep running on the classic 3.x engine, with the same look and settings, until you switch them. The builder has a "Filter engine" stripe at the top that shows which engine runs a filter and switches it in one click. The phone drawer is also off for those filters until you turn it on in the Phone group.
+No. Filters made before 4.0 keep running on the classic 3.x engine, with the same look and settings, until you switch them. If all your filters still run the classic engine, 4.1.3 turns on Classic mode: every filter, new ones too, runs the classic engine and updates work as usual. You can turn Classic mode off on the Filters screen. The classic engine has no end date. The builder has a "Filter engine" stripe at the top that shows which engine runs a filter and switches it in one click. The phone drawer is also off for those filters until you turn it on in the Phone group.
 
 = How does the one click setup choose my filters? =
 
@@ -295,6 +295,25 @@ This plugin may communicate with the following third-party services:
 18. Pro: A/B testing. Two filters, half the shoppers each, carts and orders compared.
 
 == Changelog ==
+
+= 4.1.3 - 21/12/2026 =
+* New - Classic mode: one setting keeps the classic 3.x engine for the whole site, with normal updates. Turning it on puts back, as it was, every filter that was switched to 4.0. It is on by default for sites that had filters before 4.x and still run all of them on the classic engine. Both engines stay: the classic engine no longer has an end date.
+* New - 4.0 engine: product tag blocks can show as swatches, with a color or picture per tag under Products > Tags.
+* Fix - Classic filters on attributes with non-Latin names (for example Hebrew) filter the products again when a 4.0 filter is also active on the page.
+* Fix - 4.0 engine: an index rebuild no longer stops halfway and stays at the same count.
+* Fix - 4.0 engine: products missing from the filter index are added back automatically.
+* Fix - 4.0 engine: an Elementor Pro Loop Grid keeps its own product cards and page links when shoppers filter.
+* Fix - 4.0 engine: with "Always filter the whole catalogue" on, a category page shows the same products after a reload as in the live update, and Clear all goes back to the category's products.
+* Fix - 4.0 engine: product cards keep the theme's own additions after a pick.
+* Fix - 4.0 engine: with Show more or infinite scroll, the theme's page numbers no longer show under the products; after a pick, a theme's own page links are hidden.
+* Fix - 4.0 engine: a block set to swatches keeps them when the filter's Look is Swatches or Chips.
+* Fix - 4.0 engine: Sort by SKU orders by the product SKU instead of the product id.
+* Fix - 4.0 engine: filter texts set in the builder can be translated again.
+* Fix - 4.0 engine: the Load more button hides when there are no more products.
+* Fix - 4.0 engine: clearing the filters resets the page address when the page reloads.
+* Fix - Builder: the Filter title setting is back, so the filter heading can be changed or hidden.
+* Fix - Switch to the 4.0 engine: blocks that hid empty choices keep hiding them.
+* Tweak - Fresh translation template.
 
 = 4.1.2 - 14/12/2026 =
 * Fix - 4.0 engine: "Hide this block when it has one choice" works, and a block with no choice left hides when "Hide choices with no products" is on.
