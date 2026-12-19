@@ -1063,6 +1063,32 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
+	 * 4.1.3: "Always filter the whole catalogue" on a category (tag, attribute) page with something picked: the list
+	 * comes from the whole catalogue, as the live update shows it, so the archive's own term no longer narrows the main
+	 * query (it cut post__in back to the category on a load or reload). The page stays that archive: its template,
+	 * title and description come from the queried term, read before this (page_context()).
+	 */
+	public static function drop_archive_term( $q, $taxonomy ) {
+		$tx = get_taxonomy( $taxonomy );
+		if ( $tx && ! empty( $tx->query_var ) ) {
+			$q->set( $tx->query_var, '' );
+		}
+		if ( $q->get( 'taxonomy' ) === $taxonomy ) {
+			$q->set( 'taxonomy', '' );
+			$q->set( 'term', '' );
+		}
+		$tq = $q->get( 'tax_query' );
+		if ( is_array( $tq ) ) {
+			foreach ( $tq as $k => $clause ) {
+				if ( is_array( $clause ) && isset( $clause['taxonomy'] ) && $clause['taxonomy'] === $taxonomy ) {
+					unset( $tq[ $k ] );
+				}
+			}
+			$q->set( 'tax_query', $tq );
+		}
+	}
+
+	/**
 	 * Feed the main WooCommerce product query from the index.
 	 */
 	public static function onProductQuery( $q ) {
@@ -1088,6 +1114,9 @@ class WooBeWoo_PF_Frontend4 {
 		$q->set( 'orderby', 'post__in' );
 		$q->set( 'order', 'ASC' );
 		$q->set( 'wpf4', 1 );
+		if ( ! empty( $ctx['all_products'] ) && $ctx['taxonomy'] && $query->has_filters() ) {
+			self::drop_archive_term( $q, $ctx['taxonomy'] );
+		}
 		$per  = WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ); // 4.1.0: the filter's own count
 		if ( 'pages' !== $mode && $query->page > 1 ) {
 			$q->set( 'posts_per_page', $per * $query->page );
