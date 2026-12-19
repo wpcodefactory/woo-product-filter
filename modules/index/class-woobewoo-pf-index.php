@@ -400,9 +400,34 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		return $exists;
 	}
 
+	/**
+	 * 4.1.3: Classic mode is on (WooBeWoo_PF_Frontend4::classic_mode()).
+	 */
+	public static function classic_mode() {
+		return class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::classic_mode();
+	}
+
+	/**
+	 * 4.1.3: drop the index jobs still queued (Classic mode turned on).
+	 */
+	public static function unschedule_all() {
+		foreach ( array( self::HOOK_BATCH, self::HOOK_QUEUE ) as $hook ) {
+			if ( function_exists( 'as_unschedule_all_actions' ) ) {
+				as_unschedule_all_actions( $hook );
+			}
+			wp_clear_scheduled_hook( $hook );
+		}
+	}
+
 	/* ------------------------------------------------------------------ hooks */
 
 	protected function hooks() {
+		// 4.1.3: Classic mode, the index is not built or kept up to date. Jobs still queued finish without work.
+		if ( self::classic_mode() ) {
+			add_action( self::HOOK_BATCH, '__return_null', 10, 0 );
+			add_action( self::HOOK_QUEUE, '__return_null', 10, 0 );
+			return;
+		}
 		// Tables are created or upgraded after `init` (never while plugins load: cron constants and
 		// WooCommerce are not ready yet) and on activation.
 		if ( did_action( 'init' ) ) {
@@ -593,6 +618,9 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	 * Schedule a job through Action Scheduler when WooCommerce provides it, else WP-Cron.
 	 */
 	public static function schedule( $hook, $args = array(), $delay = 0 ) {
+		if ( self::classic_mode() ) {
+			return false;
+		}
 		if ( ! did_action( 'init' ) ) {
 			// Too early: queue the call for after init.
 			add_action(
@@ -646,6 +674,9 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	 * and SEO meter while it polls and by the Rebuild button. Returns true when a batch was put back in the queue.
 	 */
 	public static function resume_stalled() {
+		if ( self::classic_mode() ) {
+			return false;
+		}
 		$p = self::progress();
 		if ( empty( $p['running'] ) || empty( $p['started'] ) ) {
 			return false;
@@ -677,7 +708,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	 */
 	public static function storefront_check() {
 		global $wpdb;
-		if ( ! self::installed() ) {
+		if ( self::classic_mode() || ! self::installed() ) {
 			return;
 		}
 		$state = self::state();
@@ -719,6 +750,9 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	 */
 	public static function schedule_full_rebuild() {
 		global $wpdb;
+		if ( self::classic_mode() ) {
+			return self::progress();
+		}
 		if ( self::progress_running() ) {
 			self::resume_stalled();
 			return self::progress();
@@ -867,6 +901,9 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	 */
 	public static function index_missing( $limit = 0 ) {
 		global $wpdb;
+		if ( self::classic_mode() ) {
+			return 0;
+		}
 		$t   = self::tables();
 		$sql = "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$t['products']} i ON i.product_id = p.ID WHERE p.post_type = 'product' AND p.post_status NOT IN ('trash','auto-draft') AND i.product_id IS NULL ORDER BY p.ID ASC";
 		if ( $limit > 0 ) {

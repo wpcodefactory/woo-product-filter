@@ -7,11 +7,12 @@
  *  - analyze():    what a switch changes for one filter (classic-only settings with a non-default value, mapped or
  *                  dropped; custom CSS / JS to check; page-builder add-on grids on the site).
  *  - switchTo4():  snapshot the row (History + our own copy), write the mapped 4.0 keys, set the engine, log it.
- *  - revert():     put the snapshot back (kept for at least one release after the switch).
+ *  - revert():     put the snapshot back (4.1.3: kept until the filter is switched back, with no end date).
  *  - autoSwitch(): on update, switch the filters where nothing changes (no classic-only setting in use, no custom
  *                  code, no add-on grid plugin on the site). Logged; never silent.
  *  - notice():     on the plugin screens, a card per classic filter: Preview on 4.0 / Switch, with the exact list,
- *                  and Switch back on the migrated ones. Dated: the classic engine ends with CLASSIC_END.
+ *                  and Switch back on the migrated ones. 4.1.3: no end date, both engines stay; Classic mode keeps
+ *                  the classic engine for the whole site (classicModeOn() / classicModeOff()).
  *
  * @version 4.0.0
  * @since   4.0.0
@@ -29,9 +30,6 @@ class WooBeWoo_PF_Engine_Migration {
 	const OPT_KEEP4 = 'wpf_engine_autoswitch_kept'; // 4.0.1: auto-switched filters the owner chose to keep on 4.0.
 	const AJAX      = 'woobewoo_pf_engine_migration';
 
-	/** The classic engine is removed in this version, on or after this date. */
-	const CLASSIC_END_VERSION = '4.2';
-	const CLASSIC_END_DATE    = '2027-03-31';
 
 	/** Plugins whose product grids the classic engine hooks and the 4.0 engine hooks through grids(); their presence makes a filter placed by shortcode / widget / builder not auto-switchable. */
 	public static function addonPlugins() {
@@ -53,6 +51,7 @@ class WooBeWoo_PF_Engine_Migration {
 		add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'reviewNotice' ), 5 );
 		add_action( 'admin_init', array( __CLASS__, 'maybeAutoSwitch' ), 30 );
+		add_action( 'init', array( __CLASS__, 'maybeClassicModeDefault' ), 30 );
 	}
 
 	/* ------------------------------------------------------------------ rules */
@@ -688,7 +687,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * On update: switch every classic filter where nothing changes. Once per plugin version.
 	 */
 	public static function maybeAutoSwitch() {
-		if ( ! current_user_can( 'manage_options' ) || (string) get_option( self::OPT_AUTO ) === WPF_VERSION ) {
+		if ( WooBeWoo_PF_Frontend4::classic_mode() || ! current_user_can( 'manage_options' ) || (string) get_option( self::OPT_AUTO ) === WPF_VERSION ) {
 			return;
 		}
 		update_option( self::OPT_AUTO, WPF_VERSION, true );
@@ -742,6 +741,152 @@ class WooBeWoo_PF_Engine_Migration {
 		}
 		$base = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );
 		return add_query_arg( array( 'wpf_preview' => $draftId, 'wpf_preview_of' => (int) $id ), $base );
+	}
+
+	/* ------------------------------------------------------------------ Classic mode (4.1.3) */
+
+	/**
+	 * Filters 4.0 made that Classic mode turned classic, so turning it off gives them back the 4.0 engine.
+	 */
+	const OPT_CLASSIC_WAS4 = 'wpf_classic_mode_was4';
+
+	/**
+	 * Once, on the first request with 4.1.3: sites updated from 3.x whose filters all still run the classic engine get
+	 * Classic mode, so nothing changes for them. Any other site keeps the 4.0 behaviour. The owner's own choice later
+	 * (on or off) is never overwritten.
+	 */
+	public static function maybeClassicModeDefault() {
+		if ( false !== get_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, false ) ) {
+			return;
+		}
+		// wpf_filters_before_4: the filters that existed when 4.x first ran (empty on a new site).
+		$before  = get_option( 'wpf_filters_before_4', false );
+		$filters = WooBeWoo_PF_Frontend4::filters();
+		$on      = is_array( $before ) && ! empty( $before ) && ! empty( $filters ) && ! get_option( self::OPT_SNAP, array() );
+		if ( $on ) {
+			foreach ( $filters as $f ) {
+				if ( '4' === WooBeWoo_PF_Frontend4::stored_engine_of( $f['id'], $f['settings'] ) ) {
+					$on = false;
+					break;
+				}
+			}
+		}
+		update_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, $on ? '1' : '0', true );
+		if ( $on ) {
+			WooBeWoo_PF_Index::unschedule_all();
+			self::log( 0, '', 'classic_mode_auto', null );
+		}
+	}
+
+	/**
+	 * What turning Classic mode on does to the filters: the switched ones go back to their classic copy, the ones made
+	 * on 4.0 run the classic engine. Each: id => title.
+	 */
+	public static function classicModePlan() {
+		$plan = array( 'restore' => array(), 'made4' => array() );
+		$snap = (array) get_option( self::OPT_SNAP, array() );
+		foreach ( WooBeWoo_PF_Frontend4::filters() as $f ) {
+			if ( '4' !== WooBeWoo_PF_Frontend4::stored_engine_of( $f['id'], $f['settings'] ) ) {
+				continue;
+			}
+			if ( ! empty( $snap[ (int) $f['id'] ] ) ) {
+				$plan['restore'][ (int) $f['id'] ] = (string) $f['title'];
+			} else {
+				$plan['made4'][ (int) $f['id'] ] = (string) $f['title'];
+			}
+		}
+		return $plan;
+	}
+
+	/**
+	 * Turn Classic mode on: put back the classic copy of every switched filter, store the classic engine on the filters
+	 * made on 4.0 (remembered for classicModeOff()), stop the index jobs.
+	 */
+	public static function classicModeOn() {
+		$plan   = self::classicModePlan();
+		$failed = array();
+		foreach ( $plan['restore'] as $id => $title ) {
+			if ( is_wp_error( self::revert( $id ) ) ) {
+				$failed[] = $title;
+			}
+		}
+		$was4 = array_map( 'intval', (array) get_option( self::OPT_CLASSIC_WAS4, array() ) );
+		foreach ( $plan['made4'] as $id => $title ) {
+			$f = self::filterOf( $id );
+			if ( ! $f ) {
+				continue;
+			}
+			$f['settings']['settings']['frontend_engine'] = 'legacy';
+			if ( self::writeSettings( $id, $f['settings'] ) ) {
+				$was4[] = (int) $id;
+			} else {
+				$failed[] = $title;
+			}
+		}
+		update_option( self::OPT_CLASSIC_WAS4, array_values( array_unique( $was4 ) ), false );
+		update_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, '1', true );
+		WooBeWoo_PF_Frontend4::flush_filters();
+		WooBeWoo_PF_Index::unschedule_all();
+		self::log( 0, '', 'classic_mode_on', null );
+		return array( 'restored' => count( $plan['restore'] ), 'made4' => count( $plan['made4'] ), 'failed' => $failed );
+	}
+
+	/**
+	 * Turn Classic mode off: the filters made on 4.0 get the 4.0 engine back, the index is brought up to date in the
+	 * background. Filters from 3.x stay classic until the owner moves them.
+	 */
+	public static function classicModeOff() {
+		update_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, '0', true );
+		foreach ( array_map( 'intval', (array) get_option( self::OPT_CLASSIC_WAS4, array() ) ) as $id ) {
+			$f = self::filterOf( $id );
+			if ( $f && 'legacy' === (string) ( isset( $f['settings']['settings']['frontend_engine'] ) ? $f['settings']['settings']['frontend_engine'] : '' ) ) {
+				$f['settings']['settings']['frontend_engine'] = '4';
+				self::writeSettings( $id, $f['settings'] );
+			}
+		}
+		delete_option( self::OPT_CLASSIC_WAS4 );
+		WooBeWoo_PF_Frontend4::flush_filters();
+		WooBeWoo_PF_Index::maybe_install();
+		WooBeWoo_PF_Index::schedule_full_rebuild();
+		self::log( 0, '', 'classic_mode_off', null );
+		return array( 'ok' => true );
+	}
+
+	/**
+	 * Filters screen, Classic mode on: one line and the way out.
+	 */
+	public static function classicModeNotice() {
+		$nonce = wp_create_nonce( self::AJAX );
+		echo '<div class="notice notice-info wpf-classic-mode" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( $nonce ) . '"><p>';
+		echo '<strong>' . esc_html__( 'Classic mode is on.', 'woo-product-filter' ) . '</strong> ';
+		echo esc_html__( 'Every filter runs the classic 3.x engine, the same as before 4.0, and new filters are classic too. Updates work as usual.', 'woo-product-filter' ) . ' ';
+		echo '<button type="button" class="button button-small" data-classic="off" data-confirm="' . esc_attr__( 'Turn off Classic mode? Filters made before 4.0 keep running the classic engine, and you can move each one to 4.0 from this screen. The 4.0 product index is rebuilt in the background.', 'woo-product-filter' ) . '">' . esc_html__( 'Turn off Classic mode', 'woo-product-filter' ) . '</button>';
+		echo '</p></div>';
+		self::classicModeScript( '.wpf-classic-mode' );
+	}
+
+	/**
+	 * Script for the Classic mode buttons ([data-classic] inside $box).
+	 */
+	private static function classicModeScript( $box ) {
+		?>
+		<script>
+		(function(){
+			var box=document.querySelector(<?php echo wp_json_encode( $box ); ?>);if(!box){return;}
+			box.addEventListener('click',function(e){
+				var b=e.target.closest('button[data-classic]');if(!b){return;}
+				if(!window.confirm(b.getAttribute('data-confirm'))){return;}
+				b.disabled=true;
+				var fd=new FormData();fd.append('action',<?php echo wp_json_encode( self::AJAX ); ?>);fd.append('_wpnonce',box.getAttribute('data-nonce'));fd.append('op','classic_'+b.getAttribute('data-classic'));
+				fetch(box.getAttribute('data-ajax'),{method:'POST',credentials:'same-origin',body:fd}).then(function(r){return r.json();}).then(function(r){
+					if(!r||!r.success){alert((r&&r.data&&r.data.message)||'Error');b.disabled=false;return;}
+					if(r.data&&r.data.failed&&r.data.failed.length){alert(<?php echo wp_json_encode( __( 'These filters could not be changed:', 'woo-product-filter' ) ); ?>+' '+r.data.failed.join(', '));}
+					window.location.reload();
+				}).catch(function(){b.disabled=false;});
+			});
+		})();
+		</script>
+		<?php
 	}
 
 	/* ------------------------------------------------------------------ admin */
@@ -823,7 +968,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * @since 4.0.1
 	 */
 	public static function reviewNotice() {
-		if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
+		if ( WooBeWoo_PF_Frontend4::classic_mode() || ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
 			return;
 		}
 		$screen = get_current_screen();
@@ -889,11 +1034,6 @@ class WooBeWoo_PF_Engine_Migration {
 		<?php
 	}
 
-	public static function endText() {
-		/* translators: 1: plugin version, 2: date */
-		return sprintf( __( 'The classic engine is removed in Product Filter %1$s (%2$s). Until then every filter still on it keeps working as it does today.', 'woo-product-filter' ), self::CLASSIC_END_VERSION, date_i18n( get_option( 'date_format' ), strtotime( self::CLASSIC_END_DATE ) ) );
-	}
-
 	public static function notice() {
 		if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
 			return;
@@ -906,6 +1046,12 @@ class WooBeWoo_PF_Engine_Migration {
 		if ( $tab && ! in_array( $tab, array( 'woofilters', 'overview', 'setup' ), true ) ) {
 			return;
 		}
+		if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+			if ( ! $tab || 'woofilters' === $tab ) {
+				self::classicModeNotice();
+			}
+			return;
+		}
 		$classic  = self::classicFilters();
 		$switched = self::switchedFilters();
 		$auto     = get_transient( 'wpf_engine_autoswitch_notice' );
@@ -914,12 +1060,25 @@ class WooBeWoo_PF_Engine_Migration {
 		}
 		$nonce = wp_create_nonce( self::AJAX );
 		echo '<div class="notice notice-info wpf-engine-notice" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( $nonce ) . '">';
+		// 4.1.3: Classic mode, offered wherever the classic and 4.0 choice is made.
+		$plan    = self::classicModePlan();
+		$confirm = __( 'Keep the classic 3.x engine for the whole site? Every filter runs it, new filters are classic, and the 4.0 parts that run on their own stay off. Updates work as usual, and you can turn it off here later.', 'woo-product-filter' );
+		if ( $plan['restore'] ) {
+			/* translators: %s: filter names */
+			$confirm .= "\n\n" . sprintf( __( 'Put back as they were before the switch to 4.0 (changes made since then are lost): %s', 'woo-product-filter' ), implode( ', ', $plan['restore'] ) );
+		}
+		if ( $plan['made4'] ) {
+			/* translators: %s: filter names */
+			$confirm .= "\n\n" . sprintf( __( 'Made with 4.0, these run the classic engine too, so check them on the shop: %s', 'woo-product-filter' ), implode( ', ', $plan['made4'] ) );
+		}
+		echo '<p class="wpf-classic-offer"><strong>' . esc_html__( 'Want your filters to stay as they were before 4.0?', 'woo-product-filter' ) . '</strong> ' . esc_html__( 'Classic mode keeps the classic 3.x engine for the whole site, with normal updates.', 'woo-product-filter' ) . ' ';
+		echo '<button type="button" class="button button-small" data-classic="on" data-confirm="' . esc_attr( $confirm ) . '">' . esc_html__( 'Turn on Classic mode', 'woo-product-filter' ) . '</button></p>';
 		if ( $auto ) {
-			echo '<p><strong>' . esc_html( sprintf( _n( '%d filter now runs the 4.0 engine.', '%d filters now run the 4.0 engine.', count( (array) $auto ), 'woo-product-filter' ), count( (array) $auto ) ) ) . '</strong> ' . esc_html__( 'They were switched automatically on update. Each one has a "Switch back" link below for one release.', 'woo-product-filter' ) . '</p>';
+			echo '<p><strong>' . esc_html( sprintf( _n( '%d filter now runs the 4.0 engine.', '%d filters now run the 4.0 engine.', count( (array) $auto ), 'woo-product-filter' ), count( (array) $auto ) ) ) . '</strong> ' . esc_html__( 'They were switched automatically on update. Each one has a "Switch back" link below.', 'woo-product-filter' ) . '</p>';
 			delete_transient( 'wpf_engine_autoswitch_notice' );
 		}
 		if ( $classic ) {
-			echo '<p><strong>' . esc_html( sprintf( _n( '%d filter still runs the classic engine.', '%d filters still run the classic engine.', count( $classic ), 'woo-product-filter' ), count( $classic ) ) ) . '</strong> ' . esc_html( self::endText() ) . '</p>';
+			echo '<p><strong>' . esc_html( sprintf( _n( '%d filter still runs the classic engine.', '%d filters still run the classic engine.', count( $classic ), 'woo-product-filter' ), count( $classic ) ) ) . '</strong> ' . esc_html__( 'They keep working as they do today, and stay on the classic engine until you move them.', 'woo-product-filter' ) . '</p>';
 			echo '<ul class="wpf-engine-list">';
 			foreach ( $classic as $f ) {
 				$a = self::analyze( $f );
@@ -969,7 +1128,7 @@ class WooBeWoo_PF_Engine_Migration {
 		(function(){
 			var box=document.querySelector('.wpf-engine-notice');if(!box){return;}
 			box.addEventListener('click',function(e){
-				var b=e.target.closest('button[data-act]');if(!b){return;}
+				var b=e.target.closest('button[data-act]');if(!b||!b.closest('[data-id]')){return;}
 				var id=b.closest('[data-id]').getAttribute('data-id'),act=b.getAttribute('data-act');
 				if(act==='switch'&&!window.confirm(<?php echo wp_json_encode( __( 'Switch this filter to the 4.0 engine? A copy of the classic version is kept and "Switch back" restores it.', 'woo-product-filter' ) ); ?>)){return;}
 				b.disabled=true;
@@ -983,6 +1142,7 @@ class WooBeWoo_PF_Engine_Migration {
 		})();
 		</script>
 		<?php
+		self::classicModeScript( '.wpf-engine-notice' );
 	}
 
 	public static function ajax() {
@@ -1000,7 +1160,16 @@ class WooBeWoo_PF_Engine_Migration {
 				}
 				wp_send_json_success( self::analyze( $f ) );
 				break;
+			case 'classic_on':
+				wp_send_json_success( self::classicModeOn() );
+				break;
+			case 'classic_off':
+				wp_send_json_success( self::classicModeOff() );
+				break;
 			case 'preview':
+				if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+					wp_send_json_error( array( 'message' => __( 'Classic mode is on for this site.', 'woo-product-filter' ) ) );
+				}
 				$url = self::previewUrl( $id );
 				if ( ! $url ) {
 					wp_send_json_error( array( 'message' => __( 'Preview is not available (the setup module is off).', 'woo-product-filter' ) ) );
@@ -1008,6 +1177,9 @@ class WooBeWoo_PF_Engine_Migration {
 				wp_send_json_success( array( 'url' => $url ) );
 				break;
 			case 'switch':
+				if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+					wp_send_json_error( array( 'message' => __( 'Classic mode is on for this site.', 'woo-product-filter' ) ) );
+				}
 				$r = self::switchTo4( $id, 'manual' );
 				if ( is_wp_error( $r ) ) {
 					wp_send_json_error( array( 'message' => $r->get_error_message() ) );

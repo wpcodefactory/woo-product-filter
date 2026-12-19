@@ -445,6 +445,10 @@ class WooBeWoo_PF_Woofilters_Model extends WooBeWoo_PF_Model {
 			}
 			$data['settings']['frontend_engine'] = $engine;
 		}
+		// 4.1.3: Classic mode, every filter saved (builder, setup, duplicate) is stored as a classic filter.
+		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) && class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::classic_mode() ) {
+			$data['settings']['frontend_engine'] = 'legacy';
+		}
 
 		$data['settings']['filters']['order'] = isset( $settings['filters'] ) && isset( $settings['filters']['order'] ) ? $settings['filters']['order'] : '';
 		$notEdit                              = array( 'filters' );

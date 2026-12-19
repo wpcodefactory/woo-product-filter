@@ -56,7 +56,9 @@ class WooBeWoo_PF_Frontend4 {
 			}
 		}
 		WooBeWoo_PF_Index::boot();
-		WooBeWoo_PF_Bot_Cache::boot();
+		if ( ! self::classic_mode() ) {
+			WooBeWoo_PF_Bot_Cache::boot();
+		}
 		// 4.0.0: the block registry (also under WP-CLI and REST, where the woofilters module boots this early).
 		if ( ! class_exists( 'WooBeWoo_PF_Blocks' ) ) {
 			require_once WPF_MODULES_DIR . 'woofilters' . WPF_DS . 'class-woobewoo-pf-blocks.php';
@@ -371,9 +373,38 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
-	 * Storefront engine of a filter: 4 or legacy.
+	 * 4.1.3: Classic mode, one site-wide choice to keep the 3.x engine. Every filter runs the classic engine, new filters
+	 * are classic, and the 4.0 parts that work on their own (the index and its jobs, the storefront scripts, the bot copy,
+	 * the filtered-page structured data, the switch notices) stay off. Turned on and off in
+	 * WooBeWoo_PF_Engine_Migration (classicModeOn() / classicModeOff()).
+	 */
+	const CLASSIC_MODE_OPTION = 'wpf_classic_mode';
+
+	public static function classic_mode() {
+		return '1' === (string) get_option( self::CLASSIC_MODE_OPTION, '0' );
+	}
+
+	/**
+	 * Engine a new filter or a draft gets when nothing is stored yet.
+	 */
+	public static function default_engine() {
+		return self::classic_mode() ? 'legacy' : '4';
+	}
+
+	/**
+	 * Storefront engine of a filter: 4 or legacy. Classic mode runs every filter on the classic engine.
 	 */
 	public static function engine_of( $id, $settings ) {
+		if ( self::classic_mode() ) {
+			return 'legacy';
+		}
+		return self::stored_engine_of( $id, $settings );
+	}
+
+	/**
+	 * Engine stored for a filter (or resolved for a row from 3.x), whatever Classic mode says.
+	 */
+	public static function stored_engine_of( $id, $settings ) {
 		$s = ( isset( $settings['settings'] ) && is_array( $settings['settings'] ) ) ? $settings['settings'] : (array) $settings;
 		if ( isset( $s['frontend_engine'] ) && '' !== $s['frontend_engine'] ) {
 			// 'classic' was the builder's option key in early 4.0 builds; both mean the 3.x engine.
@@ -573,7 +604,7 @@ class WooBeWoo_PF_Frontend4 {
 		// Drafts come from the 4.0 wizard and builder: engine 4 unless the draft says otherwise (the builder sends
 		// "legacy" for a filter made before 4.0).
 		if ( ! isset( $settings['settings']['frontend_engine'] ) || '' === (string) $settings['settings']['frontend_engine'] ) {
-			$settings['settings']['frontend_engine'] = '4';
+			$settings['settings']['frontend_engine'] = self::default_engine();
 		}
 		$setup    = WooBeWoo_PF_Frame::_()->getModule( 'setup' );
 		$pid      = ( $setup && method_exists( $setup->getModel(), 'previewId' ) ) ? (int) $setup->getModel()->previewId( $draftId ) : 900000000 + ( crc32( $draftId ) % 90000000 );
@@ -957,6 +988,10 @@ class WooBeWoo_PF_Frontend4 {
 	public static function active_filter( $wpQuery = null ) {
 		static $resolved = false;
 		static $found    = null;
+		// 4.1.3: Classic mode, no 4.0 filter drives any page.
+		if ( self::classic_mode() ) {
+			return null;
+		}
 		// 4.1.3: a 3.x parameter engine 4 cannot read (non-Latin attribute slug) goes to the classic filter that wrote it.
 		if ( self::has_legacy_filters() && self::request_has_classic_only_params() ) {
 			return apply_filters( 'woobewoo_pf_frontend4_active_filter', null, $wpQuery );
@@ -1394,11 +1429,15 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	public static function hasVariationStockIndex( $has ) {
+		// Classic mode does not keep the index up to date: Pro reads stock from WooCommerce, as with Free 3.x.
+		if ( self::classic_mode() ) {
+			return (bool) $has;
+		}
 		return WooBeWoo_PF_Index::installed() ? true : (bool) $has;
 	}
 
 	public static function variationStockLookup( $result, $productId = 0, $attributes = array() ) {
-		if ( ! WooBeWoo_PF_Index::installed() || ! $productId ) {
+		if ( self::classic_mode() || ! WooBeWoo_PF_Index::installed() || ! $productId ) {
 			return $result;
 		}
 		$row = WooBeWoo_PF_Index::lookup_variation( (int) $productId, (array) $attributes );
