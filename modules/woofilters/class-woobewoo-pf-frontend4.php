@@ -1214,6 +1214,10 @@ class WooBeWoo_PF_Frontend4 {
 			'ctx'      => $ctx,
 			'engine'   => $engine,
 		);
+		// 4.1.3: an index left incomplete heals from the storefront (throttled; after the page is sent).
+		if ( ! has_action( 'shutdown', array( 'WooBeWoo_PF_Index', 'storefront_check' ) ) && method_exists( 'WooBeWoo_PF_Index', 'storefront_check' ) ) {
+			add_action( 'shutdown', array( 'WooBeWoo_PF_Index', 'storefront_check' ), 20 );
+		}
 		if ( self::$loopHooked || ! $query->has_filters() ) {
 			return;
 		}

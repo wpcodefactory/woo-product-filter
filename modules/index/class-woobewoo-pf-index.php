@@ -668,6 +668,40 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		return true;
 	}
 
+	/**
+	 * 4.1.3: the storefront never looked at whether the index is whole, so after a build that stopped partway results
+	 * and counts came from the indexed part only until someone opened Speed and SEO. Run on shutdown of a storefront
+	 * request at most every 5 minutes (the time is kept in the state option, which is already loaded): a build marked
+	 * running is picked up again if its next batch is gone (resume_stalled()); otherwise published products with no
+	 * index row go to the update queue, up to 5000 per check, and the queue runner indexes them in batches.
+	 */
+	public static function storefront_check() {
+		global $wpdb;
+		if ( ! self::installed() ) {
+			return;
+		}
+		$state = self::state();
+		$now   = time();
+		if ( ! empty( $state['checked'] ) && ( $now - (int) $state['checked'] ) < 5 * MINUTE_IN_SECONDS && (int) $state['checked'] <= $now ) {
+			return;
+		}
+		$state['checked'] = $now;
+		update_option( self::OPT_STATE, $state, true );
+		if ( self::progress_running() ) {
+			self::resume_stalled();
+			return;
+		}
+		$t   = self::tables();
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$t['products']} i ON i.product_id = p.ID WHERE p.post_type = 'product' AND p.post_status = 'publish' AND i.product_id IS NULL ORDER BY p.ID ASC LIMIT %d", 5000 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- our own index table name from self::tables(); the limit is prepared
+		if ( ! $ids ) {
+			return;
+		}
+		$queue = get_option( self::OPT_QUEUE, array() );
+		$queue = array_values( array_unique( array_merge( is_array( $queue ) ? $queue : array(), array_map( 'intval', $ids ) ) ) );
+		update_option( self::OPT_QUEUE, $queue, false );
+		self::schedule( self::HOOK_QUEUE, array(), 0 );
+	}
+
 	public static function lock() {
 		if ( get_transient( self::LOCK ) ) {
 			return false;
