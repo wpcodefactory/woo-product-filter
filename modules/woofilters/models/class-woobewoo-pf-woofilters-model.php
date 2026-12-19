@@ -445,6 +445,18 @@ class WooBeWoo_PF_Woofilters_Model extends WooBeWoo_PF_Model {
 			}
 			$data['settings']['frontend_engine'] = $engine;
 		}
+		// 4.1.3: on a site that started on 4.x the classic engine is not offered; a filter is stored as classic only
+		// when it already was (set to classic before 4.1.3).
+		if ( isset( $data['settings']['frontend_engine'] ) && in_array( (string) $data['settings']['frontend_engine'], array( 'legacy', 'classic' ), true ) && class_exists( 'WooBeWoo_PF_Frontend4' ) && ! WooBeWoo_PF_Frontend4::classic_available() ) {
+			$wasClassic = false;
+			if ( ! empty( $data['id'] ) ) {
+				$row        = $this->getById( (int) $data['id'] );
+				$wasClassic = $row && 'legacy' === WooBeWoo_PF_Frontend4::stored_engine_of( (int) $data['id'], woobewoo_pf_decode_settings( $row['setting_data'] ) );
+			}
+			if ( ! $wasClassic ) {
+				$data['settings']['frontend_engine'] = '4';
+			}
+		}
 		// 4.1.3: Classic mode, every filter saved (builder, setup, duplicate) is stored as a classic filter.
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) && class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::classic_mode() ) {
 			$data['settings']['frontend_engine'] = 'legacy';

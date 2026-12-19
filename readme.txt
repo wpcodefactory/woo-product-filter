@@ -314,6 +314,7 @@ This plugin may communicate with the following third-party services:
 * Fix - 4.0 engine: clearing the filters resets the page address when the page reloads.
 * Fix - Builder: the Filter title setting is back, so the filter heading can be changed or hidden.
 * Fix - Switch to the 4.0 engine: blocks that hid empty choices keep hiding them.
+* Tweak - The classic engine is offered only to sites that used Product Filter before 4.0. A site that started on 4.x builds every filter with the 4.0 engine; a filter already set to classic keeps it.
 * Tweak - Setup wizard: says when Classic mode is on, and leaves out the 4.0 index, which Classic mode does not use.
 * Tweak - Fresh translation template.
 

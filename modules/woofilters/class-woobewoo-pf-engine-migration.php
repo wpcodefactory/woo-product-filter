@@ -1071,8 +1071,12 @@ class WooBeWoo_PF_Engine_Migration {
 			/* translators: %s: filter names */
 			$confirm .= "\n\n" . sprintf( __( 'Made with 4.0, these run the classic engine too, so check them on the shop: %s', 'woo-product-filter' ), implode( ', ', $plan['made4'] ) );
 		}
-		echo '<p class="wpf-classic-offer"><strong>' . esc_html__( 'Want your filters to stay as they were before 4.0?', 'woo-product-filter' ) . '</strong> ' . esc_html__( 'Classic mode keeps the classic 3.x engine for the whole site, with normal updates.', 'woo-product-filter' ) . ' ';
-		echo '<button type="button" class="button button-small" data-classic="on" data-confirm="' . esc_attr( $confirm ) . '">' . esc_html__( 'Turn on Classic mode', 'woo-product-filter' ) . '</button></p>';
+		// 4.1.3: offered only to sites that ran 3.x (WooBeWoo_PF_Frontend4::classic_available()).
+		$offer = WooBeWoo_PF_Frontend4::classic_available();
+		if ( $offer ) {
+			echo '<p class="wpf-classic-offer"><strong>' . esc_html__( 'Want your filters to stay as they were before 4.0?', 'woo-product-filter' ) . '</strong> ' . esc_html__( 'Classic mode keeps the classic 3.x engine for the whole site, with normal updates.', 'woo-product-filter' ) . ' ';
+			echo '<button type="button" class="button button-small" data-classic="on" data-confirm="' . esc_attr( $confirm ) . '">' . esc_html__( 'Turn on Classic mode', 'woo-product-filter' ) . '</button></p>';
+		}
 		if ( $auto ) {
 			echo '<p><strong>' . esc_html( sprintf( _n( '%d filter now runs the 4.0 engine.', '%d filters now run the 4.0 engine.', count( (array) $auto ), 'woo-product-filter' ), count( (array) $auto ) ) ) . '</strong> ' . esc_html__( 'They were switched automatically on update. Each one has a "Switch back" link below.', 'woo-product-filter' ) . '</p>';
 			delete_transient( 'wpf_engine_autoswitch_notice' );
@@ -1161,6 +1165,9 @@ class WooBeWoo_PF_Engine_Migration {
 				wp_send_json_success( self::analyze( $f ) );
 				break;
 			case 'classic_on':
+				if ( ! WooBeWoo_PF_Frontend4::classic_available() ) {
+					wp_send_json_error( array( 'message' => __( 'The classic engine is for sites that used Product Filter before 4.0.', 'woo-product-filter' ) ) );
+				}
 				wp_send_json_success( self::classicModeOn() );
 				break;
 			case 'classic_off':

@@ -86,6 +86,12 @@ if ( ! is_array( $wbwCounts ) || ! isset( $wbwCounts['tax'] ) ) {
 	</div>
 </div>
 
+<?php
+// 4.1.3: the engine choice is for sites that ran 3.x, and for a filter already stored as classic.
+$wbwEngineChoice = ! class_exists( 'WooBeWoo_PF_Frontend4' ) || WooBeWoo_PF_Frontend4::classic_available()
+	|| ( ! empty( $this->filter['id'] ) && 'legacy' === WooBeWoo_PF_Frontend4::stored_engine_of( (int) $this->filter['id'], $this->settings ) );
+?>
+<?php if ( $wbwEngineChoice ) : ?>
 <section class="wbw-engine" id="wpfEngineStripe" aria-labelledby="wpfEngineTitle" tabindex="-1">
 	<div class="wbw-engine__head">
 		<span class="wbw-engine__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
@@ -119,6 +125,7 @@ if ( ! is_array( $wbwCounts ) || ! isset( $wbwCounts['tax'] ) ) {
 		</ul>
 	</details>
 </section>
+<?php endif; ?>
 
 <div class="wbw-cols" id="wpfBuilder">
 	<aside class="wbw-left" id="wpfBuilderBlocks" aria-label="<?php esc_attr_e( 'Blocks in this filter', 'woo-product-filter' ); ?>">

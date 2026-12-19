@@ -385,6 +385,28 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
+	 * Whether this site is offered the classic engine (4.1.3): only sites that ran 3.x, that is filters existed when
+	 * 4.x first ran, a filter was switched from Classic, Classic mode is on, or Pro 3.x is installed. A site that
+	 * started on 4.x gets the 4.0 engine only. A filter already stored as classic keeps that engine either way.
+	 * Unknown history (the marker is not written yet) keeps the choice.
+	 */
+	public static function classic_available() {
+		if ( self::classic_mode() ) {
+			return true;
+		}
+		$before    = get_option( 'wpf_filters_before_4', false );
+		$available = false === $before || ( is_array( $before ) && ! empty( $before ) );
+		if ( ! $available ) {
+			$snap      = get_option( 'wpf_engine_migration_snap', array() );
+			$available = ! empty( $snap );
+		}
+		if ( ! $available && class_exists( 'WooBeWoo_PF_Legacy_Compat' ) && method_exists( 'WooBeWoo_PF_Legacy_Compat', 'isLegacyPro' ) ) {
+			$available = WooBeWoo_PF_Legacy_Compat::isLegacyPro();
+		}
+		return (bool) apply_filters( 'woobewoo_pf_classic_available', $available );
+	}
+
+	/**
 	 * Engine a new filter or a draft gets when nothing is stored yet.
 	 */
 	public static function default_engine() {
