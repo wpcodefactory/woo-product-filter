@@ -546,6 +546,9 @@
 			html += '<option value="' + esc( k ) + '"' + ( k === ( state.storeType || s.store_type.type ) ? ' selected' : '' ) + '>' + esc( D.types[ k ] ) + '</option>';
 		} );
 		html += '</select></div>';
+		if ( D.classicMode ) {
+			html += '<p class="wbw-muted">Classic mode is on, so this filter runs the classic 3.x engine, like your other filters. You can turn Classic mode off on the Filters screen.</p>';
+		}
 		html += buttons( 'welcome', '<span class="wbw-live">Nothing goes live until step 7.</span>' );
 		return html;
 	}
@@ -698,9 +701,11 @@
 	function renderSpeed() {
 		var html = kicker( 'Step 6 of 7 · Set for you' );
 		html += '<h1 class="wbw-h1">Fast and found by Google, from day one.</h1>';
-		html += '<p class="wbw-text">Six things, all on. Each one says what it does. You can change them later in Speed and SEO.</p>';
+		html += '<p class="wbw-text">' + ( D.classicMode ? 'Five things, all on.' : 'Six things, all on.' ) + ' Each one says what it does. You can change them later in Speed and SEO.</p>';
 		html += '<div class="wbw-card wbw-speed-rows" style="gap:0">';
-		html += speedRow( 'index', 'Index fresh', 'A ready list of every product\'s sizes, prices and stock, so counts answer in under 50 ms.' );
+		if ( ! D.classicMode ) {
+			html += speedRow( 'index', 'Index fresh', 'A ready list of every product\'s sizes, prices and stock, so counts answer in under 50 ms.' );
+		}
 		html += speedRow( 'wbw_cache_counts', 'Counts from cache', 'Counts are reused until a product changes.' );
 		html += speedRow( 'wbw_clean_links', 'Clean links', 'Helper parameters stay out of the address bar.' );
 		html += speedRow( 'canonical_links', 'Canonical and noindex', 'Filtered pages point Google to the plain page and ask not to be listed.' );
@@ -708,6 +713,9 @@
 		html += speedRow( 'wbw_allow_ai_shoppers', 'Allow AI shoppers', 'ChatGPT, Claude, Perplexity and Google\'s AI get a clean door, not every link combination.' );
 		html += '</div>';
 		html += '<p class="wbw-muted">Nothing here changes how your shop looks. It changes how fast it answers and what Google sees.</p>';
+		if ( D.classicMode ) {
+			html += '<p class="wbw-muted">Classic mode is on: the index belongs to the 4.0 engine, so it starts when Classic mode is off.</p>';
+		}
 		html += buttons( 'speed' );
 		return html;
 	}
@@ -725,7 +733,7 @@
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( names.length ) + ' filters chosen: ' + esc( names.join( ', ' ) ) + '</span></div>';
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Looks good on a phone: drawer ' + ( state.phone.drawer ? 'on' : 'off' ) + '</span></div>';
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( placeWords[ state.place ] ) + ': product grid ' + ( state.selectorTest && state.selectorTest.found ? 'found (' + esc( state.selector ) + ')' : 'set to ' + esc( state.selector ) ) + '</span></div>';
-		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Speed and SEO: index ' + ( D.health && D.health.percent >= 95 ? 'fresh' : 'rebuilding' ) + ', cache ' + ( state.speed.wbw_cache_counts ? 'on' : 'off' ) + ', clean links ' + ( state.speed.wbw_clean_links ? 'on' : 'off' ) + ', bots ' + ( state.speed.wbw_bot_limit ? 'calm' : 'free' ) + '</span></div>';
+		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Speed and SEO: ' + ( D.classicMode ? 'classic engine' : 'index ' + ( D.health && D.health.percent >= 95 ? 'fresh' : 'rebuilding' ) ) + ', cache ' + ( state.speed.wbw_cache_counts ? 'on' : 'off' ) + ', clean links ' + ( state.speed.wbw_clean_links ? 'on' : 'off' ) + ', bots ' + ( state.speed.wbw_bot_limit ? 'calm' : 'free' ) + '</span></div>';
 		html += '<div class="wbw-check' + ( state.published ? '' : ' wbw-check--todo' ) + '"><span aria-hidden="true">' + ( state.published ? '✓' : '6' ) + '</span><span>Published</span></div>';
 		if ( state.published && state.published.paused && state.published.paused.length ) {
 			var names = state.published.paused.map( function ( f ) { return esc( f.title ); } ).join( ', ' );
@@ -763,7 +771,7 @@
 			+ '<div class="wbw-code"><span>Block: Product Filter</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="Product Filter">Copy</button></div>'
 			+ '<div class="wbw-code"><span>Elementor: Product Filter widget</span><span class="wbw-meta" style="font-weight:700">Drag it in</span></div></div>'
 			+ '<div class="wbw-card">' + kicker( 'Speed and SEO, set for you' ) + '<div class="wbw-seo-grid">'
-			+ seoCell( true, 'Index ' + ( D.health && D.health.percent >= 95 ? 'fresh' + ( D.health.last_run ? ', ' + agoText( D.health.last_run ) : '' ) : 'rebuilding' ) )
+			+ ( D.classicMode ? '' : seoCell( true, 'Index ' + ( D.health && D.health.percent >= 95 ? 'fresh' + ( D.health.last_run ? ', ' + agoText( D.health.last_run ) : '' ) : 'rebuilding' ) ) )
 			+ seoCell( state.speed.wbw_cache_counts, 'Counts from cache' ) + seoCell( state.speed.wbw_clean_links, 'Clean links' ) + seoCell( state.speed.canonical_links, 'Canonical and noindex' ) + seoCell( state.speed.wbw_bot_limit, 'Bot speed limit' ) + seoCell( state.speed.wbw_allow_ai_shoppers, 'Allow AI shoppers' )
 			+ '</div><a class="wbw-link wbw-link--ink" href="' + esc( D.speedUrl ) + '">Change these in Speed and SEO</a></div>';
 		aside.hidden = state.step !== 'publish';

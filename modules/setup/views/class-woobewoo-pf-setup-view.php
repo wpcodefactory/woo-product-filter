@@ -53,6 +53,7 @@ class WooBeWoo_PF_Setup_View extends WooBeWoo_PF_View {
 			'isPro'          => (bool) WooBeWoo_PF_Frame::_()->isPro(),
 			'pro'            => $this->proLine(),
 			'health'         => $health,
+			'classicMode'    => class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::classic_mode(),
 			'firstWeekDate'  => date_i18n( 'j F', time() + 7 * DAY_IN_SECONDS ),
 			'builderExists'  => (bool) WooBeWoo_PF_Frame::_()->getModule( 'woofilters' ),
 			'addProductUrl'  => admin_url( 'post-new.php?post_type=product' ),

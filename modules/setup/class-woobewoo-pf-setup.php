@@ -53,6 +53,7 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 			add_action( 'wp', array( $this, 'maybeStartPreview' ), 1 );
 			add_action( 'woocommerce_before_shop_loop', array( $this, 'renderAbove' ), 15 );
 			add_action( 'woocommerce_sidebar', array( $this, 'renderSidebar' ), 5 );
+			add_action( 'dynamic_sidebar_before', array( $this, 'renderInThemeSidebar' ), 5, 2 );
 			add_action( 'wp_footer', array( $this, 'renderFallback' ), 5 );
 		}
 	}
@@ -295,18 +296,46 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 				$settings = woobewoo_pf_decode_settings( $row['setting_data'] );
 				$place    = empty( $settings['settings']['wbw_placement'] ) ? '' : $settings['settings']['wbw_placement'];
 				if ( isset( $cache[ $place ] ) ) {
-					$cache[ $place ][] = array( 'id' => (int) $row['id'] );
+					$cache[ $place ][] = array(
+						'id'      => (int) $row['id'],
+						'classic' => class_exists( 'WooBeWoo_PF_Frontend4' ) && 'legacy' === WooBeWoo_PF_Frontend4::engine_of( (int) $row['id'], $settings ),
+					);
 				}
 			}
 		}
 		return $cache;
 	}
 
-	protected function outputPlacement( $place, $wrapClass ) {
+	/**
+	 * A wizard filter that runs the classic engine (Classic mode, or switched back). Only the 4.0 engine builds the
+	 * "In the shop sidebar" column, so a classic one goes into the theme's own shop sidebar instead.
+	 *
+	 * @since 4.1.3
+	 */
+	protected function draftIsClassic() {
+		if ( ! $this->_previewDraft || ! class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
+			return false;
+		}
+		if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+			return true;
+		}
+		$engine = isset( $this->_previewDraft['settings']['frontend_engine'] ) ? (string) $this->_previewDraft['settings']['frontend_engine'] : '';
+		return in_array( $engine, array( 'legacy', 'classic' ), true );
+	}
+
+	/**
+	 * @param string    $place     above, sidebar or drawer.
+	 * @param string    $wrapClass Classes of the placement wrapper.
+	 * @param bool|null $classic   true: only classic engine filters; false: only 4.0 filters; null: both.
+	 */
+	protected function outputPlacement( $place, $wrapClass, $classic = null ) {
 		if ( $this->_previewDraft ) {
 			$draftPlace = empty( $this->_previewDraft['settings']['wbw_placement'] ) ? 'above' : $this->_previewDraft['settings']['wbw_placement'];
 			if ( 'shortcode' === $draftPlace ) {
 				$draftPlace = 'above'; // The shortcode goes wherever the owner pastes it; preview it above the products.
+			}
+			if ( null !== $classic && $classic !== $this->draftIsClassic() ) {
+				return;
 			}
 			if ( $draftPlace === $place && empty( $this->_placed['draft'] ) ) {
 				$this->_placed['draft'] = true;
@@ -319,7 +348,7 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 		}
 		$list = $this->getPlacedFilters();
 		foreach ( $list[ $place ] as $filter ) {
-			if ( ! empty( $this->_placed[ $filter['id'] ] ) ) {
+			if ( ! empty( $this->_placed[ $filter['id'] ] ) || ( null !== $classic && $classic !== $filter['classic'] ) ) {
 				continue;
 			}
 			$this->_placed[ $filter['id'] ] = true;
@@ -343,7 +372,32 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 		if ( ! $this->_previewDraft && ! ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) ) {
 			return;
 		}
-		$this->outputPlacement( 'sidebar', 'wpfAutoPlace-sidebar' );
+		// Classic engine filters wait for the theme's sidebar (renderInThemeSidebar()); with none, the footer
+		// fallback puts them before the products.
+		$this->outputPlacement( 'sidebar', 'wpfAutoPlace-sidebar', false );
+	}
+
+	/**
+	 * "In the shop sidebar" for a classic engine filter: at the top of the first widget area the theme prints after
+	 * the products (WooCommerce's woocommerce_sidebar, or after woocommerce_after_main_content as Storefront does),
+	 * so it sits in the sidebar column as a classic widget does. Footer and header areas are skipped. Before this,
+	 * the filter printed outside the theme's columns and ended up full width under the products.
+	 *
+	 * @since 4.1.3
+	 * @param int|string $index      Widget area.
+	 * @param bool       $hasWidgets Whether the area prints widgets (an empty area prints no container).
+	 */
+	public function renderInThemeSidebar( $index, $hasWidgets = true ) {
+		if ( ! $hasWidgets || did_action( 'get_footer' ) || preg_match( '/footer|header/i', (string) $index ) ) {
+			return;
+		}
+		if ( ! doing_action( 'woocommerce_sidebar' ) && ! did_action( 'woocommerce_after_main_content' ) ) {
+			return;
+		}
+		if ( ! $this->_previewDraft && ! ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) ) {
+			return;
+		}
+		$this->outputPlacement( 'sidebar', 'wpfAutoPlace-sidebar wpfAutoPlace-theme', true );
 	}
 
 	/**

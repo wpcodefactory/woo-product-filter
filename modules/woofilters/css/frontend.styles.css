@@ -11,7 +11,7 @@
 .wpfMainWrapper.wpfStyle-chips .wpfFilterContent li,
 .wpfMainWrapper.wpfStyle-swatches .wpfFilterContent li,
 .wpfMainWrapper .wpfFilterWrapper[data-wbw-style="chips"] .wpfFilterContent li,
-.wpfMainWrapper .wpfFilterWrapper[data-wbw-style="swatches"] .wpfFilterContent li { display: inline-block; margin: 0 6px 8px 0 !important; }
+.wpfMainWrapper .wpfFilterWrapper[data-wbw-style="swatches"] .wpfFilterContent li { display: inline-block; width: auto; margin: 0 6px 8px 0 !important; }
 .wpfMainWrapper.wpfStyle-chips .wpfFilterContent .wpfLiLabel,
 .wpfMainWrapper.wpfStyle-swatches .wpfFilterContent .wpfLiLabel,
 .wpfMainWrapper .wpfFilterWrapper[data-wbw-style="chips"] .wpfFilterContent .wpfLiLabel,
