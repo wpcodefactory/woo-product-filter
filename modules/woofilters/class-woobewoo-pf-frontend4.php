@@ -428,6 +428,28 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
+	 * 4.1.3: does the request carry a 3.x attribute or taxonomy parameter whose name the 4.0 engine cannot read? The
+	 * 4.0 keys are Latin only (sanitize_key), so a classic block on an attribute with a non-Latin slug, such as
+	 * wpf_filter_מתכת, writes a name engine 4 drops: the product list stayed unfiltered while the box was ticked.
+	 * With classic filters on the site, such a request is left to the classic engine, which reads these names.
+	 */
+	public static function request_has_classic_only_params() {
+		static $has = null;
+		if ( null !== $has ) {
+			return $has;
+		}
+		$has = false;
+		foreach ( array_keys( isset( $_GET ) && is_array( $_GET ) ? $_GET : array() ) as $k ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$k = (string) $k;
+			if ( preg_match( '/^(pr_)?wpf_filter_/', $k ) && ! preg_match( '/^(pr_)?wpf_filter_[a-z0-9_-]+$/', $k ) && preg_match( '/^(pr_)?wpf_filter_[\p{L}\p{N}\p{M}_%-]+$/u', $k ) ) {
+				$has = true;
+				break;
+			}
+		}
+		return $has;
+	}
+
+	/**
 	 * Filters made before 4.0 (in the upgrade marker, or written by 3.x later without an engine): how many, how many
 	 * still run the classic engine, how many the owner switched to 4.0, and the ones whose settings cannot be read.
 	 *
@@ -935,6 +957,10 @@ class WooBeWoo_PF_Frontend4 {
 	public static function active_filter( $wpQuery = null ) {
 		static $resolved = false;
 		static $found    = null;
+		// 4.1.3: a 3.x parameter engine 4 cannot read (non-Latin attribute slug) goes to the classic filter that wrote it.
+		if ( self::has_legacy_filters() && self::request_has_classic_only_params() ) {
+			return apply_filters( 'woobewoo_pf_frontend4_active_filter', null, $wpQuery );
+		}
 		// A filter printed on the page itself (shortcode or block) drives that page's grids, e.g. a Product Collection
 		// or [products] beside it, before any filter whose display rules merely allow it here.
 		$onPage = self::page_filter();
