@@ -18,7 +18,7 @@ class WooBeWoo_PF_Upgrade_Screen {
 
 	/**
 	 * The Pro offer. Prices are whole dollars ("$59", never "$59.99"); they match woobewoo.com.
-	 * Variation ids are the woobewoo.com checkout products (yearly 2620/2621/2622, lifetime 9950/9406/9296).
+	 * Buy buttons open the plugin page ('plugin'); the variation ids (yearly 2620/2621/2622, lifetime 9950/9406/9296) stay for add-ons that filter the offer.
 	 *
 	 * @since 4.1.2
 	 */
@@ -26,6 +26,7 @@ class WooBeWoo_PF_Upgrade_Screen {
 		$offer = array(
 			'currency'    => '$',
 			'refund_days' => 14,
+			'plugin'      => 'https://woobewoo.com/woocommerce-product-filter/',
 			'pricing'     => 'https://woobewoo.com/woocommerce-product-filter/pricing/',
 			'checkout'    => 'https://woobewoo.com/checkout/',
 			'plans'       => array(
@@ -101,7 +102,8 @@ class WooBeWoo_PF_Upgrade_Screen {
 	}
 
 	/**
-	 * Straight to checkout with one plan in the cart.
+	 * A Buy button: the plugin page on woobewoo.com, tagged with the plan the user picked.
+	 * (Was straight to checkout with the plan in the cart until 4.1.3.)
 	 *
 	 * @param string $plan '1', '5' or 'unlimited'.
 	 * @param string $term 'year' or 'lifetime'.
@@ -110,10 +112,10 @@ class WooBeWoo_PF_Upgrade_Screen {
 	 */
 	public static function buyUrl( $plan, $term, $medium = 'upgrade-tab' ) {
 		$offer = self::offer();
-		if ( empty( $offer['plans'][ $plan ][ $term . '_id' ] ) ) {
+		if ( empty( $offer['plugin'] ) ) {
 			return self::pricingUrl( $medium, $plan . '-' . $term );
 		}
-		return self::link( $offer['checkout'], $medium, $plan . '-' . $term, array( 'add-to-cart' => (int) $offer['plans'][ $plan ][ $term . '_id' ] ) );
+		return self::link( $offer['plugin'], $medium, $plan . '-' . $term );
 	}
 
 	/**
