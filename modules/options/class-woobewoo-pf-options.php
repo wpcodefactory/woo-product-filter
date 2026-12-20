@@ -187,7 +187,7 @@ class WooBeWoo_PF_Options extends WooBeWoo_PF_Module {
 	}
 
 	/**
-	 * Rail order and groups. Main: Setup, tabs with rail_group "setup", Filters, Speed and SEO,
+	 * Rail order and groups. Main: Setup, Filters, Speed and SEO, tabs with rail_group "setup",
 	 * Help, Upgrade. Pro: tabs with rail_group "pro" in the order they were registered.
 	 *
 	 * @since 4.0.0
@@ -204,13 +204,14 @@ class WooBeWoo_PF_Options extends WooBeWoo_PF_Module {
 			}
 		};
 		$add( 'setup' );
+		$add( 'woofilters' );
+		$add( 'speed' );
+		// 4.1.3: tabs with rail_group "setup" ("Switch from another filter") sit just above Help.
 		foreach ( $tabs as $key => $t ) {
-			if ( isset( $t['rail_group'] ) && 'setup' === $t['rail_group'] && empty( $t['hidden'] ) ) {
+			if ( isset( $t['rail_group'] ) && 'setup' === $t['rail_group'] && empty( $t['hidden'] ) && ! isset( $main[ $key ] ) ) {
 				$main[ $key ] = $t;
 			}
 		}
-		$add( 'woofilters' );
-		$add( 'speed' );
 		$add( 'help' );
 		$add( 'gopro' );
 		foreach ( $tabs as $key => $t ) {

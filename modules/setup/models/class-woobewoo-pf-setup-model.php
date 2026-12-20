@@ -1489,7 +1489,9 @@ class WooBeWoo_PF_Setup_Model extends WooBeWoo_PF_Model {
 			$values[ $key ] = empty( $seo[ $key ] ) ? '0' : '1';
 		}
 		$opts->woobewoo_pf_save_group( array( 'opt_values' => $values ) );
-		$paused = $this->pauseOtherFilters( (int) $id, $data['settings']['display_on_page'] );
+		// 4.1.3: a filter placed by shortcode or block takes no spot on the shop, so the filters there stay (they were
+		// paused, which left the shop with no filter at all).
+		$paused = 'shortcode' === $data['settings']['wbw_placement'] ? array() : $this->pauseOtherFilters( (int) $id, $data['settings']['display_on_page'] );
 		do_action( 'woobewoo_pf_setup_published', (int) $id, $choices );
 
 		$state = array(

@@ -3,6 +3,7 @@
 = 4.1.3 - 21/12/2026 =
 * New - Classic mode: one setting keeps the classic 3.x engine for the whole site, with normal updates. Turning it on puts back, as it was, every filter that was switched to 4.0. It is on by default for sites that had filters before 4.x and still run all of them on the classic engine. Both engines stay: the classic engine no longer has an end date.
 * New - 4.0 engine: product tag blocks can show as swatches, with a color or picture per tag under Products > Tags.
+* New - Setup wizard: name the filter on the last step, before it is published.
 * Fix - Classic engine: a filter placed "In the shop sidebar" sits in the theme's shop sidebar instead of under the products, and the Chips and Swatches looks show their choices side by side.
 * Fix - Classic filters on attributes with non-Latin names (for example Hebrew) filter the products again when a 4.0 filter is also active on the page.
 * Fix - 4.0 engine: an index rebuild no longer stops halfway and stays at the same count.
@@ -18,8 +19,15 @@
 * Fix - 4.0 engine: clearing the filters resets the page address when the page reloads.
 * Fix - Builder: the Filter title setting is back, so the filter heading can be changed or hidden.
 * Fix - Switch to the 4.0 engine: blocks that hid empty choices keep hiding them.
+* Fix - Setup wizard: a filter placed with its shortcode no longer pauses the shop's other filters, and the last page shows the shortcode to copy.
 * Tweak - Upgrade tab: the Buy buttons open the plugin page on woobewoo.com.
 * Tweak - The classic engine is offered only to sites that used Product Filter before 4.0. A site that started on 4.x builds every filter with the 4.0 engine; a filter already set to classic keeps it.
+* Tweak - Filters screen: the classic engine notices are one short line with Show details, and each can be dismissed and shown again from the Filters header.
+* Tweak - Filters screen: Edit, Duplicate, Switch on or off, History and Delete are icon buttons with tooltips and labels for screen readers.
+* Tweak - Setup wizard: step 5 is called Placement, and the last page matches the placement picked there.
+* Tweak - Switch from another filter moved down, just above Help, in the WordPress menu and in the plugin's menu.
+* Tweak - Pro dialog: Get Pro and Not now are two buttons of the same size.
+* Tweak - Plugins screen: the Facebook and Twitter share links are gone from the plugin row.
 * Tweak - Setup wizard: says when Classic mode is on, and leaves out the 4.0 index, which Classic mode does not use.
 * Tweak - Fresh translation template.
 

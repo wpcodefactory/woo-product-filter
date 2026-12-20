@@ -4,7 +4,8 @@
  * Vanilla JS. Seven steps, one question per screen, live preview of the draft on the
  * real shop page (iframe with ?wpf_preview=<draft>), desktop / phone toggle.
  * The markup of every step follows the design canvas (Welcome, WizardFilters, WizardLook,
- * WizardMobile, WizardPublish; Place and Speed and SEO use the same frame).
+ * WizardMobile, WizardPublish; Placement and Speed and SEO use the same frame).
+ * 4.1.3: the Publish step names the filter, and its words follow the placement picked in step 5.
  *
  * @version 4.0.0
  * @since   4.0.0
@@ -424,11 +425,25 @@
 				state.blocks[ it.key ] = !! ( it.suggested && ! it.pro_only );
 			}
 		} );
-		state.title = ( state.title || 'Shop filter' );
+		state.title = ( state.title || defaultTitle() );
 		paintSteps();
 		render();
 		schedulePreview( true );
 		testSelector();
+	}
+
+	/**
+	 * 4.1.3: "Shop filter", or "Shop filter 2", 3… when the site already has a filter with that name, so the
+	 * Filters screen tells them apart even when the owner keeps the suggested name.
+	 */
+	function defaultTitle() {
+		var taken = ( D.filterTitles || [] ).map( function ( t ) {
+				return String( t ).trim().toLowerCase();
+			} ), name = 'Shop filter', n = 2;
+		while ( taken.indexOf( name.toLowerCase() ) >= 0 ) {
+			name = 'Shop filter ' + n++;
+		}
+		return name;
 	}
 
 	/* ---------------------------------------------------------------- self test (product grid) */
@@ -498,6 +513,9 @@
 	function render() {
 		var fn = { welcome: renderWelcome, filters: renderFilters, look: renderLook, phone: renderPhone, place: renderPlace, speed: renderSpeed, publish: renderPublish }[ state.step ];
 		setPane( fn() );
+		if ( state.step === 'publish' ) {
+			bindCopy( pane ); // 4.1.3: the shortcode in the step itself (Shortcode or block).
+		}
 		paintPreviewBar();
 	}
 	function paintPreviewBar() {
@@ -515,7 +533,11 @@
 		} else if ( state.step === 'speed' ) {
 			n = 'These switches do not change the look. They change speed and what Google sees.';
 		} else if ( state.step === 'publish' ) {
-			n = state.published ? 'Published. This is the live filter.' : 'This is your shop with the draft. Publish puts it live.';
+			if ( state.place === 'shortcode' ) {
+				n = state.published ? 'Published. The preview shows how it looks once you place it. Your shop page is unchanged.' : 'This is the draft. It shows only where you paste its shortcode or add its block.';
+			} else {
+				n = state.published ? 'Published. This is the live filter.' : 'This is your shop with the draft. Publish puts it live.';
+			}
 		}
 		previewKicker.textContent = k;
 		previewNote.textContent = n;
@@ -680,7 +702,7 @@
 		var html = kicker( 'Step 5 of 7 · One question' );
 		html += '<h1 class="wbw-h1">Where should the filter go?</h1>';
 		html += '<p class="wbw-text">We looked at your shop page and found the product grid, so the filter can update it. Pick a spot; the preview shows it.</p>';
-		html += '<div class="wbw-cards" role="radiogroup" aria-label="Place">';
+		html += '<div class="wbw-cards" role="radiogroup" aria-label="Placement">';
 		cards.forEach( function ( c ) {
 			var sel = state.place === c[ 0 ];
 			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '" data-place="' + c[ 0 ] + '">' + placePic( c[ 0 ] ) + '<span class="wbw-card-btn__title"><span>' + esc( c[ 1 ] ) + '</span><span class="wbw-blue">' + ( sel ? 'Picked' : '' ) + '</span></span><span class="wbw-card-btn__text">' + esc( c[ 2 ] ) + '</span></button>';
@@ -720,15 +742,46 @@
 		return html;
 	}
 
+	/**
+	 * 4.1.3: where the filter shows, in the words of the placement picked in step 5 ("Shortcode or block" shows
+	 * nowhere until the owner pastes it).
+	 */
+	function pagesWords() {
+		return { shop: 'your shop page', category: 'your category pages', tag: 'your tag pages' }[ state.display_on_page ] || 'your shop and category pages';
+	}
+	function placePhrase() {
+		var btn = state.phone.button_text || 'Filters';
+		return {
+			sidebar: 'in the sidebar of ' + pagesWords(),
+			above: 'above the products on ' + pagesWords(),
+			drawer: 'behind a "' + btn + '" button on ' + pagesWords()
+		}[ state.place ] || '';
+	}
 	function renderPublish() {
 		var s = state.scan, names = enabledItems().map( function ( it ) {
 			return it.name;
-		} ), placeWords = { sidebar: 'Placed in the shop sidebar', above: 'Placed above the products', drawer: 'Placed as a drawer on every screen', shortcode: 'Placed by you with the shortcode or block' };
-		var id = state.published ? state.published.id : null;
-		var html = kicker( 'Step 7 of 7 · ' + ( state.published ? 'Live' : 'Ready' ) );
-		html += '<h1 class="wbw-h1">' + ( state.published ? 'Your filter is live on the shop page.' : 'Everything checks out. Publish when you are ready.' ) + '</h1>';
-		html += '<p class="wbw-text">' + ( state.published ? 'Open Filters to edit it, or keep going with the shortcode below for other pages.' : 'Publishing puts the filter on your shop page. You can undo it from Filters, History, at any time.' ) + '</p>';
+		} ), placeWords = { sidebar: 'Placed in the shop sidebar', above: 'Placed above the products', drawer: 'Placed as a drawer on every screen', shortcode: 'Shortcode or block, shows only where you put it' };
+		var id = state.published ? state.published.id : null, byHand = state.place === 'shortcode';
+		var shortcode = id ? '[wpf-filters id=' + id + ']' : '';
+		var html = kicker( 'Step 7 of 7 · ' + ( state.published ? ( byHand ? 'Saved' : 'Live' ) : 'Ready' ) );
+		if ( byHand ) {
+			html += '<h1 class="wbw-h1">' + ( state.published ? 'Your filter is ready. Paste it where you want it.' : 'Everything checks out. Publish when you are ready.' ) + '</h1>';
+			html += '<p class="wbw-text">' + ( state.published ? 'It shows only where you paste this shortcode, or where you add the Product Filter block or Elementor widget.' : 'Publishing saves the filter. It shows nowhere until you paste its shortcode or add its block. You get the shortcode here right after publishing.' ) + '</p>';
+			if ( shortcode ) {
+				html += '<div class="wbw-code"><span>' + esc( shortcode ) + '</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="' + esc( shortcode ) + '">Copy</button></div>';
+			}
+		} else {
+			html += '<h1 class="wbw-h1">' + ( state.published ? 'Your filter is live ' + esc( placePhrase() ) + '.' : 'Everything checks out. Publish when you are ready.' ) + '</h1>';
+			html += '<p class="wbw-text">' + ( state.published ? 'Open Filters to edit it. To show it on another page too, use its shortcode or block.' : 'Publishing puts the filter ' + esc( placePhrase() ) + '. You can undo it from Filters, History, at any time.' ) + '</p>';
+		}
+		if ( ! state.published ) {
+			html += '<div class="wbw-row wbw-row--card"><label class="wbw-label" for="wpfFilterName">Filter name</label><input id="wpfFilterName" class="wbw-input" type="text" maxlength="120" value="' + esc( state.title ) + '" data-title="1" style="width:260px"></div>';
+			html += '<p class="wbw-small">Only you see this name, on the Filters screen. Shoppers never see it.</p>';
+		}
 		html += '<div class="wbw-card wbw-publish-list">';
+		if ( state.published ) {
+			html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Name: ' + esc( state.title ) + '</span></div>';
+		}
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Catalogue scanned: ' + esc( num( s.products ) ) + ' products, ' + esc( num( s.variations ) ) + ' variations</span></div>';
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( names.length ) + ' filters chosen: ' + esc( names.join( ', ' ) ) + '</span></div>';
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Looks good on a phone: drawer ' + ( state.phone.drawer ? 'on' : 'off' ) + '</span></div>';
@@ -737,11 +790,11 @@
 		html += '<div class="wbw-check' + ( state.published ? '' : ' wbw-check--todo' ) + '"><span aria-hidden="true">' + ( state.published ? '✓' : '6' ) + '</span><span>Published</span></div>';
 		if ( state.published && state.published.paused && state.published.paused.length ) {
 			var names = state.published.paused.map( function ( f ) { return esc( f.title ); } ).join( ', ' );
-			html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>One page, one filter: we paused ' + ( state.published.paused.length === 1 ? 'the older filter ' : state.published.paused.length + ' older filters ' ) + '(' + names + ') on the same pages. ' + ( state.published.paused.length === 1 ? 'It' : 'They' ) + ' still work where the shortcode is pasted. Undo from Filters, History.</span></div>';
+			html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>One page, one filter: we paused ' + ( state.published.paused.length === 1 ? 'the older filter ' : state.published.paused.length + ' older filters ' ) + '(' + names + ') on the same pages. ' + ( state.published.paused.length === 1 ? 'It still works' : 'They still work' ) + ' where the shortcode is pasted. Undo from Filters, History.</span></div>';
 		}
 		html += '</div>';
 		if ( state.published ) {
-			html += '<div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( state.published.filters_link ) + '">Open Filters</a><a class="wbw-btn" href="' + esc( state.published.edit_link ) + '">Open the builder</a><a class="wbw-btn" href="' + esc( state.published.shop_url ) + '" target="_blank" rel="noopener">See it on the shop</a></div>';
+			html += '<div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( state.published.filters_link ) + '">Open Filters</a><a class="wbw-btn" href="' + esc( state.published.edit_link ) + '">Open the builder</a>' + ( byHand ? '' : '<a class="wbw-btn" href="' + esc( state.published.shop_url ) + '" target="_blank" rel="noopener">See it on the shop</a>' ) + '</div>';
 		} else {
 			html += '<div class="wbw-actions"><button type="button" class="wbw-btn wbw-btn--primary" data-act="publish">Publish to my shop</button><button type="button" class="wbw-btn" data-go="back">Back</button><span class="wbw-live" id="wpfPublishMsg" aria-live="polite"></span></div>';
 		}
@@ -766,7 +819,8 @@
 			document.getElementById( 'wpfSetupPreview' ).parentNode.appendChild( aside );
 			aside.className = 'wbw-setup__aside';
 		}
-		aside.innerHTML = '<div class="wbw-card">' + kicker( 'Put it somewhere else too' ) + '<p class="wbw-small">The shop page is done. For any other page, paste one of these.</p>'
+		var byHand = state.place === 'shortcode';
+		aside.innerHTML = '<div class="wbw-card">' + kicker( byHand ? 'Put it on a page' : 'Put it somewhere else too' ) + '<p class="wbw-small">' + ( byHand ? 'The filter shows only where you put it. Use one of these.' + ( id ? '' : ' The shortcode is ready once you publish.' ) : 'The filter is placed ' + esc( placePhrase() ) + '. For any other page, use one of these.' ) + '</p>'
 			+ '<div class="wbw-code"><span>' + esc( shortcode ) + '</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="' + esc( shortcode ) + '"' + ( id ? '' : ' disabled' ) + '>Copy</button></div>'
 			+ '<div class="wbw-code"><span>Block: Product Filter</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="Product Filter">Copy</button></div>'
 			+ '<div class="wbw-code"><span>Elementor: Product Filter widget</span><span class="wbw-meta" style="font-weight:700">Drag it in</span></div></div>'
@@ -809,15 +863,19 @@
 		if ( msg ) {
 			msg.textContent = 'Publishing…';
 		}
+		state.title = String( state.title || '' ).trim() || defaultTitle();
 		post( 'woobewoo_pf_setup_publish', { choices: JSON.stringify( choices() ) } ).then( function ( res ) {
 			if ( res && res.data && res.data.id ) {
 				state.published = res.data;
 				state.done.publish = true;
-				if ( previewCtl ) {
-					previewCtl.live( res.data.shop_url, state.draft ); // The open shop tab now shows the live filter.
+				// 4.1.3: a filter placed by shortcode is on no page yet, so the preview keeps the draft.
+				if ( state.place !== 'shortcode' ) {
+					if ( previewCtl ) {
+						previewCtl.live( res.data.shop_url, state.draft ); // The open shop tab now shows the live filter.
+					}
+					state.previewUrl = res.data.shop_url;
+					reloadFrame();
 				}
-				state.previewUrl = res.data.shop_url;
-				reloadFrame();
 				render();
 				paintSteps();
 			} else {
@@ -906,6 +964,9 @@
 		}
 		if ( e.target.hasAttribute( 'data-selector' ) ) {
 			state.selector = e.target.value;
+		}
+		if ( e.target.hasAttribute( 'data-title' ) ) {
+			state.title = e.target.value;
 		}
 	}
 	function onPaneChange( e ) {

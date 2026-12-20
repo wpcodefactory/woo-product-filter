@@ -2,8 +2,8 @@
 /**
  * Product Filter by WBW - Left rail (4.0)
  *
- * Order: Setup, then tabs with `rail_group => 'setup'` (for example "Switch from another
- * filter"), Filters, Speed and SEO, Help, Upgrade (Free only). Tabs with
+ * Order: Setup, Filters, Speed and SEO, then tabs with `rail_group => 'setup'` (for example
+ * "Switch from another filter"), Help, Upgrade (Free only). Tabs with
  * `rail_group => 'pro'` are listed under a "Pro" heading, in the order given, with their
  * `icon_svg`. Every other tab (Overview, Settings, hidden tabs) stays off the rail.
  *

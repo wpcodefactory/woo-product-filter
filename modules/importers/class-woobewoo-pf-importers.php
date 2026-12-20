@@ -68,7 +68,7 @@ class WooBeWoo_PF_Importers extends WooBeWoo_PF_Module {
 			'label'      => esc_html__( 'Switch from another filter', 'woo-product-filter' ),
 			'callback'   => array( $this, 'getTabContent' ),
 			'fa_icon'    => 'fa-exchange',
-			'sort_order' => 2,
+			'sort_order' => 26, // 4.1.3: just above Help (27) in the WordPress menu, after Speed and SEO (25).
 			'rail_group' => 'setup',
 			'icon_svg'   => '<svg class="wbw-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13"/><path d="M14 4l3 3-3 3"/><path d="M20 17H7"/><path d="M10 14l-3 3 3 3"/></svg>',
 		);

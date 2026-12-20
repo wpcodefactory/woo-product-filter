@@ -6,6 +6,7 @@
  * export pills, pick mode with a tick box on every card); the first week card (ink) when due; one card
  * per filter with a Live / Draft tag, where it shows, block chips, the edited / versions /
  * products line and the actions Edit, Duplicate, History, Delete; the History drawer.
+ * 4.1.3: the card actions are icon buttons, each with a label for screen readers and a tooltip.
  *
  * @version 4.0.0
  *
@@ -76,6 +77,12 @@ if ( ! $wbwHasExport ) {
 	<div>
 		<h1 class="wbw-h1 wbw-h1--page"><?php esc_html_e( 'Filters', 'woo-product-filter' ); ?></h1>
 		<p class="wbw-small" style="margin-top:6px"><?php echo esc_html( sprintf( /* translators: %s: number */ _n( '%s filter. Every save is kept, so you can always go back.', '%s filters. Every save is kept, so you can always go back.', $wbwCount, 'woo-product-filter' ), number_format_i18n( $wbwCount ) ) ); ?></p>
+		<?php
+		// 4.1.3: an engine notice this user dismissed can be shown again from here.
+		if ( class_exists( 'WooBeWoo_PF_Engine_Migration' ) ) {
+			echo WooBeWoo_PF_Engine_Migration::reopenLinks(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in reopenLinks()
+		}
+		?>
 	</div>
 	<div class="wbw-actions">
 		<label class="wbw-sr" for="wpfFilterSearch"><?php esc_html_e( 'Search filters', 'woo-product-filter' ); ?></label>
@@ -208,13 +215,13 @@ if ( ! $wbwHasExport ) {
 				?>
 			</p>
 			<div class="wbw-fcard__actions">
-				<a class="wbw-btn wbw-btn--small wbw-btn--ink" href="<?php echo esc_url( $this->getModule()->getEditLink( $fid ) ); ?>"><?php esc_html_e( 'Edit', 'woo-product-filter' ); ?></a>
-				<button type="button" class="wbw-btn wbw-btn--small wpfDuplicateFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>"><?php esc_html_e( 'Duplicate', 'woo-product-filter' ); ?></button>
+				<a class="wbw-icon-btn wbw-icon-btn--ink" href="<?php echo esc_url( $this->getModule()->getEditLink( $fid ) ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: filter name */ __( 'Edit %s', 'woo-product-filter' ), $title ) ); ?>" data-tip="<?php esc_attr_e( 'Edit', 'woo-product-filter' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></a>
+				<button type="button" class="wbw-icon-btn wpfDuplicateFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: filter name */ __( 'Duplicate %s', 'woo-product-filter' ), $title ) ); ?>" data-tip="<?php esc_attr_e( 'Duplicate', 'woo-product-filter' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
 				<?php if ( ! $isDraft ) { ?>
-					<button type="button" class="wbw-btn wbw-btn--small wpfToggleFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-off="<?php echo $isOff ? '1' : '0'; ?>"><?php echo $isOff ? esc_html__( 'Switch on', 'woo-product-filter' ) : esc_html__( 'Switch off', 'woo-product-filter' ); ?></button>
+					<button type="button" class="wbw-icon-btn wpfToggleFilter<?php echo $isOff ? ' is-off' : ''; ?>" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-off="<?php echo $isOff ? '1' : '0'; ?>" aria-label="<?php echo esc_attr( sprintf( $isOff ? /* translators: %s: filter name */ __( 'Switch on %s', 'woo-product-filter' ) : /* translators: %s: filter name */ __( 'Switch off %s', 'woo-product-filter' ), $title ) ); ?>" data-tip="<?php echo $isOff ? esc_attr__( 'Switch on', 'woo-product-filter' ) : esc_attr__( 'Switch off', 'woo-product-filter' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
 				<?php } ?>
-				<button type="button" class="wbw-btn wbw-btn--small wpfHistoryOpen" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>"><?php esc_html_e( 'History', 'woo-product-filter' ); ?></button>
-				<button type="button" class="wbw-btn wbw-btn--small wbw-btn--danger wpfDeleteFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>"><?php esc_html_e( 'Delete', 'woo-product-filter' ); ?></button>
+				<button type="button" class="wbw-icon-btn wpfHistoryOpen" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: filter name */ __( 'History of %s', 'woo-product-filter' ), $title ) ); ?>" data-tip="<?php esc_attr_e( 'History', 'woo-product-filter' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 7.5V12l3 2"/></svg></button>
+				<button type="button" class="wbw-icon-btn wbw-icon-btn--danger wpfDeleteFilter" data-filter-id="<?php echo esc_attr( $fid ); ?>" data-filter-title="<?php echo esc_attr( $title ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: filter name */ __( 'Delete %s', 'woo-product-filter' ), $title ) ); ?>" data-tip="<?php esc_attr_e( 'Delete', 'woo-product-filter' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg></button>
 			</div>
 		</article>
 	<?php } ?>

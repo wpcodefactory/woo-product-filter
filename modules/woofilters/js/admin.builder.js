@@ -349,11 +349,13 @@
 			text = el.getAttribute( 'data-pro-text' ) || '', m = document.createElement( 'div' );
 		m.className = 'wbw-pro-modal';
 		m.id = 'wbwProModal';
-		m.innerHTML = '<div class="wbw-pro-modal__box" role="dialog" aria-modal="true" aria-labelledby="wbwProModalTitle"><span class="wbw-kicker">' + esc( P.i18n.pill ) + '</span><h2 id="wbwProModalTitle">' + esc( P.i18n.title.replace( '%s', el.getAttribute( 'data-pro-title' ) || '' ) ) + '</h2>' + ( text ? '<p>' + esc( text ) + '</p>' : '' ) + '<p class="wbw-pro-modal__price">' + esc( P.from ) + '</p><p>' + esc( P.sites + ' ' + P.refund ) + '</p><div class="wbw-pro-modal__actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( buy ) + '" target="_blank" rel="noopener">' + esc( P.i18n.get ) + '</a><a class="wbw-btn" href="' + esc( D.upgradeUrl ) + '" target="_blank" rel="noopener">' + esc( P.i18n.see ) + '</a><button type="button" class="wbw-btn wbw-btn--chip" data-pro-close="1">' + esc( P.i18n.notNow ) + '</button></div></div>';
+		// 4.1.3: two buttons of one size and shape (Get Pro, Not now); "See everything in Pro" is gone. The dialog
+		// itself takes the focus on open, so no focus ring sits on Get Pro until the keyboard moves to it.
+		m.innerHTML = '<div class="wbw-pro-modal__box" role="dialog" aria-modal="true" aria-labelledby="wbwProModalTitle" tabindex="-1"><span class="wbw-kicker">' + esc( P.i18n.pill ) + '</span><h2 id="wbwProModalTitle">' + esc( P.i18n.title.replace( '%s', el.getAttribute( 'data-pro-title' ) || '' ) ) + '</h2>' + ( text ? '<p>' + esc( text ) + '</p>' : '' ) + '<p class="wbw-pro-modal__price">' + esc( P.from ) + '</p><p>' + esc( P.sites + ' ' + P.refund ) + '</p><div class="wbw-pro-modal__actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( buy ) + '" target="_blank" rel="noopener">' + esc( P.i18n.get ) + '</a><button type="button" class="wbw-btn" data-pro-close="1">' + esc( P.i18n.notNow ) + '</button></div></div>';
 		document.body.appendChild( m );
-		var first = m.querySelector( '.wbw-btn--primary' );
-		if ( first ) {
-			first.focus();
+		var box = m.querySelector( '.wbw-pro-modal__box' );
+		if ( box ) {
+			box.focus();
 		}
 	}
 	if ( P ) {

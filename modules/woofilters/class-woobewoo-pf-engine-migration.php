@@ -12,7 +12,8 @@
  *                  code, no add-on grid plugin on the site). Logged; never silent.
  *  - notice():     on the plugin screens, a card per classic filter: Preview on 4.0 / Switch, with the exact list,
  *                  and Switch back on the migrated ones. 4.1.3: no end date, both engines stay; Classic mode keeps
- *                  the classic engine for the whole site (classicModeOn() / classicModeOff()).
+ *                  the classic engine for the whole site (classicModeOn() / classicModeOff()). 4.1.3: one summary
+ *                  line, the rest behind "Show details", dismissible per user (reopenLinks() in the Filters header).
  *
  * @version 4.0.0
  * @since   4.0.0
@@ -29,6 +30,8 @@ class WooBeWoo_PF_Engine_Migration {
 	const OPT_AUTO  = 'wpf_engine_autoswitch_done';
 	const OPT_KEEP4 = 'wpf_engine_autoswitch_kept'; // 4.0.1: auto-switched filters the owner chose to keep on 4.0.
 	const AJAX      = 'woobewoo_pf_engine_migration';
+	// 4.1.3: per user, the engine notices dismissed (notice => what it listed then, see noticeSig()).
+	const META_HIDDEN = 'wpf_engine_notices_hidden';
 
 
 	/** Plugins whose product grids the classic engine hooks and the 4.0 engine hooks through grids(); their presence makes a filter placed by shortcode / widget / builder not auto-switchable. */
@@ -856,13 +859,17 @@ class WooBeWoo_PF_Engine_Migration {
 	 * Filters screen, Classic mode on: one line and the way out.
 	 */
 	public static function classicModeNotice() {
+		if ( self::isHidden( 'classic_mode', 'on' ) ) {
+			return;
+		}
 		$nonce = wp_create_nonce( self::AJAX );
-		echo '<div class="notice notice-info wpf-classic-mode" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( $nonce ) . '"><p>';
+		echo '<div class="notice notice-info is-dismissible wpf-classic-mode" data-wpf-notice="classic_mode" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( $nonce ) . '"><p>';
 		echo '<strong>' . esc_html__( 'Classic mode is on.', 'woo-product-filter' ) . '</strong> ';
 		echo esc_html__( 'Every filter runs the classic 3.x engine, the same as before 4.0, and new filters are classic too. Updates work as usual.', 'woo-product-filter' ) . ' ';
 		echo '<button type="button" class="button button-small" data-classic="off" data-confirm="' . esc_attr__( 'Turn off Classic mode? Filters made before 4.0 keep running the classic engine, and you can move each one to 4.0 from this screen. The 4.0 product index is rebuilt in the background.', 'woo-product-filter' ) . '">' . esc_html__( 'Turn off Classic mode', 'woo-product-filter' ) . '</button>';
 		echo '</p></div>';
 		self::classicModeScript( '.wpf-classic-mode' );
+		echo self::noticeScript(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static script, values through wp_json_encode()
 	}
 
 	/**
@@ -977,14 +984,15 @@ class WooBeWoo_PF_Engine_Migration {
 			return;
 		}
 		$rows = self::autoSwitchedToReview();
-		if ( ! $rows ) {
+		if ( ! $rows || self::isHidden( 'review', self::noticeSig( 'review' ) ) ) {
 			return;
 		}
-		echo '<div class="notice notice-warning wpf-engine-review" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( self::AJAX ) ) . '">';
+		echo '<div class="notice notice-warning is-dismissible wpf-engine-review" data-wpf-notice="review" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( self::AJAX ) ) . '">';
 		/* translators: %d: number of filters */
 		echo '<p><strong>' . esc_html( sprintf( _n( 'Product Filter: %d filter was switched to the new 4.0 engine automatically and now works differently.', 'Product Filter: %d filters were switched to the new 4.0 engine automatically and now work differently.', count( $rows ), 'woo-product-filter' ), count( $rows ) ) ) . '</strong> ';
-		echo esc_html__( 'Version 4.0.0 switched them on update. You can put each one back on the classic engine exactly as it was before the update; changes you made since then stay in its History.', 'woo-product-filter' ) . '</p>';
-		echo '<ul class="wpf-engine-review__list">';
+		echo esc_html__( 'Version 4.0.0 switched them on update. You can put each one back on the classic engine exactly as it was before the update; changes you made since then stay in its History.', 'woo-product-filter' ) . ' ';
+		echo self::toggleButton( 'wpfEngineReviewDetails' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in toggleButton()
+		echo '<div id="wpfEngineReviewDetails" hidden><ul class="wpf-engine-review__list">';
 		foreach ( $rows as $r ) {
 			echo '<li data-id="' . (int) $r['id'] . '"><strong>' . esc_html( $r['title'] ) . '</strong> <span class="wpf-engine-what">';
 			/* translators: %s: date */
@@ -1003,7 +1011,7 @@ class WooBeWoo_PF_Engine_Migration {
 		if ( count( $rows ) > 1 ) {
 			echo '<p><button type="button" class="button" data-act="revert-all">' . esc_html__( 'Switch all back to Classic', 'woo-product-filter' ) . '</button></p>';
 		}
-		echo '</div>';
+		echo '</div></div>';
 		?>
 		<style>.wpf-engine-review__list{margin:0 0 8px 1em}.wpf-engine-review__list>li{margin-bottom:10px}.wpf-engine-review__list ul{list-style:disc;margin:2px 0 6px 1.5em}.wpf-engine-review .wpf-engine-what{color:#50575e}</style>
 		<script>
@@ -1032,6 +1040,198 @@ class WooBeWoo_PF_Engine_Migration {
 		})();
 		</script>
 		<?php
+		echo self::noticeScript(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static script, values through wp_json_encode()
+	}
+
+	/* ------------------------------------------------------------------ notices: collapse, dismiss, show again */
+
+	/**
+	 * 4.1.3: the engine notices can be dismissed per user. A dismissed notice stays hidden until what it lists changes
+	 * (another filter is classic, a filter is switched, Classic mode is turned on again). The Filters screen header
+	 * keeps one line with a button that shows it again (reopenLinks()), so Switch, Switch back and Classic mode stay
+	 * one click away.
+	 */
+	private static function hiddenSig( $which ) {
+		$h = get_user_meta( get_current_user_id(), self::META_HIDDEN, true );
+		return ( is_array( $h ) && isset( $h[ $which ] ) ) ? (string) $h[ $which ] : '';
+	}
+
+	private static function isHidden( $which, $sig ) {
+		$h = self::hiddenSig( $which );
+		return '' !== $h && '' !== (string) $sig && hash_equals( $h, (string) $sig );
+	}
+
+	private static function setHidden( $which, $sig ) {
+		$h = get_user_meta( get_current_user_id(), self::META_HIDDEN, true );
+		$h = is_array( $h ) ? $h : array();
+		if ( '' === (string) $sig ) {
+			unset( $h[ $which ] );
+		} else {
+			$h[ $which ] = (string) $sig;
+		}
+		update_user_meta( get_current_user_id(), self::META_HIDDEN, $h );
+	}
+
+	/**
+	 * What a notice lists right now, as a short signature. 'engine': the classic and the switched filters; 'review':
+	 * the filters 4.0.0 switched on its own; 'classic_mode': Classic mode on. Empty when the notice has nothing to show.
+	 *
+	 * @since 4.1.3
+	 */
+	public static function noticeSig( $which ) {
+		$classicMode = WooBeWoo_PF_Frontend4::classic_mode();
+		switch ( $which ) {
+			case 'classic_mode':
+				return $classicMode ? 'on' : '';
+			case 'review':
+				$ids = $classicMode ? array() : array_map( 'intval', wp_list_pluck( self::autoSwitchedToReview(), 'id' ) );
+				break;
+			case 'engine':
+				$ids = array();
+				if ( ! $classicMode ) {
+					foreach ( self::classicFilters() as $f ) {
+						$ids[] = 'c' . (int) $f['id'];
+					}
+					foreach ( self::switchedFilters() as $f ) {
+						$ids[] = 's' . (int) $f['id'];
+					}
+				}
+				break;
+			default:
+				return '';
+		}
+		if ( ! $ids ) {
+			return '';
+		}
+		sort( $ids );
+		return substr( md5( implode( ',', $ids ) ), 0, 12 );
+	}
+
+	/**
+	 * Filters screen header: one line for each engine notice this user dismissed that still has something to show,
+	 * with a button that shows it again.
+	 *
+	 * @since 4.1.3
+	 */
+	public static function reopenLinks() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+		$lines = array();
+		if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+			if ( self::isHidden( 'classic_mode', 'on' ) ) {
+				$lines['classic_mode'] = __( 'Classic mode is on.', 'woo-product-filter' );
+			}
+		} else {
+			$sig = self::noticeSig( 'engine' );
+			if ( self::isHidden( 'engine', $sig ) ) {
+				$n = count( self::classicFilters() );
+				/* translators: %d: number of filters */
+				$lines['engine'] = $n ? sprintf( _n( '%d filter uses the classic engine.', '%d filters use the classic engine.', $n, 'woo-product-filter' ), $n ) : __( 'Filters moved to the 4.0 engine can be switched back.', 'woo-product-filter' );
+			}
+			$rsig = self::noticeSig( 'review' );
+			if ( self::isHidden( 'review', $rsig ) ) {
+				$n = count( self::autoSwitchedToReview() );
+				/* translators: %d: number of filters */
+				$lines['review'] = sprintf( _n( '%d filter was switched to 4.0 on update and works differently.', '%d filters were switched to 4.0 on update and work differently.', $n, 'woo-product-filter' ), $n );
+			}
+		}
+		if ( ! $lines ) {
+			return '';
+		}
+		$html = '';
+		foreach ( $lines as $which => $text ) {
+			$html .= '<p class="wbw-small wpf-engine-reopen" style="margin-top:4px">' . esc_html( $text ) . ' <button type="button" class="button-link" data-wpf-reopen="' . esc_attr( $which ) . '" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( self::AJAX ) ) . '">' . esc_html__( 'Show the notice', 'woo-product-filter' ) . '</button></p>';
+		}
+		return $html . self::noticeScript();
+	}
+
+	/**
+	 * The "Show details" toggle of a notice: a button that opens the part with id $controls.
+	 */
+	private static function toggleButton( $controls, $open = false ) {
+		$show = __( 'Show details', 'woo-product-filter' );
+		$hide = __( 'Hide details', 'woo-product-filter' );
+		return '<button type="button" class="button-link wpf-notice-toggle" data-wpf-toggle="1" aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="' . esc_attr( $controls ) . '" data-show="' . esc_attr( $show ) . '" data-hide="' . esc_attr( $hide ) . '">' . esc_html( $open ? $hide : $show ) . '</button>';
+	}
+
+	/**
+	 * One script for every engine notice: Show / Hide details, the dismiss cross (WordPress adds it to
+	 * .is-dismissible notices; this remembers it for the user), and "Show the notice" in the Filters header.
+	 */
+	private static function noticeScript() {
+		static $done = false;
+		if ( $done ) {
+			return '';
+		}
+		$done = true;
+		ob_start();
+		?>
+		<script>
+		(function(){
+			function post(el,data){var fd=new FormData();fd.append('action',<?php echo wp_json_encode( self::AJAX ); ?>);fd.append('_wpnonce',el.getAttribute('data-nonce'));for(var k in data){fd.append(k,data[k]);}return fetch(el.getAttribute('data-ajax'),{method:'POST',credentials:'same-origin',body:fd}).then(function(r){return r.json();});}
+			document.addEventListener('click',function(e){
+				var t=e.target.closest('[data-wpf-toggle]');
+				if(t){var box=document.getElementById(t.getAttribute('aria-controls'));if(box){var open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',open?'true':'false');t.textContent=t.getAttribute(open?'data-hide':'data-show');}return;}
+				var x=e.target.closest('.notice-dismiss');
+				if(x){var n=x.closest('[data-wpf-notice]');if(n){post(n,{op:'dismiss',which:n.getAttribute('data-wpf-notice')});}return;}
+				var r=e.target.closest('[data-wpf-reopen]');
+				if(r){r.disabled=true;post(r,{op:'undismiss',which:r.getAttribute('data-wpf-reopen')}).then(function(){window.location.reload();},function(){r.disabled=false;});}
+			});
+		})();
+		</script>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The lines of one classic filter in the engine notice, in plain words: what works differently on 4.0 (settings
+	 * the 4.0 engine drops or shows another way) and what is carried over. Settings shoppers see the same way on 4.0
+	 * are left out. Block settings with the same name are grouped: "Hide empty choices (Color, Size)".
+	 *
+	 * @since 4.1.3
+	 */
+	private static function plainChanges( $a ) {
+		$group = function ( $entries, $withNote ) {
+			$out = array();
+			foreach ( $entries as $e ) {
+				$label = (string) $e['label'];
+				$block = '';
+				if ( isset( $e['block'] ) && preg_match( '/^(.*) \(([^()]*)\)$/', $label, $m ) ) {
+					$label = $m[1];
+					$block = $m[2];
+				}
+				$key = $label . ( $withNote ? '|' . $e['note'] : '' );
+				if ( ! isset( $out[ $key ] ) ) {
+					$out[ $key ] = array( 'label' => $label, 'note' => $withNote ? (string) $e['note'] : '', 'blocks' => array() );
+				}
+				if ( '' !== $block && ! in_array( $block, $out[ $key ]['blocks'], true ) ) {
+					$out[ $key ]['blocks'][] = $block;
+				}
+			}
+			$lines = array();
+			foreach ( $out as $g ) {
+				$line    = $g['label'] . ( $g['blocks'] ? ' (' . implode( ', ', $g['blocks'] ) . ')' : '' );
+				$lines[] = '' !== $g['note'] ? $line . ': ' . $g['note'] : $line;
+			}
+			return $lines;
+		};
+		$kept = array();
+		foreach ( $a['mapped'] as $m ) {
+			if ( array_key_exists( 'changed', $m ) && ! $m['changed'] ) {
+				continue; // shoppers see the same on 4.0 (look preset, short lists, defaults)
+			}
+			$kept[] = $m;
+		}
+		$diff = $group( $a['dropped'], true );
+		if ( $a['css'] || $a['js'] ) {
+			$diff[] = __( 'Custom CSS or JavaScript: written for the classic engine, so check it after the switch', 'woo-product-filter' );
+		}
+		if ( $a['addons'] && ! in_array( $a['placement'], array( 'sidebar', 'above', 'drawer' ), true ) ) {
+			/* translators: %s: plugin names */
+			$diff[] = sprintf( __( 'Page-builder product grids (%s): check them after the switch', 'woo-product-filter' ), implode( ', ', $a['addons'] ) );
+		}
+		return array( 'diff' => $diff, 'kept' => $group( $kept, false ) );
 	}
 
 	public static function notice() {
@@ -1058,76 +1258,86 @@ class WooBeWoo_PF_Engine_Migration {
 		if ( ! $classic && ! $switched && ! $auto ) {
 			return;
 		}
+		// 4.1.3: dismissed by this user and nothing new to show.
+		if ( ! $auto && self::isHidden( 'engine', self::noticeSig( 'engine' ) ) ) {
+			return;
+		}
 		$nonce = wp_create_nonce( self::AJAX );
-		echo '<div class="notice notice-info wpf-engine-notice" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( $nonce ) . '">';
-		// 4.1.3: Classic mode, offered wherever the classic and 4.0 choice is made.
-		$plan    = self::classicModePlan();
-		$confirm = __( 'Keep the classic 3.x engine for the whole site? Every filter runs it, new filters are classic, and the 4.0 parts that run on their own stay off. Updates work as usual, and you can turn it off here later.', 'woo-product-filter' );
-		if ( $plan['restore'] ) {
-			/* translators: %s: filter names */
-			$confirm .= "\n\n" . sprintf( __( 'Put back as they were before the switch to 4.0 (changes made since then are lost): %s', 'woo-product-filter' ), implode( ', ', $plan['restore'] ) );
+		echo '<div class="notice notice-info is-dismissible wpf-engine-notice" data-wpf-notice="engine" data-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-nonce="' . esc_attr( $nonce ) . '">';
+		// 4.1.3: one line, always shown. The rest opens with "Show details".
+		echo '<p>';
+		if ( $classic ) {
+			$n = count( $classic );
+			/* translators: %d: number of filters */
+			echo '<strong>' . esc_html( sprintf( _n( '%d filter uses the classic engine.', '%d filters use the classic engine.', $n, 'woo-product-filter' ), $n ) ) . '</strong> ';
+			echo esc_html( _n( 'It works as before. The classic engine stays supported with no end date, so moving it to the 4.0 engine is up to you.', 'They work as before. The classic engine stays supported with no end date, so moving them to the 4.0 engine is up to you.', $n, 'woo-product-filter' ) ) . ' ';
+		} elseif ( $switched ) {
+			$n = count( $switched );
+			/* translators: %d: number of filters */
+			echo '<strong>' . esc_html( sprintf( _n( '%d filter was moved to the 4.0 engine.', '%d filters were moved to the 4.0 engine.', $n, 'woo-product-filter' ), $n ) ) . '</strong> ';
+			echo esc_html( _n( 'Its classic version is kept, so you can switch it back.', 'Their classic versions are kept, so you can switch them back.', $n, 'woo-product-filter' ) ) . ' ';
 		}
-		if ( $plan['made4'] ) {
-			/* translators: %s: filter names */
-			$confirm .= "\n\n" . sprintf( __( 'Made with 4.0, these run the classic engine too, so check them on the shop: %s', 'woo-product-filter' ), implode( ', ', $plan['made4'] ) );
-		}
-		// 4.1.3: offered only to sites that ran 3.x (WooBeWoo_PF_Frontend4::classic_available()).
-		$offer = WooBeWoo_PF_Frontend4::classic_available();
-		if ( $offer ) {
-			echo '<p class="wpf-classic-offer"><strong>' . esc_html__( 'Want your filters to stay as they were before 4.0?', 'woo-product-filter' ) . '</strong> ' . esc_html__( 'Classic mode keeps the classic 3.x engine for the whole site, with normal updates.', 'woo-product-filter' ) . ' ';
-			echo '<button type="button" class="button button-small" data-classic="on" data-confirm="' . esc_attr( $confirm ) . '">' . esc_html__( 'Turn on Classic mode', 'woo-product-filter' ) . '</button></p>';
-		}
+		echo self::toggleButton( 'wpfEngineDetails', (bool) $auto ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in toggleButton()
 		if ( $auto ) {
+			/* translators: %d: number of filters */
 			echo '<p><strong>' . esc_html( sprintf( _n( '%d filter now runs the 4.0 engine.', '%d filters now run the 4.0 engine.', count( (array) $auto ), 'woo-product-filter' ), count( (array) $auto ) ) ) . '</strong> ' . esc_html__( 'They were switched automatically on update. Each one has a "Switch back" link below.', 'woo-product-filter' ) . '</p>';
 			delete_transient( 'wpf_engine_autoswitch_notice' );
 		}
+		echo '<div id="wpfEngineDetails"' . ( $auto ? '' : ' hidden' ) . '>';
+		// 4.1.3: Classic mode, offered wherever the classic and 4.0 choice is made, to sites that ran 3.x only.
+		if ( WooBeWoo_PF_Frontend4::classic_available() ) {
+			$plan    = self::classicModePlan();
+			$confirm = __( 'Keep the classic 3.x engine for the whole site? Every filter runs it, new filters are classic, and the 4.0 parts that run on their own stay off. Updates work as usual, and you can turn it off here later.', 'woo-product-filter' );
+			if ( $plan['restore'] ) {
+				/* translators: %s: filter names */
+				$confirm .= "\n\n" . sprintf( __( 'Put back as they were before the switch to 4.0 (changes made since then are lost): %s', 'woo-product-filter' ), implode( ', ', $plan['restore'] ) );
+			}
+			if ( $plan['made4'] ) {
+				/* translators: %s: filter names */
+				$confirm .= "\n\n" . sprintf( __( 'Made with 4.0, these run the classic engine too, so check them on the shop: %s', 'woo-product-filter' ), implode( ', ', $plan['made4'] ) );
+			}
+			echo '<p class="wpf-classic-offer"><strong>' . esc_html__( 'Want every filter to stay on the classic engine?', 'woo-product-filter' ) . '</strong> ' . esc_html__( 'Classic mode keeps it for the whole site, new filters included, with normal updates.', 'woo-product-filter' ) . ' ';
+			echo '<button type="button" class="button button-small" data-classic="on" data-confirm="' . esc_attr( $confirm ) . '">' . esc_html__( 'Turn on Classic mode', 'woo-product-filter' ) . '</button></p>';
+		}
 		if ( $classic ) {
-			echo '<p><strong>' . esc_html( sprintf( _n( '%d filter still runs the classic engine.', '%d filters still run the classic engine.', count( $classic ), 'woo-product-filter' ), count( $classic ) ) ) . '</strong> ' . esc_html__( 'They keep working as they do today, and stay on the classic engine until you move them.', 'woo-product-filter' ) . '</p>';
+			echo '<p>' . esc_html__( 'What moving each filter to 4.0 would change. Preview shows it on your shop first.', 'woo-product-filter' ) . '</p>';
 			echo '<ul class="wpf-engine-list">';
 			foreach ( $classic as $f ) {
-				$a = self::analyze( $f );
+				$c = self::plainChanges( self::analyze( $f ) );
 				echo '<li data-id="' . (int) $f['id'] . '"><strong>' . esc_html( $f['title'] ) . '</strong> ';
-				$items = array();
-				foreach ( $a['mapped'] as $m ) {
-					$items[] = sprintf( '%s → %s', $m['label'], $m['note'] );
-				}
-				foreach ( $a['dropped'] as $d ) {
-					$items[] = sprintf( __( '%1$s: dropped (%2$s)', 'woo-product-filter' ), $d['label'], $d['note'] );
-				}
-				if ( $a['css'] || $a['js'] ) {
-					$items[] = __( 'Custom CSS / JavaScript was written for the classic markup: check it on 4.0 (the filter is flagged in the builder).', 'woo-product-filter' );
-				}
-				if ( $a['addons'] && ! in_array( $a['placement'], array( 'sidebar', 'above', 'drawer' ), true ) ) {
-					$items[] = sprintf( __( 'Check the page-builder grids it filters (%s): 4.0 filters them through its own hooks.', 'woo-product-filter' ), implode( ', ', $a['addons'] ) );
-				}
-				if ( $items ) {
-					echo '<span class="wpf-engine-what">' . esc_html__( 'What changes:', 'woo-product-filter' ) . '</span><ul>';
-					foreach ( $items as $it ) {
+				echo '<button type="button" class="button button-small" data-act="preview">' . esc_html__( 'Preview on 4.0', 'woo-product-filter' ) . '</button> ';
+				echo '<button type="button" class="button button-small button-primary" data-act="switch">' . esc_html__( 'Switch to 4.0', 'woo-product-filter' ) . '</button>';
+				if ( $c['diff'] ) {
+					echo '<div class="wpf-engine-what">' . esc_html__( 'Works differently on 4.0:', 'woo-product-filter' ) . '</div><ul>';
+					foreach ( $c['diff'] as $it ) {
 						echo '<li>' . esc_html( $it ) . '</li>';
 					}
 					echo '</ul>';
 				} else {
-					echo '<span class="wpf-engine-what">' . esc_html__( 'Nothing changes: it uses no classic-only setting.', 'woo-product-filter' ) . '</span> ';
+					echo '<div class="wpf-engine-what">' . esc_html__( 'Works the same on 4.0.', 'woo-product-filter' ) . '</div>';
 				}
-				echo '<button type="button" class="button button-small" data-act="preview">' . esc_html__( 'Preview on 4.0', 'woo-product-filter' ) . '</button> ';
-				echo '<button type="button" class="button button-small button-primary" data-act="switch">' . esc_html__( 'Switch to 4.0', 'woo-product-filter' ) . '</button>';
+				if ( $c['kept'] ) {
+					/* translators: %s: list of settings */
+					echo '<div class="wpf-engine-what">' . esc_html( sprintf( __( 'Carried over: %s.', 'woo-product-filter' ), implode( '; ', $c['kept'] ) ) ) . '</div>';
+				}
 				echo '</li>';
 			}
 			echo '</ul>';
 		}
-		$reviewIds = array_map( 'intval', wp_list_pluck( self::autoSwitchedToReview(), 'id' ) );
+		// Filters the review notice lists keep their buttons there, unless this user dismissed it.
+		$reviewIds = self::isHidden( 'review', self::noticeSig( 'review' ) ) ? array() : array_map( 'intval', wp_list_pluck( self::autoSwitchedToReview(), 'id' ) );
 		$switched  = array_values( array_filter( $switched, function ( $f ) use ( $reviewIds ) { return ! in_array( (int) $f['id'], $reviewIds, true ); } ) );
 		if ( $switched ) {
-			echo '<p>' . esc_html__( 'Switched to 4.0, classic copy kept:', 'woo-product-filter' ) . ' ';
+			echo '<p>' . esc_html__( 'Moved to 4.0, classic version kept:', 'woo-product-filter' ) . ' ';
 			$links = array();
 			foreach ( $switched as $f ) {
 				$links[] = '<span data-id="' . (int) $f['id'] . '">' . esc_html( $f['title'] ) . ' <button type="button" class="button-link" data-act="revert">' . esc_html__( 'Switch back', 'woo-product-filter' ) . '</button></span>';
 			}
 			echo wp_kses_post( implode( ' · ', $links ) ) . '</p>';
 		}
-		echo '</div>';
+		echo '</div></div>';
 		?>
-		<style>.wpf-engine-notice .wpf-engine-list{margin:0 0 8px 1em}.wpf-engine-notice .wpf-engine-list>li{margin-bottom:8px}.wpf-engine-notice .wpf-engine-list ul{list-style:disc;margin:2px 0 4px 1.5em}.wpf-engine-what{color:#50575e}</style>
+		<style>.wpf-engine-notice .wpf-engine-list{margin:0 0 8px 1em}.wpf-engine-notice .wpf-engine-list>li{margin-bottom:10px}.wpf-engine-notice .wpf-engine-list ul{list-style:disc;margin:2px 0 4px 1.5em}.wpf-engine-what{color:#50575e;margin-top:4px}.wpf-notice-toggle{white-space:nowrap}</style>
 		<script>
 		(function(){
 			var box=document.querySelector('.wpf-engine-notice');if(!box){return;}
@@ -1147,6 +1357,7 @@ class WooBeWoo_PF_Engine_Migration {
 		</script>
 		<?php
 		self::classicModeScript( '.wpf-engine-notice' );
+		echo self::noticeScript(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static script, values through wp_json_encode()
 	}
 
 	public static function ajax() {
@@ -1209,6 +1420,16 @@ class WooBeWoo_PF_Engine_Migration {
 						'row'       => $row ? array( 'len' => strlen( (string) $row['setting_data'] ), 'head' => substr( (string) $row['setting_data'], 0, 400 ), 'engine' => WooBeWoo_PF_Frontend4::engine_of( (int) $id, woobewoo_pf_decode_settings( $row['setting_data'] ) ), 'keys' => count( (array) ( woobewoo_pf_decode_settings( $row['setting_data'] )['settings'] ?? array() ) ) ) : null,
 					)
 				);
+				break;
+			case 'dismiss':
+			case 'undismiss':
+				// 4.1.3: the cross on an engine notice, and "Show the notice" in the Filters header. Per user.
+				$which = isset( $_POST['which'] ) ? sanitize_key( wp_unslash( $_POST['which'] ) ) : '';
+				if ( ! in_array( $which, array( 'engine', 'review', 'classic_mode' ), true ) ) {
+					wp_send_json_error( array( 'message' => 'Unknown notice' ), 400 );
+				}
+				self::setHidden( $which, 'dismiss' === $op ? self::noticeSig( $which ) : '' );
+				wp_send_json_success( array( 'ok' => true ) );
 				break;
 			case 'keep4':
 				$keep = array_map( 'intval', (array) get_option( self::OPT_KEEP4, array() ) );

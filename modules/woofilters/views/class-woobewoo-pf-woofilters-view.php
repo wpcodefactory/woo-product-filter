@@ -650,7 +650,6 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				/* translators: %s: feature name */
 				'title'     => __( '%s comes with Pro', 'woo-product-filter' ),
 				'get'       => __( 'Get Pro', 'woo-product-filter' ),
-				'see'       => __( 'See everything in Pro', 'woo-product-filter' ),
 				'notNow'    => __( 'Not now', 'woo-product-filter' ),
 				'pill'      => __( 'Pro', 'woo-product-filter' ),
 				'blockText' => __( 'This block is part of Pro. Your filter keeps working without it.', 'woo-product-filter' ),

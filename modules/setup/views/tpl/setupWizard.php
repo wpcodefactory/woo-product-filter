@@ -20,7 +20,7 @@ $wbwSteps = array(
 	'filters' => esc_html__( 'Filters', 'woo-product-filter' ),
 	'look'    => esc_html__( 'Look', 'woo-product-filter' ),
 	'phone'   => esc_html__( 'Phone', 'woo-product-filter' ),
-	'place'   => esc_html__( 'Place', 'woo-product-filter' ),
+	'place'   => esc_html__( 'Placement', 'woo-product-filter' ), // 4.1.3: was "Place".
 	'speed'   => esc_html__( 'Speed and SEO', 'woo-product-filter' ),
 	'publish' => esc_html__( 'Publish', 'woo-product-filter' ),
 );
