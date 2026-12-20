@@ -79,7 +79,7 @@ if ( ! $wbwHasExport ) {
 		<p class="wbw-small" style="margin-top:6px"><?php echo esc_html( sprintf( /* translators: %s: number */ _n( '%s filter. Every save is kept, so you can always go back.', '%s filters. Every save is kept, so you can always go back.', $wbwCount, 'woo-product-filter' ), number_format_i18n( $wbwCount ) ) ); ?></p>
 		<?php
 		// 4.1.3: an engine notice this user dismissed can be shown again from here.
-		if ( class_exists( 'WooBeWoo_PF_Engine_Migration' ) ) {
+		if ( is_callable( array( 'WooBeWoo_PF_Engine_Migration', 'reopenLinks' ) ) ) {
 			echo WooBeWoo_PF_Engine_Migration::reopenLinks(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in reopenLinks()
 		}
 		?>

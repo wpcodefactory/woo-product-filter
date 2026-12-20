@@ -32,6 +32,39 @@ class WooBeWoo_PF_Engine_Migration {
 	const AJAX      = 'woobewoo_pf_engine_migration';
 	// 4.1.3: per user, the engine notices dismissed (notice => what it listed then, see noticeSig()).
 	const META_HIDDEN = 'wpf_engine_notices_hidden';
+	// 4.1.3: the same option as WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION (see the helpers below).
+	const CLASSIC_MODE_OPTION = 'wpf_classic_mode';
+
+	/*
+	 * 4.1.3: the calls into WooBeWoo_PF_Frontend4 and WooBeWoo_PF_Index that are new in 4.1.3 go through these helpers.
+	 * Right after an update, a host's PHP cache can still serve the 4.1.2 copy of those files for up to a minute; the
+	 * helpers then give the 4.1.2 answer instead of a fatal error.
+	 */
+
+	/** Classic mode is on (no Classic mode before 4.1.3). */
+	private static function f4ClassicMode() {
+		return is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_mode' ) ) && WooBeWoo_PF_Frontend4::classic_mode();
+	}
+
+	/** The classic engine is offered on this site (every site before 4.1.3). */
+	private static function f4ClassicAvailable() {
+		return ! is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_available' ) ) || WooBeWoo_PF_Frontend4::classic_available();
+	}
+
+	/** Stored engine of a filter, 4 or legacy (engine_of() before 4.1.3). */
+	private static function f4StoredEngine( $id, $settings ) {
+		if ( is_callable( array( 'WooBeWoo_PF_Frontend4', 'stored_engine_of' ) ) ) {
+			return WooBeWoo_PF_Frontend4::stored_engine_of( $id, $settings );
+		}
+		return WooBeWoo_PF_Frontend4::engine_of( $id, $settings );
+	}
+
+	/** Drop the queued 4.0 index jobs. */
+	private static function unscheduleIndex() {
+		if ( is_callable( array( 'WooBeWoo_PF_Index', 'unschedule_all' ) ) ) {
+			WooBeWoo_PF_Index::unschedule_all();
+		}
+	}
 
 
 	/** Plugins whose product grids the classic engine hooks and the 4.0 engine hooks through grids(); their presence makes a filter placed by shortcode / widget / builder not auto-switchable. */
@@ -690,7 +723,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * On update: switch every classic filter where nothing changes. Once per plugin version.
 	 */
 	public static function maybeAutoSwitch() {
-		if ( WooBeWoo_PF_Frontend4::classic_mode() || ! current_user_can( 'manage_options' ) || (string) get_option( self::OPT_AUTO ) === WPF_VERSION ) {
+		if ( self::f4ClassicMode() || ! current_user_can( 'manage_options' ) || (string) get_option( self::OPT_AUTO ) === WPF_VERSION ) {
 			return;
 		}
 		update_option( self::OPT_AUTO, WPF_VERSION, true );
@@ -759,7 +792,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * (on or off) is never overwritten.
 	 */
 	public static function maybeClassicModeDefault() {
-		if ( false !== get_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, false ) ) {
+		if ( false !== get_option( self::CLASSIC_MODE_OPTION, false ) ) {
 			return;
 		}
 		// wpf_filters_before_4: the filters that existed when 4.x first ran (empty on a new site).
@@ -768,15 +801,15 @@ class WooBeWoo_PF_Engine_Migration {
 		$on      = is_array( $before ) && ! empty( $before ) && ! empty( $filters ) && ! get_option( self::OPT_SNAP, array() );
 		if ( $on ) {
 			foreach ( $filters as $f ) {
-				if ( '4' === WooBeWoo_PF_Frontend4::stored_engine_of( $f['id'], $f['settings'] ) ) {
+				if ( '4' === self::f4StoredEngine( $f['id'], $f['settings'] ) ) {
 					$on = false;
 					break;
 				}
 			}
 		}
-		update_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, $on ? '1' : '0', true );
+		update_option( self::CLASSIC_MODE_OPTION, $on ? '1' : '0', true );
 		if ( $on ) {
-			WooBeWoo_PF_Index::unschedule_all();
+			self::unscheduleIndex();
 			self::log( 0, '', 'classic_mode_auto', null );
 		}
 	}
@@ -789,7 +822,7 @@ class WooBeWoo_PF_Engine_Migration {
 		$plan = array( 'restore' => array(), 'made4' => array() );
 		$snap = (array) get_option( self::OPT_SNAP, array() );
 		foreach ( WooBeWoo_PF_Frontend4::filters() as $f ) {
-			if ( '4' !== WooBeWoo_PF_Frontend4::stored_engine_of( $f['id'], $f['settings'] ) ) {
+			if ( '4' !== self::f4StoredEngine( $f['id'], $f['settings'] ) ) {
 				continue;
 			}
 			if ( ! empty( $snap[ (int) $f['id'] ] ) ) {
@@ -827,9 +860,9 @@ class WooBeWoo_PF_Engine_Migration {
 			}
 		}
 		update_option( self::OPT_CLASSIC_WAS4, array_values( array_unique( $was4 ) ), false );
-		update_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, '1', true );
+		update_option( self::CLASSIC_MODE_OPTION, '1', true );
 		WooBeWoo_PF_Frontend4::flush_filters();
-		WooBeWoo_PF_Index::unschedule_all();
+		self::unscheduleIndex();
 		self::log( 0, '', 'classic_mode_on', null );
 		return array( 'restored' => count( $plan['restore'] ), 'made4' => count( $plan['made4'] ), 'failed' => $failed );
 	}
@@ -839,7 +872,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * background. Filters from 3.x stay classic until the owner moves them.
 	 */
 	public static function classicModeOff() {
-		update_option( WooBeWoo_PF_Frontend4::CLASSIC_MODE_OPTION, '0', true );
+		update_option( self::CLASSIC_MODE_OPTION, '0', true );
 		foreach ( array_map( 'intval', (array) get_option( self::OPT_CLASSIC_WAS4, array() ) ) as $id ) {
 			$f = self::filterOf( $id );
 			if ( $f && 'legacy' === (string) ( isset( $f['settings']['settings']['frontend_engine'] ) ? $f['settings']['settings']['frontend_engine'] : '' ) ) {
@@ -975,7 +1008,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * @since 4.0.1
 	 */
 	public static function reviewNotice() {
-		if ( WooBeWoo_PF_Frontend4::classic_mode() || ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
+		if ( self::f4ClassicMode() || ! current_user_can( 'manage_options' ) || ! function_exists( 'get_current_screen' ) ) {
 			return;
 		}
 		$screen = get_current_screen();
@@ -1079,7 +1112,7 @@ class WooBeWoo_PF_Engine_Migration {
 	 * @since 4.1.3
 	 */
 	public static function noticeSig( $which ) {
-		$classicMode = WooBeWoo_PF_Frontend4::classic_mode();
+		$classicMode = self::f4ClassicMode();
 		switch ( $which ) {
 			case 'classic_mode':
 				return $classicMode ? 'on' : '';
@@ -1118,7 +1151,7 @@ class WooBeWoo_PF_Engine_Migration {
 			return '';
 		}
 		$lines = array();
-		if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+		if ( self::f4ClassicMode() ) {
 			if ( self::isHidden( 'classic_mode', 'on' ) ) {
 				$lines['classic_mode'] = __( 'Classic mode is on.', 'woo-product-filter' );
 			}
@@ -1246,7 +1279,7 @@ class WooBeWoo_PF_Engine_Migration {
 		if ( $tab && ! in_array( $tab, array( 'woofilters', 'overview', 'setup' ), true ) ) {
 			return;
 		}
-		if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+		if ( self::f4ClassicMode() ) {
 			if ( ! $tab || 'woofilters' === $tab ) {
 				self::classicModeNotice();
 			}
@@ -1285,7 +1318,7 @@ class WooBeWoo_PF_Engine_Migration {
 		}
 		echo '<div id="wpfEngineDetails"' . ( $auto ? '' : ' hidden' ) . '>';
 		// 4.1.3: Classic mode, offered wherever the classic and 4.0 choice is made, to sites that ran 3.x only.
-		if ( WooBeWoo_PF_Frontend4::classic_available() ) {
+		if ( self::f4ClassicAvailable() ) {
 			$plan    = self::classicModePlan();
 			$confirm = __( 'Keep the classic 3.x engine for the whole site? Every filter runs it, new filters are classic, and the 4.0 parts that run on their own stay off. Updates work as usual, and you can turn it off here later.', 'woo-product-filter' );
 			if ( $plan['restore'] ) {
@@ -1376,7 +1409,7 @@ class WooBeWoo_PF_Engine_Migration {
 				wp_send_json_success( self::analyze( $f ) );
 				break;
 			case 'classic_on':
-				if ( ! WooBeWoo_PF_Frontend4::classic_available() ) {
+				if ( ! self::f4ClassicAvailable() ) {
 					wp_send_json_error( array( 'message' => __( 'The classic engine is for sites that used Product Filter before 4.0.', 'woo-product-filter' ) ) );
 				}
 				wp_send_json_success( self::classicModeOn() );
@@ -1385,7 +1418,7 @@ class WooBeWoo_PF_Engine_Migration {
 				wp_send_json_success( self::classicModeOff() );
 				break;
 			case 'preview':
-				if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+				if ( self::f4ClassicMode() ) {
 					wp_send_json_error( array( 'message' => __( 'Classic mode is on for this site.', 'woo-product-filter' ) ) );
 				}
 				$url = self::previewUrl( $id );
@@ -1395,7 +1428,7 @@ class WooBeWoo_PF_Engine_Migration {
 				wp_send_json_success( array( 'url' => $url ) );
 				break;
 			case 'switch':
-				if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+				if ( self::f4ClassicMode() ) {
 					wp_send_json_error( array( 'message' => __( 'Classic mode is on for this site.', 'woo-product-filter' ) ) );
 				}
 				$r = self::switchTo4( $id, 'manual' );

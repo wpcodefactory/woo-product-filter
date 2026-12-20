@@ -88,7 +88,7 @@ if ( ! is_array( $wbwCounts ) || ! isset( $wbwCounts['tax'] ) ) {
 
 <?php
 // 4.1.3: the engine choice is for sites that ran 3.x, and for a filter already stored as classic.
-$wbwEngineChoice = ! class_exists( 'WooBeWoo_PF_Frontend4' ) || WooBeWoo_PF_Frontend4::classic_available()
+$wbwEngineChoice = ! is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_available' ) ) || WooBeWoo_PF_Frontend4::classic_available()
 	|| ( ! empty( $this->filter['id'] ) && 'legacy' === WooBeWoo_PF_Frontend4::stored_engine_of( (int) $this->filter['id'], $this->settings ) );
 ?>
 <?php if ( $wbwEngineChoice ) : ?>
@@ -108,7 +108,7 @@ $wbwEngineChoice = ! class_exists( 'WooBeWoo_PF_Frontend4' ) || WooBeWoo_PF_Fron
 				$wbwEngineSafe = ! empty( $wbwAnalysis['auto_ok'] );
 			}
 			?>
-			<?php $wbwClassicMode = class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::classic_mode(); ?>
+			<?php $wbwClassicMode = is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_mode' ) ) && WooBeWoo_PF_Frontend4::classic_mode(); ?>
 			<button type="button" role="radio" aria-checked="false" data-engine="4"<?php echo $wbwClassicMode ? ' disabled aria-disabled="true"' : ''; ?>><strong><?php esc_html_e( 'New 4.0', 'woo-product-filter' ); ?></strong><span><?php echo $wbwEngineSafe ? esc_html__( 'Recommended', 'woo-product-filter' ) : esc_html__( 'Check what changes first', 'woo-product-filter' ); ?></span></button>
 			<button type="button" role="radio" aria-checked="false" data-engine="legacy"><strong><?php esc_html_e( 'Classic 3.x', 'woo-product-filter' ); ?></strong><span><?php esc_html_e( 'The old filter', 'woo-product-filter' ); ?></span></button>
 		</div>

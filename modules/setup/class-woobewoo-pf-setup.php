@@ -316,7 +316,7 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 		if ( ! $this->_previewDraft || ! class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
 			return false;
 		}
-		if ( WooBeWoo_PF_Frontend4::classic_mode() ) {
+		if ( is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_mode' ) ) && WooBeWoo_PF_Frontend4::classic_mode() ) {
 			return true;
 		}
 		$engine = isset( $this->_previewDraft['settings']['frontend_engine'] ) ? (string) $this->_previewDraft['settings']['frontend_engine'] : '';

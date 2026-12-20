@@ -235,7 +235,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 			$main['frontend_engine'] = WooBeWoo_PF_Frontend4::engine_of( $idIn, $settings );
 		}
 		// 4.1.3: Classic mode, the builder edits every filter as a classic one (and Save stores that).
-		if ( class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::classic_mode() ) {
+		if ( is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_mode' ) ) && WooBeWoo_PF_Frontend4::classic_mode() ) {
 			$main['frontend_engine'] = 'legacy';
 		}
 		$order    = empty( $main['filters']['order'] ) ? array() : WooBeWoo_PF_Utils::jsonDecode( $main['filters']['order'] );

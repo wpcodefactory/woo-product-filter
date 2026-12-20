@@ -1387,7 +1387,7 @@ class WooBeWoo_PF_Setup_Model extends WooBeWoo_PF_Model {
 		// Publish saves through the filter model, which stores the 4.0 engine; the draft must preview that engine too
 		// (a draft without one fell back to the classic engine, so the preview did not show what Publish puts live).
 		if ( empty( $data['settings']['frontend_engine'] ) ) {
-			$data['settings']['frontend_engine'] = class_exists( 'WooBeWoo_PF_Frontend4' ) ? WooBeWoo_PF_Frontend4::default_engine() : '4';
+			$data['settings']['frontend_engine'] = is_callable( array( 'WooBeWoo_PF_Frontend4', 'default_engine' ) ) ? WooBeWoo_PF_Frontend4::default_engine() : '4';
 		}
 		set_transient( self::DRAFT_PREFIX . $draftId, $data, self::DRAFT_TTL );
 		return $draftId;
@@ -1404,7 +1404,7 @@ class WooBeWoo_PF_Setup_Model extends WooBeWoo_PF_Model {
 			$settings = array();
 		}
 		if ( empty( $settings['frontend_engine'] ) ) {
-			$settings['frontend_engine'] = class_exists( 'WooBeWoo_PF_Frontend4' ) ? WooBeWoo_PF_Frontend4::default_engine() : '4'; // as the builder's Save stores it for a new filter
+			$settings['frontend_engine'] = is_callable( array( 'WooBeWoo_PF_Frontend4', 'default_engine' ) ) ? WooBeWoo_PF_Frontend4::default_engine() : '4'; // as the builder's Save stores it for a new filter
 		}
 		$data = array(
 			'title'    => sanitize_text_field( (string) $title ),

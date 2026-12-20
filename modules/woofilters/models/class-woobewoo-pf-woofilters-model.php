@@ -447,7 +447,7 @@ class WooBeWoo_PF_Woofilters_Model extends WooBeWoo_PF_Model {
 		}
 		// 4.1.3: on a site that started on 4.x the classic engine is not offered; a filter is stored as classic only
 		// when it already was (set to classic before 4.1.3).
-		if ( isset( $data['settings']['frontend_engine'] ) && in_array( (string) $data['settings']['frontend_engine'], array( 'legacy', 'classic' ), true ) && class_exists( 'WooBeWoo_PF_Frontend4' ) && ! WooBeWoo_PF_Frontend4::classic_available() ) {
+		if ( isset( $data['settings']['frontend_engine'] ) && in_array( (string) $data['settings']['frontend_engine'], array( 'legacy', 'classic' ), true ) && is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_available' ) ) && ! WooBeWoo_PF_Frontend4::classic_available() ) {
 			$wasClassic = false;
 			if ( ! empty( $data['id'] ) ) {
 				$row        = $this->getById( (int) $data['id'] );
@@ -458,7 +458,7 @@ class WooBeWoo_PF_Woofilters_Model extends WooBeWoo_PF_Model {
 			}
 		}
 		// 4.1.3: Classic mode, every filter saved (builder, setup, duplicate) is stored as a classic filter.
-		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) && class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::classic_mode() ) {
+		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) && is_callable( array( 'WooBeWoo_PF_Frontend4', 'classic_mode' ) ) && WooBeWoo_PF_Frontend4::classic_mode() ) {
 			$data['settings']['frontend_engine'] = 'legacy';
 		}
 
@@ -535,7 +535,7 @@ class WooBeWoo_PF_Woofilters_Model extends WooBeWoo_PF_Model {
 			}
 		}
 		// here goes other plugin settings strings
-		if ( empty( $data_settings['settings']['frontend_engine'] ) && class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
+		if ( empty( $data_settings['settings']['frontend_engine'] ) && is_callable( array( 'WooBeWoo_PF_Frontend4', 'get_translatable_settings' ) ) ) {
 			$get_translatable_settings = WooBeWoo_PF_Frontend4::get_translatable_settings();
 			$schema                    = WooBeWoo_PF_Frontend4::schema();
 			foreach ( $get_translatable_settings as $key ) {
