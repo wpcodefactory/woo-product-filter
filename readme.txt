@@ -320,6 +320,7 @@ This plugin may communicate with the following third-party services:
 * Tweak - The classic engine is offered only to sites that used Product Filter before 4.0. A site that started on 4.x builds every filter with the 4.0 engine; a filter already set to classic keeps it.
 * Tweak - Filters screen: the classic engine notices are one short line with Show details, and each can be dismissed and shown again from the Filters header.
 * Tweak - Filters screen: Edit, Duplicate, Switch on or off, History and Delete are icon buttons with tooltips and labels for screen readers.
+* Tweak - Filters screen: each card shows the filter ID, and the search box finds a filter by its ID.
 * Tweak - Setup wizard: step 5 is called Placement, and the last page matches the placement picked there.
 * Tweak - Switch from another filter moved down, just above Help, in the WordPress menu and in the plugin's menu.
 * Tweak - Pro dialog: Get Pro and Not now are two buttons of the same size.

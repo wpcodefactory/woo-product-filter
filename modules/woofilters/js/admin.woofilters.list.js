@@ -49,9 +49,17 @@
 	var search = document.getElementById( 'wpfFilterSearch' ), cards = document.getElementById( 'wpfFilterCards' ), noMatch = document.getElementById( 'wpfFilterCardsNoMatch' );
 	if ( search && cards ) {
 		search.addEventListener( 'input', function () {
-			var q = search.value.trim().toLowerCase(), shown = 0;
+			var q = search.value.trim().toLowerCase(), idq = /^#?\s*(\d+)$/.exec( q ), shown = 0;
 			Array.prototype.forEach.call( cards.querySelectorAll( '.wbw-fcard' ), function ( c ) {
-				var hit = ! q || ( c.getAttribute( 'data-title' ) || '' ).indexOf( q ) >= 0 || c.textContent.toLowerCase().indexOf( q ) >= 0;
+				var title = c.getAttribute( 'data-title' ) || '', hit;
+				if ( ! q ) {
+					hit = true;
+				} else if ( idq ) {
+					/* 4.1.3: a number finds the filter with that ID (and names with that number; "#46" the ID only), not every card that shows it as a count. */
+					hit = c.getAttribute( 'data-id' ) === idq[ 1 ] || ( '#' !== q.charAt( 0 ) && title.indexOf( idq[ 1 ] ) >= 0 );
+				} else {
+					hit = title.indexOf( q ) >= 0 || c.textContent.toLowerCase().indexOf( q ) >= 0;
+				}
 				c.hidden = ! hit;
 				if ( hit ) {
 					shown++;

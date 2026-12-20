@@ -86,7 +86,7 @@ if ( ! $wbwHasExport ) {
 	</div>
 	<div class="wbw-actions">
 		<label class="wbw-sr" for="wpfFilterSearch"><?php esc_html_e( 'Search filters', 'woo-product-filter' ); ?></label>
-		<input id="wpfFilterSearch" class="wbw-input wbw-input--card" type="search" placeholder="<?php esc_attr_e( 'Search filters', 'woo-product-filter' ); ?>" style="width:220px">
+		<input id="wpfFilterSearch" class="wbw-input wbw-input--card" type="search" placeholder="<?php esc_attr_e( 'Search by name or ID', 'woo-product-filter' ); ?>" style="width:220px">
 		<button type="button" class="wbw-btn" id="wpfImportExportToggle" aria-expanded="false" aria-controls="wpfImportExport"><?php esc_html_e( 'Import or export', 'woo-product-filter' ); ?></button>
 		<button type="button" class="wbw-btn wbw-btn--primary" id="wpfNewFilter"><?php esc_html_e( 'New filter', 'woo-product-filter' ); ?></button>
 	</div>
@@ -201,7 +201,9 @@ if ( ! $wbwHasExport ) {
 			</div>
 			<p class="wbw-meta">
 				<?php
-				$bits = array();
+				// 4.1.3: the ID is what shortcodes and older guides use ([wpf-filters id=46]); the search box finds it too.
+				/* translators: %d: filter id */
+				$bits = array( sprintf( __( 'ID %d', 'woo-product-filter' ), $fid ) );
 				if ( $edited ) {
 					$bits[] = $edited;
 				}

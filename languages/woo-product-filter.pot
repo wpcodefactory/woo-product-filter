@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T11:49:53+00:00\n"
+"POT-Creation-Date: 2026-12-20T13:27:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-product-filter\n"
@@ -1764,8 +1764,8 @@ msgid "Group not found."
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-berocket-model.php:392
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:588
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1374
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:621
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1407
 msgid "Filter not found."
 msgstr ""
 
@@ -2824,7 +2824,7 @@ msgid "%s: sort by"
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:382
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:83
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:116
 msgid "Product list selector"
 msgstr ""
 
@@ -3258,7 +3258,7 @@ msgstr ""
 #. translators: %s: filter name
 #: modules/importers/views/class-woobewoo-pf-importers-view.php:73
 #: modules/woofilters/class-woobewoo-pf-woofilters.php:3210
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:218
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:220
 msgid "Edit"
 msgstr ""
 
@@ -4633,7 +4633,7 @@ msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1377
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:136
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:251
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:253
 msgid "Shop filter"
 msgstr ""
 
@@ -6333,7 +6333,7 @@ msgstr ""
 
 #: modules/woofilters/admin-schema.php:218
 #: modules/woofilters/admin-schema.php:228
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:74
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:107
 msgid "Dim the products while loading"
 msgstr ""
 
@@ -7128,291 +7128,291 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:71
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:104
 msgid "Shoppers press a Filter button: 4.0 shows its Apply button"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:72
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:105
 msgid "The Filter button text becomes the Apply button text"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:73
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:106
 msgid "Picked choices move to the top"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:75
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:108
 msgid "4.0 has one Clear all per filter"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:76
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:109
 msgid "4.0 always greys out choices with no products (or hides them per block)"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:77
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:110
 msgid "4.0 always updates the counts as shoppers pick"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:78
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:111
 msgid "4.0 always updates the price range"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:79
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:112
 msgid "4.0 always renders products through the theme templates"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:81
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:114
 msgid "Products per row keeps applying store wide"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:82
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:115
 msgid "4.0 filters the page the shopper is on; it does not send them to another page"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:84
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:117
 msgid "Phone breakpoint"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:85
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:118
 msgid "Filter width becomes the sidebar width"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:87
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:120
 msgid "Picked values as chips"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:88
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:121
 msgid "4.0 has the Clear all button instead of a Clear chip"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:89
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:122
 msgid "The Clear text"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:90
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:123
 msgid "Floating filter becomes the drawer"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:91
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:124
 msgid "Hide behind a button on phones becomes the drawer"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:92
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:125
 msgid "Hide behind a button on desktop becomes the drawer on every screen"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:93
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:126
 msgid "The button text"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:94
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:127
 msgid "Matching variations in the results"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:95
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:128
 msgid "4.0 scrolls to the products when they are out of view"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:96
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:129
 msgid "4.0 folds long lists behind \"Show more\" per block (Show this many rows)"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:97
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:130
 msgid "4.0 keeps the old products on screen while loading"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:98
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:131
 msgid "4.0 always writes words in the address"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:100
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:133
 msgid "4.0 shows categories as a tree when the taxonomy is hierarchical"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:101
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:134
 msgid "Dropdown search becomes the search box above the list"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:104
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:137
 msgid "Hide empty choices"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:105
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:138
 msgid "4.0 has one slider look, coloured by the accent"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:106
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:139
 msgid "One swatch at a time"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:107
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:140
 msgid "One value at a time"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:108
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:141
 msgid "Buttons: one at a time unless multi select was on"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:109
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:142
 msgid "4.0 folds by rows (\"Show this many rows\")"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:262
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:295
 msgid "The values of this attribute are not numbers, so the slider shows as a list"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:317
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:356
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:350
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:389
 msgid "Not in the 4.0 engine"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:377
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:410
 msgid "the settings could not be analysed"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:382
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:415
 msgid "uses settings only the classic engine reads"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:386
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:419
 msgid "has custom CSS or JavaScript"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:392
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:425
 #, php-format
 msgid "a page-builder grid plugin is active (%s)"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:448
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:481
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:58
 msgid "Look preset"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:448
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:481
 msgid "Compact: the closest to the classic lists"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:457
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:490
 msgid "Button colour"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:458
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:491
 msgid "Ticked box colour"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:479
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:512
 msgid "Short lists as tabs"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:479
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:512
 msgid "Off: two to four choices stay a list, as on the classic engine"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:483
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:516
 msgid "Slider colour"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:483
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:516
 msgid "Picked button colour"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:483
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:516
 msgid "Switch colour when on"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:495
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:528
 msgid "Becomes the accent colour (buttons, picked choices, slider fill)"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:591
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:624
 msgid "This filter already runs the 4.0 engine."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:609
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:654
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:642
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:687
 msgid "The filter could not be saved."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:625
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:658
 #, php-format
 msgid "The switch was undone: the saved filter did not read back correctly (%s)."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:646
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:679
 msgid "No copy of the classic version of this filter is kept."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:867
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1123
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:900
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1156
 msgid "Classic mode is on."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:868
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:901
 msgid "Every filter runs the classic 3.x engine, the same as before 4.0, and new filters are classic too. Updates work as usual."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:869
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:902
 msgid "Turn off Classic mode? Filters made before 4.0 keep running the classic engine, and you can move each one to 4.0 from this screen. The 4.0 product index is rebuilt in the background."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:869
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:902
 msgid "Turn off Classic mode"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:890
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:923
 msgid "These filters could not be changed:"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:960
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:993
 msgid "Custom CSS / JavaScript written for the classic markup"
 msgstr ""
 
 #. translators: %d: number of filters
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:992
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1025
 #, php-format
 msgid "Product Filter: %d filter was switched to the new 4.0 engine automatically and now works differently."
 msgid_plural "Product Filter: %d filters were switched to the new 4.0 engine automatically and now work differently."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:993
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1026
 msgid "Version 4.0.0 switched them on update. You can put each one back on the classic engine exactly as it was before the update; changes you made since then stay in its History."
 msgstr ""
 
 #. translators: %s: date
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:999
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1032
 #, php-format
 msgid "switched on %s"
 msgstr ""
 
 #. translators: %d: number of more items
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1005
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1038
 #, php-format
 msgid "and %d more"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1007
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1040
 msgid "Switch back to Classic"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1008
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1041
 msgid "Keep 4.0"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1012
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1045
 msgid "Switch all back to Classic"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1025
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1058
 msgid "Put every filter listed here back on the classic engine, as it was before the update?"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1032
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1065
 msgid "Put this filter back on the classic engine, as it was before the update?"
 msgstr ""
 
 #. translators: %d: number of filters
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1130
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1272
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1163
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1305
 #, php-format
 msgid "%d filter uses the classic engine."
 msgid_plural "%d filters use the classic engine."
@@ -7420,62 +7420,62 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1130
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1163
 msgid "Filters moved to the 4.0 engine can be switched back."
 msgstr ""
 
 #. translators: %d: number of filters
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1136
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1169
 #, php-format
 msgid "%d filter was switched to 4.0 on update and works differently."
 msgid_plural "%d filters were switched to 4.0 on update and work differently."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1144
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1177
 msgid "Show the notice"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1153
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1186
 msgid "Show details"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1154
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1187
 msgid "Hide details"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1228
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1261
 msgid "Custom CSS or JavaScript: written for the classic engine, so check it after the switch"
 msgstr ""
 
 #. translators: %s: plugin names
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1232
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1265
 #, php-format
 msgid "Page-builder product grids (%s): check them after the switch"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1273
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1306
 msgid "It works as before. The classic engine stays supported with no end date, so moving it to the 4.0 engine is up to you."
 msgid_plural "They work as before. The classic engine stays supported with no end date, so moving them to the 4.0 engine is up to you."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1277
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1310
 #, php-format
 msgid "%d filter was moved to the 4.0 engine."
 msgid_plural "%d filters were moved to the 4.0 engine."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1278
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1311
 msgid "Its classic version is kept, so you can switch it back."
 msgid_plural "Their classic versions are kept, so you can switch them back."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1283
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1316
 #, php-format
 msgid "%d filter now runs the 4.0 engine."
 msgid_plural "%d filters now run the 4.0 engine."
@@ -7483,90 +7483,90 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1283
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1316
 msgid "They were switched automatically on update. Each one has a \"Switch back\" link below."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1290
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1323
 msgid "Keep the classic 3.x engine for the whole site? Every filter runs it, new filters are classic, and the 4.0 parts that run on their own stay off. Updates work as usual, and you can turn it off here later."
 msgstr ""
 
 #. translators: %s: filter names
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1293
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1326
 #, php-format
 msgid "Put back as they were before the switch to 4.0 (changes made since then are lost): %s"
 msgstr ""
 
 #. translators: %s: filter names
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1297
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1330
 #, php-format
 msgid "Made with 4.0, these run the classic engine too, so check them on the shop: %s"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1299
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1332
 msgid "Want every filter to stay on the classic engine?"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1299
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1332
 msgid "Classic mode keeps it for the whole site, new filters included, with normal updates."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1300
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1333
 msgid "Turn on Classic mode"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1303
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1336
 msgid "What moving each filter to 4.0 would change. Preview shows it on your shop first."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1308
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1341
 msgid "Preview on 4.0"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1309
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1342
 msgid "Switch to 4.0"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1311
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1344
 msgid "Works differently on 4.0:"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1317
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1350
 msgid "Works the same on 4.0."
 msgstr ""
 
 #. translators: %s: list of settings
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1321
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1354
 #, php-format
 msgid "Carried over: %s."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1331
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1364
 msgid "Moved to 4.0, classic version kept:"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1334
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1367
 msgid "Switch back"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1347
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1380
 msgid "Switch this filter to the 4.0 engine? A copy of the classic version is kept and \"Switch back\" restores it."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1366
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1399
 msgid "Not allowed."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1380
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1413
 msgid "The classic engine is for sites that used Product Filter before 4.0."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1389
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1399
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1422
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1432
 msgid "Classic mode is on for this site."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1393
+#: modules/woofilters/class-woobewoo-pf-engine-migration.php:1426
 msgid "Preview is not available (the setup module is off)."
 msgstr ""
 
@@ -7648,7 +7648,7 @@ msgstr ""
 #. translators: %s: number of products
 #. translators: %s: number
 #: modules/woofilters/class-woobewoo-pf-frontend4.php:2040
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:212
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:214
 #, php-format
 msgid "%s products"
 msgstr ""
@@ -8320,23 +8320,23 @@ msgstr ""
 
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:129
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:91
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:247
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:249
 msgid "New filter"
 msgstr ""
 
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:130
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:248
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:250
 msgid "What should it be called?"
 msgstr ""
 
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:131
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:253
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:255
 msgid "Create and open the builder"
 msgstr ""
 
 #. translators: %s: filter name
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:132
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:219
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:221
 msgid "Duplicate"
 msgstr ""
 
@@ -8368,14 +8368,14 @@ msgstr ""
 
 #. translators: %s: filter name
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:201
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:232
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:235
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:225
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:234
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:237
 msgid "History"
 msgstr ""
 
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:202
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:236
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:238
 msgid "Every save is a version. Restoring makes a new version first, so nothing is ever lost."
 msgstr ""
 
@@ -8400,7 +8400,7 @@ msgid "No versions yet. Save once and it appears here."
 msgstr ""
 
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:209
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:238
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:240
 msgid "Close history"
 msgstr ""
 
@@ -8765,8 +8765,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:88
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:89
 msgid "Search filters"
+msgstr ""
+
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:89
+msgid "Search by name or ID"
 msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:90
@@ -8925,8 +8928,14 @@ msgstr ""
 msgid "No blocks yet"
 msgstr ""
 
+#. translators: %d: filter id
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:206
+#, php-format
+msgid "ID %d"
+msgstr ""
+
 #. translators: %s: number
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:209
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:211
 #, php-format
 msgid "%s version"
 msgid_plural "%s versions"
@@ -8934,70 +8943,70 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:218
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:220
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:219
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:221
 #, php-format
 msgid "Duplicate %s"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:221
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
 #, php-format
 msgid "Switch on %s"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:221
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
 #, php-format
 msgid "Switch off %s"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:221
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
 msgid "Switch on"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:221
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
 msgid "Switch off"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:225
 #, php-format
 msgid "History of %s"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:224
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:226
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
 #. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:224
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:226
 msgid "Delete"
 msgstr ""
 
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:229
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:231
 msgid "No filter matches your search."
 msgstr ""
 
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:249
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:251
 msgid "Shoppers never see this name. You add blocks in the builder next."
 msgstr ""
 
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:250
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:252
 #: modules/woofilters/views/tpl/woofiltersEditAdmin.php:78
 msgid "Filter name"
 msgstr ""
 
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:253
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:255
 msgid "Cancel"
 msgstr ""
 
