@@ -1697,10 +1697,13 @@
 				state.dirty = false;
 				stateTag.textContent = T.saved;
 				stateTag.className = 'wbw-tag wbw-tag--pass';
+				// 4.1.4: the count the server keeps (a save adds 0-2 versions, the list stops at 30) and its translated label.
 				var hist = document.querySelector( '.wpfHistoryOpen' );
-				if ( hist ) {
-					D.versions = ( D.versions || 0 ) + 1;
-					hist.textContent = 'History (' + D.versions + ')';
+				if ( hist && typeof res.data.versions !== 'undefined' ) {
+					D.versions = parseInt( res.data.versions, 10 ) || 0;
+					if ( res.data.historyLabel ) {
+						hist.textContent = res.data.historyLabel;
+					}
 				}
 				document.dispatchEvent( new CustomEvent( 'wpfBuilderSaved', { detail: res.data } ) );
 			} else {

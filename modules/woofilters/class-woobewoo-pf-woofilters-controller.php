@@ -294,6 +294,12 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 			$settings = woobewoo_pf_decode_settings( $filter['setting_data'] );
 			$res->addData( 'filter', $filter );
 			$res->addData( 'filterSettings', $settings );
+			// 4.1.4: the real number of saved versions (a save adds 0-2, the list keeps 30) and the builder's label.
+			$versions = $this->getModel( 'versions' );
+			$count    = $versions && method_exists( $versions, 'countForFilter' ) ? (int) $versions->countForFilter( $id ) : 0;
+			$res->addData( 'versions', $count );
+			/* translators: %d: number of versions */
+			$res->addData( 'historyLabel', sprintf( __( 'History (%d)', 'woo-product-filter' ), $count ) );
 		} else {
 			$res->pushError( $this->getModel( 'woofilters' )->getErrors() );
 		}

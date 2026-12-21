@@ -6,11 +6,20 @@ what is supported to style: the custom properties and the class names. Both are 
 
 ## Where custom CSS goes
 
-Pro: the builder's **Look > Custom CSS for this filter** (saved by users with `unfiltered_html`), printed
-inside `#wpf4-<id>-<n> { ... }` next to the filter. Free: your theme's Additional CSS, scoped to `.wpf4`.
-Custom JavaScript (Pro) runs as `(function($, filter){ ... })(jQuery, jQuery('#wpf4-<id>-<n>'))`;
-`filter` is the wrapper element. Events: `wpf:ready`, `wpf:request`, `wpf:results`, `wpf:error`,
-`wpf:layout`, `wpf:addon-swapped` on `document`, with `detail.filterId`.
+Pro: the builder's **Look > Custom CSS for this filter** (saved by users with `unfiltered_html`). On the 4.0
+engine every rule is scoped to this filter: each selector gets the prefix `.wpf4.wpf4.wpf4.wpf4[data-filter="<id>"]`
+(a leading `.wpf4` or `#wpf4-<id>-<n>` is replaced by it), so your rules win over the engine's own. `@media` and
+`@supports` blocks are kept; a selector that starts with `html`, `body`, `:root`, `.wpf4-loading`,
+`.wpf4-products`, `.wpf4-empty`, `.wpf4-loadMore`, `.wpf4-pagination` or `.wpf4-layout` (the class or a `--`
+modifier of it, all outside the filter) is left as written; `/* comments */` are dropped.
+Free: your theme's Additional CSS, scoped to `.wpf4`.
+
+Custom JavaScript (Pro) runs once per filter, after `wpf:ready`, inside try/catch, as
+`(function(filter, $, el){ ... })(instance, jQuery, rootElement)`: `filter` is the 4.0 engine instance (the same as
+`WPF4.get(<id>)`), `$` is jQuery, `el` is the filter's wrapper element. `//` comments are fine (your code sits on
+its own lines). The classic engine runs the same field as `(function($, filter){ ... })` with `filter` = the jQuery
+wrapper. Events: `wpf:ready`, `wpf:request`, `wpf:results`, `wpf:error`, `wpf:layout`, `wpf:addon-swapped` on
+`document`, with `detail.filterId`.
 
 ## Custom properties (set on the wrapper `.wpf4`)
 

@@ -133,6 +133,8 @@
 .wbw-mid .wbw-input { width: 200px; max-width: 100%; }
 .wbw-mid .wbw-input--wide { width: 100%; }
 .wbw-mid .wbw-input--short { width: 110px; }
+/* 4.1.4: code fields (`mono` in the schema) in a monospace face; beats `.wbw input.wbw-input { font: inherit }`. */
+.wbw .wbw-input--mono, .wbw .wbw-input.wbw-input--mono { font-family: var(--wbw-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
 .wbw-mid .wbw-cards--4 .wbw-pic-btn { min-height: 74px; }
 .wbw-mid .wbw-details { background: var(--wbw-card); border-radius: var(--wbw-r-card); padding: 16px 24px; }
 .wbw-mid .wbw-details .wbw-muted { margin-top: 12px; }

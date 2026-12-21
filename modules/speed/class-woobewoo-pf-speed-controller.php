@@ -166,7 +166,8 @@ class WooBeWoo_PF_Speed_Controller extends WooBeWoo_PF_Controller {
 		WooBeWoo_PF_Req::verifyRequest();
 		$res     = new WooBeWoo_PF_Response();
 		$subject = (string) WooBeWoo_PF_Req::getVar( 'subject', 'post' );
-		$message = (string) WooBeWoo_PF_Req::getVar( 'message', 'post' );
+		// 4.1.4: getVar() runs sanitize_text_field, which joined the whole message into one line (Zendesk 40445).
+		$message = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verifyRequest() above checks the nonce.
 		$email   = (string) WooBeWoo_PF_Req::getVar( 'email', 'post' );
 		$to      = (string) WooBeWoo_PF_Req::getVar( 'to', 'post' );
 		if ( '' === trim( $subject ) || '' === trim( $message ) || ! is_email( $email ) ) {
