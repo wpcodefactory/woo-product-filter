@@ -8,7 +8,7 @@
  * carries the four meta keys (variations included, parent values as the fallback), so counts and bounds come
  * from wpf_index_meta.
  *
- * @version 4.0.0
+ * @version 4.1.4
  * @since   4.0.0
  *
  * @author woobewoo
@@ -200,7 +200,7 @@ class WooBeWoo_PF_Measures_Dimensions {
 			return null;
 		}
 		$metaKey = self::MEASURES[ self::measure( $b['block'] ) ];
-		$exists  = $wpdb->prepare( "EXISTS (SELECT 1 FROM {$engine->t['products']} v INNER JOIN {$engine->t['meta']} w ON w.product_id = v.product_id AND w.meta_key = %s WHERE v.root_id = l.root_id AND v.product_type <> 'variable' AND v.published = 1 AND (l.product_type = 'variable' OR v.product_id = l.product_id) AND ", $metaKey ) . $between . ')'; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- our own index table names; the range is a prepared fragment
+		$exists  = $wpdb->prepare( "EXISTS (SELECT 1 FROM {$engine->t['products']} v INNER JOIN {$engine->t['meta']} w ON w.product_id = v.product_id AND w.meta_key = %s WHERE v.root_id = l.root_id AND v.product_type <> 'variable' AND " . $engine->pub( 'v' ) . " AND (l.product_type = 'variable' OR v.product_id = l.product_id) AND ", $metaKey ) . $between . ')'; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- our own index table names; the range is a prepared fragment
 		return array( 'where' => array( $exists ) );
 	}
 

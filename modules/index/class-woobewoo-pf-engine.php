@@ -37,7 +37,7 @@ class WooBeWoo_PF_Engine {
 	const CACHE_GROUP = 'wpf4';
 	const CACHE_TTL   = 12 * HOUR_IN_SECONDS;
 	// 4.1.4: raised when the engine's answers change for the same index (new matching rules), so cached ones go.
-	const CODE_REV    = 2;
+	const CODE_REV    = 3; // 3: search results pages count "Search results only" products, not "Shop only" ones
 
 	/** @var WooBeWoo_PF_Query */
 	public $query;
@@ -236,6 +236,7 @@ class WooBeWoo_PF_Engine {
 					$this->ctx['taxonomy'],
 					(int) $this->ctx['term_id'],
 					$this->ctx['search'],
+					! empty( $this->ctx['search_term'] ), // 4.1.4: a search plugin's ids are a search results page (pub())
 					(bool) $this->ctx['all_products'],
 					(bool) $this->ctx['variations_as_products'],
 					array_values( array_map( 'intval', (array) $this->ctx['include'] ) ),
@@ -430,6 +431,25 @@ class WooBeWoo_PF_Engine {
 		$leaf = ! empty( $this->ctx['force_leaf'] ) || $n >= 2 || ! empty( $this->query->meta ) || ( is_array( $this->query->price ) && null !== $this->query->price[0] );
 		$this->leafMode = (bool) apply_filters( 'woobewoo_pf_engine_leaf_mode', $leaf, $this );
 		return $this->leafMode;
+	}
+
+	/**
+	 * 4.1.4: is this a search results page (the page's search term, or a search plugin's matches for it)?
+	 *
+	 * @since 4.1.4
+	 */
+	public function on_search() {
+		return '' !== (string) $this->ctx['search'] || ! empty( $this->ctx['search_term'] );
+	}
+
+	/**
+	 * 4.1.4: "this row is listed" on alias $a: `in_search` on a search results page (WooCommerce lists "Search results
+	 * only" products there and leaves "Shop only" ones out), else `published`. For add-ons that write their own WHERE.
+	 *
+	 * @since 4.1.4
+	 */
+	public function pub( $a = 'l' ) {
+		return $a . ( $this->on_search() ? '.in_search = 1' : '.published = 1' );
 	}
 
 	/**
@@ -1031,7 +1051,7 @@ class WooBeWoo_PF_Engine {
 			return '';
 		}
 		if ( 'product' === $this->sqlMode ) {
-			return $wpdb->prepare( "EXISTS (SELECT 1 FROM {$this->t['prices']} pr INNER JOIN {$this->t['products']} v ON v.product_id = pr.product_id AND v.product_type <> 'variable' AND v.published = 1 WHERE v.root_id = l.product_id AND pr.currency = %s AND " . implode( ' AND ', $parts ) . ')', $cur ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the interpolated pieces are $wpdb->prepare() fragments, cast integers and our own index table names; nothing comes from the request unprepared
+			return $wpdb->prepare( "EXISTS (SELECT 1 FROM {$this->t['prices']} pr INNER JOIN {$this->t['products']} v ON v.product_id = pr.product_id AND v.product_type <> 'variable' AND " . $this->pub( 'v' ) . " WHERE v.root_id = l.product_id AND pr.currency = %s AND " . implode( ' AND ', $parts ) . ')', $cur ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the interpolated pieces are $wpdb->prepare() fragments, cast integers and our own index table names; nothing comes from the request unprepared
 		}
 		return $wpdb->prepare( "EXISTS (SELECT 1 FROM {$this->t['prices']} pr WHERE pr.product_id = l.product_id AND pr.currency = %s AND " . implode( ' AND ', $parts ) . ')', $cur ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the interpolated pieces are $wpdb->prepare() fragments, cast integers and our own index table names; nothing comes from the request unprepared
 	}
@@ -1088,7 +1108,7 @@ class WooBeWoo_PF_Engine {
 		$this->sqlMode = $mode;
 		$joins  = array();
 		$tjoins = array();
-		$w      = array( 'leaf' === $mode ? $this->leaf_cond() : 'l.parent_id = 0', 'l.published = 1' );
+		$w      = array( 'leaf' === $mode ? $this->leaf_cond() : 'l.parent_id = 0', $this->pub( 'l' ) );
 		$plain  = true;
 		// WooCommerce "Hide out of stock items": the shop never lists them, so counts and results leave them out too
 		// (a size whose only products are sold out would say "(1)" and then show nothing). Not when the shopper asks for them.
@@ -1349,7 +1369,7 @@ class WooBeWoo_PF_Engine {
 	 */
 	private function set_cond( $ids, $a = 'p' ) {
 		if ( null === $ids ) {
-			return "$a.parent_id = 0 AND $a.published = 1";
+			return "$a.parent_id = 0 AND " . $this->pub( $a );
 		}
 		if ( ! $ids ) {
 			return '0 = 1';
@@ -1414,8 +1434,9 @@ class WooBeWoo_PF_Engine {
 		$set   = $this->set_ids();
 		$order = $this->order_sql( $sort );
 		$force = '';
-		if ( $limit > 0 && is_array( $set ) && count( $set ) > 5000 ) {
-			// A wide set: walk the sort index in order and stop at the page instead of sorting the whole id list.
+		if ( $limit > 0 && is_array( $set ) && count( $set ) > 5000 && ! $this->on_search() ) {
+			// A wide set: walk the sort index in order and stop at the page instead of sorting the whole id list (the
+			// sort keys start with `published`, so not on a search results page, 4.1.4).
 			$sort = $sort ? $sort : 'default';
 			if ( 'default' === $sort ) {
 				$force = ' FORCE INDEX (sort_default)';
@@ -1536,7 +1557,7 @@ class WooBeWoo_PF_Engine {
 		$set = $this->set_ids();
 		if ( null === $set ) {
 			++self::$queries;
-			$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$this->t['products']} p WHERE p.parent_id = 0 AND p.published = 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
+			$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$this->t['products']} p WHERE p.parent_id = 0 AND " . $this->pub( 'p' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
 		} else {
 			$n = count( $set );
 		}
@@ -1759,7 +1780,7 @@ class WooBeWoo_PF_Engine {
 		}
 		$ph = implode( ',', array_fill( 0, count( $taxes ), '%s' ) );
 		if ( null === $set ) {
-			$sql = "SELECT t.taxonomy, t.term_id, t.term_slug, COUNT(*) AS c, SUM(t.direct) AS d FROM {$this->t['terms']} t INNER JOIN {$this->t['products']} p ON p.product_id = t.product_id AND p.parent_id = 0 AND p.published = 1 WHERE t.taxonomy IN ($ph) AND t.has_variation = 1 GROUP BY t.taxonomy, t.term_id, t.term_slug";
+			$sql = "SELECT t.taxonomy, t.term_id, t.term_slug, COUNT(*) AS c, SUM(t.direct) AS d FROM {$this->t['terms']} t INNER JOIN {$this->t['products']} p ON p.product_id = t.product_id AND p.parent_id = 0 AND " . $this->pub( 'p' ) . " WHERE t.taxonomy IN ($ph) AND t.has_variation = 1 GROUP BY t.taxonomy, t.term_id, t.term_slug";
 		} else {
 			$sql = "SELECT t.taxonomy, t.term_id, t.term_slug, COUNT(*) AS c, SUM(t.direct) AS d FROM {$this->t['terms']} t WHERE t.product_id IN (" . implode( ',', $set ) . ") AND t.taxonomy IN ($ph) AND t.has_variation = 1 GROUP BY t.taxonomy, t.term_id, t.term_slug";
 		}
@@ -1886,22 +1907,23 @@ class WooBeWoo_PF_Engine {
 	 */
 	private function leaf_set_cond( $set ) {
 		if ( null === $set ) {
-			return $this->leaf_cond() . ' AND l.published = 1';
+			return $this->leaf_cond() . ' AND ' . $this->pub( 'l' );
 		}
 		if ( ! $set ) {
 			return '0 = 1';
 		}
-		return $this->leaf_cond() . ' AND l.published = 1 AND l.root_id IN (' . implode( ',', $set ) . ')';
+		return $this->leaf_cond() . ' AND ' . $this->pub( 'l' ) . ' AND l.root_id IN (' . implode( ',', $set ) . ')';
 	}
 
 	/**
 	 * 4.1.4: which index rows stand for a product in leaf mode (two or more picks, stock, a price range). Simple
 	 * products and variations, and a variable product with no published variation (none made yet, none priced, all
 	 * disabled) as itself: before, such a product dropped out with a second pick while one pick still listed it, and
-	 * the classic engine lists it (Zendesk 40450). Uses the parent_published key.
+	 * the classic engine lists it (Zendesk 40450). Uses the parent_published key. "Published" is pub(): on a search
+	 * results page the variations of a "Search results only" product count, as in the rest of the query.
 	 */
 	private function leaf_cond( $a = 'l' ) {
-		return "({$a}.product_type <> 'variable' OR NOT EXISTS (SELECT 1 FROM {$this->t['products']} lv WHERE lv.parent_id = {$a}.product_id AND lv.published = 1))";
+		return "({$a}.product_type <> 'variable' OR NOT EXISTS (SELECT 1 FROM {$this->t['products']} lv WHERE lv.parent_id = {$a}.product_id AND " . $this->pub( 'lv' ) . '))';
 	}
 
 	/**

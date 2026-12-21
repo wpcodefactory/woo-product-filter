@@ -7,7 +7,7 @@
  *
  * Tables (all utf8mb4, created by this module on first run and after an upgrade):
  *   wpf_index_products (product_id, parent_id, product_type, price, regular_price, sale_price, on_sale, stock_status,
- *                       stock_qty, rating, review_count, total_sales, featured, published, menu_order, author_id,
+ *                       stock_qty, rating, review_count, total_sales, featured, published, in_search, menu_order, author_id,
  *                       created, modified, indexed_at)
  *   wpf_index_terms    (product_id, taxonomy, term_id, term_slug)
  *   wpf_index_meta     (product_id, meta_key, value_num, value_text)
@@ -17,7 +17,10 @@
  * all other taxonomies (categories, tags, brand, attributes that are not used for variations, and "any" attributes),
  * so a query over leaf rows (everything except variable parents) is variation aware by construction.
  *
- * @version 4.1.3
+ * `published` says the product shows in the shop and its archives, `in_search` (4.1.4) that it shows in search
+ * results: WooCommerce lists "Search results only" products there and leaves "Shop only" ones out.
+ *
+ * @version 4.1.4
  * @since   4.0.0
  *
  * @author woobewoo
@@ -27,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
 
 class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 
-	const DB_VERSION   = '7';
+	const DB_VERSION   = '8';
 	const OPT_STATE    = 'wpf_index_state';
 	const OPT_PROGRESS = 'wpf_index_rebuild';
 	const OPT_QUEUE    = 'wpf_index_queue';
@@ -118,7 +121,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	/**
 	 * Create or upgrade the tables (dbDelta), stamp the state option and remember filters that pre-date 4.0.
 	 *
-	 * @version 4.1.3
+	 * @version 4.1.4
 	 */
 	public static function install_tables() {
 		global $wpdb;
@@ -145,6 +148,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
   total_sales int(11) NOT NULL DEFAULT 0,
   featured tinyint(1) NOT NULL DEFAULT 0,
   published tinyint(1) NOT NULL DEFAULT 1,
+  in_search tinyint(1) NOT NULL DEFAULT 1,
   menu_order int(11) NOT NULL DEFAULT 0,
   author_id bigint(20) unsigned NOT NULL DEFAULT 0,
   title varchar(191) NOT NULL DEFAULT '',
@@ -214,6 +218,13 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 			$wpdb->query( "UPDATE {$t['products']} i INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = i.product_id AND pm.meta_key = '_sku' SET i.sku = LEFT(pm.meta_value, 191)" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
 		}
 
+		// 7 -> 8 added `in_search` (4.1.4): first as `published`, then off for "Shop only" and hidden products (their
+		// exclude-from-search term), in place. "Search results only" products have unpublished rows, so they are indexed
+		// again in the background (usually a handful).
+		if ( '' !== $prevVersion && (int) $prevVersion < 8 ) {
+			self::fill_in_search();
+		}
+
 		$state['db_version'] = self::DB_VERSION;
 		update_option( self::OPT_STATE, $state, true );
 		// Keys replaced since 4.0.0 development builds (dbDelta only adds).
@@ -252,6 +263,38 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 			} else {
 				add_action( 'init', array( __CLASS__, 'schedule_full_rebuild' ), 20 );
 			}
+		}
+	}
+
+	/**
+	 * 4.1.4 (DB_VERSION 8): fill `in_search` in place (see install_tables()) and queue the "Search results only"
+	 * products for indexing.
+	 *
+	 * @since 4.1.4
+	 */
+	public static function fill_in_search() {
+		global $wpdb;
+		$t   = self::tables();
+		$vis = "SELECT tr.object_id FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'product_visibility' INNER JOIN {$wpdb->terms} te ON te.term_id = tt.term_id AND te.slug = %s";
+		$wpdb->query( "UPDATE {$t['products']} SET in_search = published" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
+		$wpdb->query( $wpdb->prepare( "UPDATE {$t['products']} i INNER JOIN ($vis) x ON x.object_id = i.root_id SET i.in_search = 0", 'exclude-from-search' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- core and our own table names; the slug is prepared (its %s placeholder is in $vis)
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT c.object_id FROM ($vis) c INNER JOIN {$wpdb->posts} p ON p.ID = c.object_id AND p.post_type = 'product' AND p.post_status = 'publish' WHERE c.object_id NOT IN ($vis)", 'exclude-from-catalog', 'exclude-from-search' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- core table names; the slugs are prepared (their %s placeholders are in $vis)
+		$ids = array_values( array_filter( array_map( 'intval', (array) $ids ) ) );
+		if ( ! $ids ) {
+			return;
+		}
+		$queue = get_option( self::OPT_QUEUE, array() );
+		update_option( self::OPT_QUEUE, array_values( array_unique( array_merge( is_array( $queue ) ? $queue : array(), $ids ) ) ), false );
+		if ( did_action( 'init' ) ) {
+			self::schedule( self::HOOK_QUEUE, array(), 1 );
+		} else {
+			add_action(
+				'init',
+				function () {
+					self::schedule( self::HOOK_QUEUE, array(), 1 );
+				},
+				20
+			);
 		}
 	}
 
@@ -1177,13 +1220,25 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		$parentMeta  = self::object_meta( $product_id, $metaKeys );
 		$visible     = $product->is_visible() && 'publish' === $post->post_status && ! in_array( $product->get_catalog_visibility(), array( 'hidden', 'search' ), true );
 		$visible     = (bool) apply_filters( 'woobewoo_pf_index_product_visible', $visible, $product );
+		// 4.1.4: shown in search results. is_visible() answers for the shop here (this is no search query), so a "Search
+		// results only" product gets the same checks by hand, through WooCommerce's own visibility filter.
+		$vis = $product->get_catalog_visibility();
+		if ( 'visible' === $vis ) {
+			$inSearch = $visible;
+		} elseif ( 'search' === $vis ) {
+			$inSearch = 'publish' === $post->post_status && ! ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) && ! $product->is_in_stock() );
+			$inSearch = (bool) apply_filters( 'woocommerce_product_is_visible', $inSearch, $product_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, as WC_Product::is_visible() applies it
+		} else {
+			$inSearch = false;
+		}
+		$inSearch = (bool) apply_filters( 'woobewoo_pf_index_product_in_search', $inSearch, $product );
 
 		$rowsP = array();
 		$rowsT = array();
 		$rowsM = array();
 		$rowsC = array();
 
-		$rowsP[] = self::product_row( $product, 0, $visible, $now, $post );
+		$rowsP[] = self::product_row( $product, 0, $visible, $now, $post, null, $inSearch );
 		// Parent term rows: for attribute taxonomies, has_variation says whether a variation carries the term
 		// (a parent can list a size no variation exists for); every other taxonomy counts as 1.
 		$varTerms = array(); // taxonomy => term_id => 1
@@ -1233,10 +1288,11 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 				if ( ! $v || ! $v->is_type( 'variation' ) ) {
 					continue;
 				}
-				$vPost    = get_post( $vid );
-				$vVisible = $visible && $vPost && 'publish' === $vPost->post_status && '' !== $v->get_price( 'edit' );
-				$vVisible = (bool) apply_filters( 'woobewoo_pf_index_variation_visible', $vVisible, $v, $product );
-				$rowsP[]  = self::product_row( $v, $product_id, $vVisible, $now, $post, $product );
+				$vPost     = get_post( $vid );
+				$vOwn      = $vPost && 'publish' === $vPost->post_status && '' !== $v->get_price( 'edit' );
+				$vVisible  = (bool) apply_filters( 'woobewoo_pf_index_variation_visible', $visible && $vOwn, $v, $product );
+				$vInSearch = (bool) apply_filters( 'woobewoo_pf_index_variation_in_search', $inSearch && $vOwn, $v, $product ); // 4.1.4
+				$rowsP[]   = self::product_row( $v, $product_id, $vVisible, $now, $post, $product, $vInSearch );
 				// Terms: own variation attribute terms, parent's terms for everything else ("any" inherits all).
 				$own = $v->get_attributes(); // taxonomy => slug ('' = any)
 				foreach ( $parentTerms as $tx => $terms ) {
@@ -1280,7 +1336,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 		foreach ( $rowsP as $r ) {
 			$vals[] = $wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- self::num() returns a numeric literal or NULL, never request data
-				'(%d,%d,%d,%s,' . self::num( $r['price'] ) . ',' . self::num( isset( $r['price_max'] ) ? $r['price_max'] : $r['price'] ) . ',' . self::num( $r['regular_price'] ) . ',' . self::num( $r['sale_price'] ) . ',%d,%s,' . self::num( $r['stock_qty'], true ) . ',%f,%d,%d,%d,%d,%d,%d,%s,%s,%s,%s,%s)',
+				'(%d,%d,%d,%s,' . self::num( $r['price'] ) . ',' . self::num( isset( $r['price_max'] ) ? $r['price_max'] : $r['price'] ) . ',' . self::num( $r['regular_price'] ) . ',' . self::num( $r['sale_price'] ) . ',%d,%s,' . self::num( $r['stock_qty'], true ) . ',%f,%d,%d,%d,%d,%d,%d,%d,%s,%s,%s,%s,%s)',
 				$r['product_id'],
 				$r['parent_id'],
 				isset( $r['root_id'] ) ? $r['root_id'] : ( $r['parent_id'] ? $r['parent_id'] : $r['product_id'] ),
@@ -1292,6 +1348,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 				$r['total_sales'],
 				$r['featured'],
 				$r['published'],
+				isset( $r['in_search'] ) ? $r['in_search'] : $r['published'],
 				$r['menu_order'],
 				$r['author_id'],
 				$r['title'],
@@ -1301,7 +1358,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 				$now
 			);
 		}
-		$wpdb->query( "INSERT INTO {$t['products']} (product_id,parent_id,root_id,product_type,price,price_max,regular_price,sale_price,on_sale,stock_status,stock_qty,rating,review_count,total_sales,featured,published,menu_order,author_id,title,sku,created,modified,indexed_at) VALUES " . implode( ',', $vals ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every value tuple comes out of $wpdb->prepare() (self::num() returns a numeric literal or NULL); only our own index table names are interpolated
+		$wpdb->query( "INSERT INTO {$t['products']} (product_id,parent_id,root_id,product_type,price,price_max,regular_price,sale_price,on_sale,stock_status,stock_qty,rating,review_count,total_sales,featured,published,in_search,menu_order,author_id,title,sku,created,modified,indexed_at) VALUES " . implode( ',', $vals ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- every value tuple comes out of $wpdb->prepare() (self::num() returns a numeric literal or NULL); only our own index table names are interpolated
 
 		if ( $rowsT ) {
 			$vals = array();
@@ -1343,9 +1400,9 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 	/**
 	 * One products table row from a WC product or variation.
 	 *
-	 * @version 4.1.3
+	 * @version 4.1.4
 	 */
-	private static function product_row( $product, $parent_id, $visible, $now, $post, $parent = null ) {
+	private static function product_row( $product, $parent_id, $visible, $now, $post, $parent = null, $inSearch = null ) {
 		$price   = $product->get_price( 'edit' );
 		$regular = $product->get_regular_price( 'edit' );
 		$sale    = $product->get_sale_price( 'edit' );
@@ -1380,6 +1437,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 			'total_sales'   => (int) $ratingSrc->get_total_sales( 'edit' ),
 			'featured'      => $ratingSrc->is_featured() ? 1 : 0,
 			'published'     => $visible ? 1 : 0,
+			'in_search'     => ( null === $inSearch ? $visible : $inSearch ) ? 1 : 0, // 4.1.4
 			'menu_order'    => (int) ( $parent ? $parent->get_menu_order( 'edit' ) : $product->get_menu_order( 'edit' ) ),
 			'author_id'     => (int) $post->post_author,
 			'title'         => mb_substr( (string) $post->post_title, 0, 191 ),
@@ -1487,7 +1545,7 @@ class WooBeWoo_PF_Index extends WooBeWoo_PF_Module {
 			return null;
 		}
 		$t     = self::tables();
-		$where = array( $wpdb->prepare( 'v.parent_id = %d', (int) $product_id ), 'v.published = 1' );
+		$where = array( $wpdb->prepare( 'v.parent_id = %d', (int) $product_id ), '(v.published = 1 OR v.in_search = 1)' ); // 4.1.4: also a "Search results only" product's
 		foreach ( (array) $attr_terms as $tax => $slugs ) {
 			$slugs = array_values( array_filter( array_map( 'sanitize_title', (array) $slugs ) ) );
 			if ( ! $slugs || ! taxonomy_exists( $tax ) ) {

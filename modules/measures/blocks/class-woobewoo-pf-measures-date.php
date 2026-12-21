@@ -6,7 +6,7 @@
  * radio list, chips or a dropdown, with a count per choice from wpf_index_products.created. URL key wpf_added
  * with the number of days (wpf_added=30). Sorting by newest is the Sort by block's job, not this one's.
  *
- * @version 4.0.0
+ * @version 4.1.4
  * @since   4.0.0
  *
  * @author woobewoo
@@ -228,7 +228,7 @@ class WooBeWoo_PF_Measures_Date {
 					foreach ( $days as $i => $d ) {
 						$cols[] = $wpdb->prepare( "COUNT(CASE WHEN p.created >= %s THEN 1 END) AS c$i", self::since( $d ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $i is a loop index
 					}
-					$where = null === $set ? 'p.parent_id = 0 AND p.published = 1' : 'p.product_id IN (' . implode( ',', array_map( 'intval', $set ) ) . ')';
+					$where = null === $set ? 'p.parent_id = 0 AND ' . $engine->pub( 'p' ) : 'p.product_id IN (' . implode( ',', array_map( 'intval', $set ) ) . ')';
 					$row   = $wpdb->get_row( 'SELECT ' . implode( ', ', $cols ) . " FROM {$engine->t['products']} p WHERE $where", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- our own index table; the columns are prepared fragments and the id list is cast
 					if ( $plainKey && is_array( $row ) ) {
 						WooBeWoo_PF_Engine::cache_set( $plainKey, $row );

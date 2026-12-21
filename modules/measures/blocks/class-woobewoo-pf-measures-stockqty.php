@@ -7,7 +7,7 @@
  * products that manage stock" on (the default) a picked range leaves products without a quantity out; off, they
  * stay in the results.
  *
- * @version 4.0.0
+ * @version 4.1.4
  * @since   4.0.0
  *
  * @author woobewoo
@@ -123,7 +123,7 @@ class WooBeWoo_PF_Measures_StockQty {
 		}
 		$cond = self::managed_only( $b['block'] ) ? $between : "(v.stock_qty IS NULL OR ($between))";
 		return array(
-			'where' => array( "EXISTS (SELECT 1 FROM {$engine->t['products']} v WHERE v.root_id = l.root_id AND v.product_type <> 'variable' AND v.published = 1 AND (l.product_type = 'variable' OR v.product_id = l.product_id) AND $cond)" ),
+			'where' => array( "EXISTS (SELECT 1 FROM {$engine->t['products']} v WHERE v.root_id = l.root_id AND v.product_type <> 'variable' AND " . $engine->pub( 'v' ) . " AND (l.product_type = 'variable' OR v.product_id = l.product_id) AND $cond)" ),
 		);
 	}
 
