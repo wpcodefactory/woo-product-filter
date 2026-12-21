@@ -284,6 +284,10 @@
 .wpf4.wpf4 .wpf4__fold[aria-expanded="false"] .wpf4__icon {
 	transform: rotate(-90deg);
 }
+/* 4.1.4: a title with a fold button folds the block on a click or tap too (filter.js bindFolds). */
+.wpf4.wpf4 .wpf4__legend--fold {
+	cursor: pointer;
+}
 .wpf4__body {
 	display: flex;
 	flex-direction: column;
@@ -1249,12 +1253,26 @@
 	background: #C9C3B4;
 	margin: 0 auto;
 	flex: 0 0 auto;
+	/* 4.1.4: a swipe down on the handle or the head closes the sheet (drawer.js bindSwipe). */
+	position: relative;
+	cursor: grab;
+	touch-action: none;
+}
+/* 4.1.4: a finger-sized grip around the 5px bar. */
+.wpf4-drawer__handle::before {
+	content: "";
+	position: absolute;
+	left: -40px;
+	right: -40px;
+	top: -12px;
+	bottom: -9px;
 }
 .wpf4-drawer__head {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
+	touch-action: none; /* 4.1.4 */
 }
 .wpf4-drawer__title {
 	margin: 0;
@@ -1276,19 +1294,32 @@
 	background: #ECE7D6;
 	color: #171509;
 }
-.wpf4.wpf4 .wpf4-drawer__clear:hover,
-.wpf4.wpf4 .wpf4-drawer__close:hover {
+.wpf4.wpf4 .wpf4-drawer__clear:hover {
 	background: #E2DCC8;
 	color: #171509;
 }
+/*
+ * 4.1.4: the drawer's close button can be restyled with custom properties, set on .wpf4 (or .wpf4[data-filter="ID"]
+ * for one filter, or :root for all):
+ *   --wpf4-drawer-close-size      width and height of the round button (default 44px; under 44px is a small touch target)
+ *   --wpf4-drawer-close-bg        its background (default #ECE7D6; "transparent" for none)
+ *   --wpf4-drawer-close-bg-hover  its background on hover (default #E2DCC8)
+ * Example: .wpf4 { --wpf4-drawer-close-size: 36px; --wpf4-drawer-close-bg: transparent; }
+ */
+.wpf4.wpf4 .wpf4-drawer__close:hover {
+	background: var(--wpf4-drawer-close-bg-hover, #E2DCC8);
+	color: #171509;
+}
 .wpf4.wpf4 .wpf4-drawer__close {
-	width: 44px;
-	height: 44px;
+	width: var(--wpf4-drawer-close-size, 44px);
+	height: var(--wpf4-drawer-close-size, 44px);
+	min-width: var(--wpf4-drawer-close-size, 44px);
+	min-height: var(--wpf4-drawer-close-size, 44px);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	padding: 0;
-	background: #ECE7D6;
+	background: var(--wpf4-drawer-close-bg, #ECE7D6);
 	color: #171509;
 }
 .wpf4.wpf4 .wpf4__remember,
@@ -1323,10 +1354,15 @@
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	overflow: auto;
 	min-height: 0;
 	flex: 1 1 auto;
-	padding: 2px;
+	/* 4.1.4: no sideways scroll (the fold buttons' 44px hit area overhangs the title line by 10px), and the scrollbar
+	   gets its own strip in the sheet's side padding instead of covering the fold arrows. The arrows stay where they were. */
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 2px 12px 2px 2px;
+	margin-right: -10px;
+	scrollbar-gutter: stable;
 }
 .wpf4-drawer__body .wpf4__form {
 	gap: 16px;
@@ -1360,6 +1396,19 @@
 }
 .wpf4-drawer__live:empty {
 	display: none;
+}
+/* 4.1.4: "X products match" is for screen readers only (like .wpf4__live) while "Show N results" says the same on
+   screen; when the drawer settings hide that button, the line stays visible. */
+.wpf4-drawer__show:not([hidden]) + .wpf4-drawer__live {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
 }
 .wpf4--phone {
 	--wpf4-opt-size: 44px;
@@ -1666,9 +1715,12 @@ body.wpf4-locked {
 	background: #171509;
 	color: #FFFFFF;
 }
-.wpf4.wpf4 .wpf4-drawer__clear:not(:hover):not(:active),
-.wpf4.wpf4 .wpf4-drawer__close:not(:hover):not(:active) {
+.wpf4.wpf4 .wpf4-drawer__clear:not(:hover):not(:active) {
 	background: #ECE7D6;
+	color: #171509;
+}
+.wpf4.wpf4 .wpf4-drawer__close:not(:hover):not(:active) {
+	background: var(--wpf4-drawer-close-bg, #ECE7D6); /* 4.1.4 */
 	color: #171509;
 }
 .wpf4.wpf4 .wpf4__remember:not(:hover):not(:active),

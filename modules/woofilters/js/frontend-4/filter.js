@@ -2,7 +2,8 @@
  * Product Filter by WBW - storefront engine 4: the filter.
  * Vanilla JS: collects controls, builds canonical params, fetches JSON, replaces the product loop, updates counts,
  * chips, URL (pushState / popstate without reload), live region, focus, pagination modes, remembered filters.
- * Events on document: wpf:change, wpf:request, wpf:results, wpf:error.
+ * Events on document: wpf:ready, wpf:change, wpf:request, wpf:results, wpf:error (payloads: docs/JS-EVENTS.md).
+ * 4.1.4 public API: WPF4.get(id), WPF4.filters, filter.collect(), filter.set(), filter.clearAll(), filter.request().
  */
 (function () {
 	'use strict';
@@ -105,12 +106,25 @@
 
 	function debounce(fn, ms) {
 		var t;
-		return function () {
+		var run = function () {
 			var args = arguments, self = this;
 			clearTimeout(t);
 			t = setTimeout(function () { fn.apply(self, args); }, ms);
 		};
+		run.cancel = function () { clearTimeout(t); }; // 4.1.4
+		return run;
 	}
+
+	/**
+	 * 4.1.4: base64url of a string (UTF-8). The page context goes to the JSON endpoint in this form (wpf4c): firewalls
+	 * with the 5G rules answered 403 to the JSON in the old "ctx" parameter.
+	 */
+	W.b64url = function (s) {
+		return window.btoa(unescape(encodeURIComponent(String(s)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	};
+	// 4.1.4: search boxes send a request while typing from this many characters on.
+	var MIN_TEXT = 3;
+	var TEXT_CONTROL = '[data-wpf4-control][type="search"], [data-wpf4-control][type="text"]';
 
 	function Filter(root) {
 		this.root = root;
@@ -542,7 +556,16 @@
 		var self = this;
 		this.controls().forEach(function (c) {
 			var name = c.name;
-			if (!name || c.dataset.range === '1') { return; }
+			if (!name) { return; }
+			if (c.dataset.range === '1') {
+				// 4.1.4: a min / max box without a slider (collect() reads those too); boxes of a slider follow the slider below.
+				var m = name.match(/^wpf_(.+)_(min|max)$/);
+				if (m && !self.sliders.some(function (s) { return s.key === m[1]; })) {
+					var r = String(params['wpf_' + m[1]] || '').split('-');
+					c.value = (m[2] === 'min' ? r[0] : r[1]) || '';
+				}
+				return;
+			}
 			var v = params[name];
 			if (c.type === 'checkbox' || c.type === 'radio') {
 				var values = v ? String(v).split(',') : [];
@@ -553,7 +576,7 @@
 					var label = c.closest('.wpf4__opt');
 					if (label) { label.classList.toggle('is-checked', on); }
 				}
-			} else if (c.tagName === 'SELECT' || c.type === 'search' || c.type === 'text') {
+			} else if (c.tagName === 'SELECT' || c.type === 'search' || c.type === 'text' || c.type === 'number') { // 4.1.4: number too
 				c.value = v === undefined ? '' : v;
 			}
 		});
@@ -572,17 +595,70 @@
 		this.refold();
 	};
 
+	/**
+	 * Public API: clear every value and load the results. 4.1.4: returns the request's Promise.
+	 */
 	Filter.prototype.clearAll = function () {
 		this.page = 1;
 		this.applyParams({});
-		this.request('clear');
+		return this.request('clear');
+	};
+
+	/**
+	 * 4.1.4 public API: set the values from canonical params and load the results.
+	 * params: { wpf_color: 'red,blue', wpf_price: '10-50', wpf_q: 'oak' } (the "wpf_" prefix may be left out; an array
+	 * is joined with commas; null, undefined, false or '' removes the value).
+	 * opts: merge (false: the params replace every value, as applyParams does; true: the values not named stay),
+	 * request (true; false only sets the controls), reason ('api', passed to wpf:request and wpf:results),
+	 * keepHidden (false; true keeps the picks in blocks a condition hides, for this request and its conditions pass).
+	 * Fires wpf:change when a value changed. Resolves with the JSON answer, or null when no request ran or it failed.
+	 */
+	Filter.prototype.set = function (params, opts) {
+		opts = opts || {};
+		var reason = opts.reason || 'api';
+		var before = JSON.stringify(this.collect());
+		var next = {}, named = {};
+		if (opts.merge) {
+			var cur = this.collect();
+			Object.keys(cur).forEach(function (k) { next[k] = cur[k]; });
+		}
+		Object.keys(params || {}).forEach(function (k) {
+			var key = k.indexOf('wpf_') === 0 ? k : 'wpf_' + k;
+			var v = params[k];
+			named[key] = 1;
+			if (v === null || v === undefined || v === false || v === '' || (Array.isArray(v) && !v.length)) { delete next[key]; return; }
+			next[key] = Array.isArray(v) ? v.join(',') : String(v);
+		});
+		// A new pick starts on page 1, as in the form, unless a page is named.
+		if (!named.wpf_page) { delete next.wpf_page; }
+		this.applyParams(next);
+		var after = this.collect();
+		if (JSON.stringify(after) !== before) {
+			var detail = { filterId: this.id, control: null, params: after, reason: reason };
+			if (opts.keepHidden) { detail.keepHidden = true; }
+			document.dispatchEvent(new CustomEvent('wpf:change', { detail: detail }));
+		}
+		if (opts.request === false) { return Promise.resolve(null); }
+		// Promise.resolve: other scripts may wrap request() (the results page module does).
+		return Promise.resolve(this.request(reason, { keepHidden: !!opts.keepHidden })).then(function (res) { return res || null; });
 	};
 
 	/* ---------------------------------------------------------------- events */
 
 	Filter.prototype.bindForm = function () {
 		var self = this;
-		var debounced = debounce(function () { self.request('change'); }, 150);
+		var debounced = debounce(function (o) { self.request('change', o); }, 150);
+		// 4.1.4: search boxes. Typing sends a request after 600 ms without a key and from 3 characters on (an emptied
+		// box too); Enter, Apply and leaving the box send what is there, unless the same values were just sent. A newer
+		// request cancels a search request still running (request()), so a slow search no longer piles up.
+		var isText = function (c) { return !!(c && c.matches && c.matches(TEXT_CONTROL)); };
+		var sameAsSent = function () { return self.sentParams === JSON.stringify(self.collect()); };
+		var typing = debounce(function (c) {
+			self.page = 1;
+			self.lastChanged = c;
+			var n = c.value.trim().length;
+			if (self.config.autoUpdate && (n === 0 || n >= MIN_TEXT) && !sameAsSent()) { self.request('change', { text: true }); }
+		}, 600);
 		this.form.addEventListener('change', function (e) {
 			var c = e.target;
 			if (!c || !c.matches || !c.matches('[data-wpf4-control]')) { return; }
@@ -594,20 +670,31 @@
 			self.syncStars();
 			self.renderChips();
 			document.dispatchEvent(new CustomEvent('wpf:change', { detail: { filterId: self.id, control: c, params: self.collect() } }));
-			if (self.config.autoUpdate) { debounced(); }
+			if (!self.config.autoUpdate) { return; }
+			if (isText(c)) {
+				// 4.1.4: a search box left (or Enter): what typing already sent is not sent again.
+				typing.cancel();
+				if (!sameAsSent()) { debounced({ text: true }); }
+				return;
+			}
+			debounced();
 		});
-		var typing = debounce(function (c) { self.page = 1; self.lastChanged = c; if (self.config.autoUpdate) { self.request('change'); } }, 400);
 		this.form.addEventListener('input', function (e) {
 			var c = e.target;
-			if (c && c.matches && c.matches('[data-wpf4-control][type="search"], [data-wpf4-control][type="text"]')) {
+			if (isText(c)) {
 				self.renderChips();
 				typing(c);
 			}
 		});
 		this.form.addEventListener('submit', function (e) {
 			e.preventDefault();
+			// 4.1.4: Enter in a search box sends it now (any length); the typing and change timers have nothing left to do.
+			var text = isText(document.activeElement);
+			typing.cancel();
+			if (text && sameAsSent()) { return; }
+			debounced.cancel();
 			self.page = 1;
-			self.request('submit');
+			self.request('submit', { text: text });
 		});
 		this.clearBtns.forEach(function (b) { b.addEventListener('click', function () { self.lastChanged = b; self.clearAll(); }); });
 	};
@@ -663,6 +750,16 @@
 					});
 				}
 			});
+			// 4.1.4: the block title folds too, as in 3.x (desktop and phone drawer); the button stays the keyboard way.
+			var legend = btn.closest('.wpf4__legend');
+			if (legend) { legend.classList.add('wpf4__legend--fold'); }
+		});
+		this.root.addEventListener('click', function (e) {
+			var legend = e.target.closest && e.target.closest('.wpf4__legend--fold');
+			if (!legend || !self.root.contains(legend) || e.target.closest('button, a, input, select, textarea, label')) { return; }
+			var btn = legend.querySelector('[data-wpf4-fold]');
+			// A fold button a layout hides (the bar's popovers) is not clicked from its title either.
+			if (btn && btn.getClientRects().length) { btn.click(); }
 		});
 	};
 
@@ -847,7 +944,11 @@
 		var url = new URL(cfg.ajax, window.location.href);
 		url.searchParams.set('action', cfg.action || 'woobewoo_pf_query');
 		url.searchParams.set('filter', this.id);
-		url.searchParams.set('ctx', JSON.stringify(this.ctx));
+		// 4.1.4: the context as base64url JSON (wpf4c): the 5G firewall rules answer 403 to JSON in a query string.
+		// The server still reads "ctx" (pages cached before 4.1.4, and a context too long for wpf4c).
+		var ctxJson = JSON.stringify(this.ctx), ctxB64 = '';
+		try { ctxB64 = W.b64url(ctxJson); } catch (e) { ctxB64 = ''; }
+		if (ctxB64 && ctxB64.length <= 4000) { url.searchParams.set('wpf4c', ctxB64); } else { url.searchParams.set('ctx', ctxJson); }
 		// Multilingual stores (Polylang, WPML): the language of the page, so results and labels come back in it.
 		if (this.ctx && this.ctx.lang) { url.searchParams.set('lang', this.ctx.lang); }
 		Object.keys(params).forEach(function (k) { url.searchParams.set(k, params[k]); });
@@ -855,15 +956,41 @@
 		return url.toString();
 	};
 
-	Filter.prototype.fetchFacets = function (params) {
-		return fetch(this.endpoint(params, { facets_only: 1 }), { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
+	/**
+	 * 4.1.4: GET the JSON endpoint. A 403 that is not the endpoint's own JSON answer comes from a firewall rule on the
+	 * address: the same fields are sent once as POST (the endpoint reads them), and the page keeps using POST.
+	 */
+	Filter.prototype.getJson = function (url, signal) {
+		var init = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
+		if (signal) { init.signal = signal; }
+		var post = function () {
+			var u = new URL(url);
+			var p = { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: new URLSearchParams(u.search) };
+			if (signal) { p.signal = signal; }
+			return fetch(u.origin + u.pathname, p);
+		};
+		var read = function (r) {
 			if (!r.ok) { throw new Error('HTTP ' + r.status); }
 			return r.json();
+		};
+		if (W.postJson) { return post().then(read); }
+		return fetch(url, init).then(function (r) {
+			if (r.status !== 403 || /json/i.test(r.headers.get('Content-Type') || '')) { return read(r); }
+			return post().then(function (r2) {
+				if (r2.ok) { W.postJson = true; }
+				return read(r2);
+			});
 		});
 	};
 
+	Filter.prototype.fetchFacets = function (params) {
+		return this.getJson(this.endpoint(params, { facets_only: 1 }));
+	};
+
 	/**
-	 * Fetch results for the current controls and apply them. opts: { push:false, append:false, scrollY:n }
+	 * Public API: fetch results for the current controls and apply them. Returns a Promise of the JSON answer
+	 * (undefined when the request failed; wpf:error tells why). opts: { push:false, append:false, scrollY:n }
+	 * 4.1.4: { text:true } marks a search box request (cancelled by the next request), { keepHidden:true } see set().
 	 */
 	Filter.prototype.request = function (reason, opts) {
 		opts = opts || {};
@@ -874,6 +1001,12 @@
 			window.location.href = this.buildUrl(params);
 			return Promise.resolve(null);
 		}
+		// 4.1.4: a search request still running is cancelled: this request makes its answer stale anyway.
+		if (this.textAbort) { this.textAbort.abort(); this.textAbort = null; }
+		var abort = opts.text && window.AbortController ? new AbortController() : null;
+		var signal = abort ? abort.signal : null;
+		this.textAbort = abort;
+		this.sentParams = JSON.stringify(params);
 		var seq = ++this.seq;
 		var focusEl = document.activeElement;
 		var focusId = focusEl && this.root.contains(focusEl) ? focusEl.id : '';
@@ -887,11 +1020,12 @@
 		// 4.1.1: the filtered page is fetched from this site only (buildUrl() keeps it here; this is the second lock).
 		var pageUrl = pageMode ? this.buildUrl(params) : '';
 		if (pageMode && !W.sameOrigin(pageUrl)) { pageMode = false; }
-		var jsonReq = fetch(this.endpoint(params, pageMode ? { facets_only: 1 } : {}), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-			.then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); });
+		var jsonReq = this.getJson(this.endpoint(params, pageMode ? { facets_only: 1 } : {}), signal); // 4.1.4: 403 retry, abort
 		// Page-builder grid (Essential Addons, Ultimate Addons, Element Pack...): the grid is rendered by its widget,
 		// so the filtered page is fetched and the wrapper's content swapped, as the classic engine did.
-		var pageReq = pageMode ? fetch(pageUrl, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+		var pageInit = { credentials: 'same-origin', headers: { Accept: 'text/html' } };
+		if (signal) { pageInit.signal = signal; }
+		var pageReq = pageMode ? fetch(pageUrl, pageInit)
 			.then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); }) : Promise.resolve(null);
 		return Promise.all([jsonReq, pageReq])
 			.then(function (both) {
@@ -907,10 +1041,12 @@
 			})
 			.catch(function (err) {
 				if (seq !== self.seq) { return; }
+				self.sentParams = null; // 4.1.4: the same values may be sent again
 				self.announce(null, false, W.t('error'));
-				document.dispatchEvent(new CustomEvent('wpf:error', { detail: { filterId: self.id, error: err, params: params } }));
+				document.dispatchEvent(new CustomEvent('wpf:error', { detail: { filterId: self.id, error: err, params: params, reason: reason } }));
 			})
 			.then(function (res) {
+				if (self.textAbort === abort) { self.textAbort = null; }
 				if (seq === self.seq) {
 					self.loading = false;
 					if (dim) { dim.classList.remove('wpf4-loading'); }
@@ -936,7 +1072,9 @@
 		if (opts.push !== false) { this.pushUrl(res.url || this.buildUrl(params), params); }
 		if (opts.scrollY !== undefined) { window.scrollTo(0, opts.scrollY); }
 		this.rememberSave(params);
-		document.dispatchEvent(new CustomEvent('wpf:results', { detail: { filterId: this.id, count: res.count, params: params, response: res, reason: reason } }));
+		var detail = { filterId: this.id, count: res.count, params: params, response: res, reason: reason };
+		if (opts.keepHidden) { detail.keepHidden = true; } // 4.1.4: set(…, { keepHidden: true }), read by conditions.js
+		document.dispatchEvent(new CustomEvent('wpf:results', { detail: detail }));
 		var self = this;
 		W.filters.forEach(function (other) {
 			if (other !== self && other.id === self.id) {
@@ -948,6 +1086,25 @@
 			}
 		});
 	};
+
+	/**
+	 * 4.1.4: the server sends WooCommerce's plain <ul class="products columns-N">; the classes a page builder put on the
+	 * list on the page stay on the new one (Elementor Pro's Products and Archive Products widgets add elementor-grid
+	 * in their own render only, so the grid fell apart after a filter). The page's columns-N replaces the server's;
+	 * loading and script state classes (wpf4-loading, wpf4-products*, *-initialized) are not copied.
+	 */
+	function keepListClasses(old, fresh) {
+		if (!old || !fresh || old.tagName !== fresh.tagName) { return; }
+		var cols = /^columns-\d+$/;
+		var oldList = Array.prototype.slice.call(old.classList);
+		if (oldList.some(function (c) { return cols.test(c); })) {
+			Array.prototype.slice.call(fresh.classList).forEach(function (c) { if (cols.test(c)) { fresh.classList.remove(c); } });
+		}
+		oldList.forEach(function (c) {
+			if (c === 'wpf4-loading' || c.indexOf('wpf4-products') === 0 || /-initialized$/.test(c)) { return; }
+			fresh.classList.add(c);
+		});
+	}
 
 	Filter.prototype.replaceProducts = function (res, append) {
 		var tpl = document.createElement('div');
@@ -965,6 +1122,7 @@
 				while (fresh.firstChild) { this.container.appendChild(fresh.firstChild); }
 			} else {
 				var wasInner = this.container.classList.contains('wpf4-layout__inner');
+				keepListClasses(this.container, fresh); // 4.1.4
 				this.container.replaceWith(fresh);
 				this.container = fresh;
 				if (wasInner && this.markInner) { this.markInner(fresh); }

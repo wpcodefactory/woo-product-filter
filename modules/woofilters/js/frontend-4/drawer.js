@@ -148,11 +148,92 @@
 		this.remember.hidden = false;
 	};
 
+	/**
+	 * 4.1.4: an ancestor of the filter that makes position: fixed relative to itself instead of the screen (a transform,
+	 * filter, perspective, backdrop-filter, paint / layout containment or will-change of those: Elementor motion
+	 * effects and entrance animations, sticky headers). The sheet then opened behind the page content or off screen.
+	 */
+	Drawer.prototype.trappedBy = function () {
+		var none = function (v) { return !v || v === 'none'; };
+		for (var el = this.root.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+			var cs = window.getComputedStyle(el);
+			if (!none(cs.transform) || !none(cs.translate) || !none(cs.rotate) || !none(cs.scale) || !none(cs.filter) || !none(cs.perspective) ||
+				!none(cs.backdropFilter) || !none(cs.webkitBackdropFilter) || cs.contentVisibility === 'auto' ||
+				/\b(paint|layout|strict|content)\b/.test(cs.contain || '') || /\b(transform|filter|perspective)\b/.test(cs.willChange || '')) {
+				return el;
+			}
+		}
+		return null;
+	};
+
+	/**
+	 * 4.1.4: while the sheet is open, a filter under such an ancestor moves (the whole root, so lookups inside it and
+	 * the .wpf4[data-filter] CSS keep working) to the end of the body; a comment keeps its place for land().
+	 */
+	Drawer.prototype.lift = function () {
+		if (this.home || !this.root.parentNode || !this.trappedBy()) { return; }
+		this.home = document.createComment('wpf4-root-home');
+		this.root.parentNode.insertBefore(this.home, this.root);
+		// The font the root inherited where it was.
+		this.liftFont = !this.root.style.fontFamily;
+		if (this.liftFont) { this.root.style.fontFamily = window.getComputedStyle(this.root).fontFamily; }
+		document.body.appendChild(this.root);
+	};
+
+	Drawer.prototype.land = function () {
+		var home = this.home;
+		if (!home) { return; }
+		this.home = null;
+		var focused = this.root.contains(document.activeElement) ? document.activeElement : null;
+		// The builder replaced the old place: the filter stays at the end of the body.
+		if (home.parentNode && document.documentElement.contains(home)) { home.parentNode.insertBefore(this.root, home); }
+		if (home.parentNode) { home.parentNode.removeChild(home); }
+		if (this.liftFont) { this.root.style.fontFamily = ''; }
+		// Moving a node drops its focus: the drawer button that close() focused gets it back.
+		if (focused && document.activeElement !== focused) { focused.focus({ preventScroll: true }); }
+	};
+
+	/**
+	 * 4.1.4: the handle works. A swipe down on the handle or the sheet's head moves the sheet with the finger; past
+	 * 80px it closes, a shorter one snaps back. The head's buttons keep their taps.
+	 */
+	Drawer.prototype.bindSwipe = function () {
+		var self = this, sheet = this.sheet;
+		var zones = [sheet.querySelector('.wpf4-drawer__handle'), sheet.querySelector('.wpf4-drawer__head')].filter(Boolean);
+		if (!zones.length || !window.PointerEvent) { return; }
+		var drag = null;
+		var end = function (e) {
+			if (!drag || e.pointerId !== drag.id) { return; }
+			var dy = e.type === 'pointerup' ? drag.dy : 0;
+			drag = null;
+			sheet.style.transition = '';
+			sheet.style.transform = '';
+			if (dy > 80) { self.close(); }
+		};
+		zones.forEach(function (z) {
+			z.addEventListener('pointerdown', function (e) {
+				if (!self.open || drag || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button, a, input, select, textarea')) { return; }
+				drag = { id: e.pointerId, y: e.clientY, dy: 0 };
+				try { z.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+			});
+			z.addEventListener('pointermove', function (e) {
+				if (!drag || e.pointerId !== drag.id) { return; }
+				drag.dy = Math.max(0, e.clientY - drag.y);
+				sheet.style.transition = 'none';
+				sheet.style.transform = 'translateY(' + drag.dy + 'px)';
+			}, { passive: true });
+			z.addEventListener('pointerup', end);
+			z.addEventListener('pointercancel', end);
+			z.addEventListener('lostpointercapture', end);
+		});
+	};
+
 	Drawer.prototype.openSheet = function () {
 		if (!this.ok) { return; }
 		if (this.open) { return; }
 		this.open = true;
 		this.lastFocus = document.activeElement;
+		this.lift(); // 4.1.4
 		this.sheet.hidden = false;
 		this.scrim.hidden = false;
 		this.sheet.removeAttribute('aria-hidden');
@@ -180,9 +261,11 @@
 		document.body.classList.remove('wpf4-locked');
 		var self = this;
 		var done = function () {
+			if (self.open) { return; } // 4.1.4: opened again during the close animation
 			self.sheet.hidden = true;
 			self.scrim.hidden = true;
 			self.sheet.setAttribute('aria-hidden', 'true');
+			self.land(); // 4.1.4
 		};
 		if (silent || W.reducedMotion()) { done(); } else { setTimeout(done, 370); }
 		if (!silent && this.lastFocus && document.contains(this.lastFocus)) {
@@ -221,6 +304,7 @@
 		this.sheet.addEventListener('keydown', function (e) { self.trap(e); });
 		var closeBtn = this.sheet.querySelector('[data-wpf4-drawer-close]');
 		if (closeBtn) { closeBtn.addEventListener('click', function () { self.close(); }); }
+		this.bindSwipe(); // 4.1.4
 		if (this.show) {
 			this.show.addEventListener('click', function () {
 				self.close();

@@ -108,11 +108,13 @@
 
 	/**
 	 * Evaluate every rule of a filter and show or hide its blocks.
-	 * opts: { facets, count } override what the filter last received; { request: false } never sends a request.
+	 * opts: { facets, count } override what the filter last received; { request: false } never sends a request;
+	 * 4.1.4: { keepHidden: true } hides blocks as usual but keeps their picks (filter.set(…, { keepHidden: true })).
 	 */
 	C.evaluate = function (filter, opts) {
 		opts = opts || {};
 		if (!filter || !filter.root) { return null; }
+		var keep = !!opts.keepHidden;
 		var rules = C.rules(filter);
 		var keys = Object.keys(rules);
 		var facets = opts.facets || (filter.lastResponse && filter.lastResponse.facets) || null;
@@ -156,7 +158,7 @@
 					shown.push(key);
 				}
 			});
-			if (!v && C.picked(filter, key) && C.clear(filter, key)) { cleared.push(key); }
+			if (!v && !keep && C.picked(filter, key) && C.clear(filter, key)) { cleared.push(key); }
 		});
 		if (cleared.length) {
 			filter.page = 1;
@@ -183,18 +185,21 @@
 		if (e.detail && e.detail.filter) { C.evaluate(e.detail.filter); }
 	});
 	// A change: a cleared parent empties and hides its children before the request collects the controls.
+	// 4.1.4: a change or results from filter.set(…, { keepHidden: true }) keep the picks of hidden blocks.
 	document.addEventListener('wpf:change', function (e) {
 		if (!e.detail) { return; }
-		twins(e.detail.filterId).forEach(function (f) { C.evaluate(f, { request: false }); });
+		var keep = !!e.detail.keepHidden;
+		twins(e.detail.filterId).forEach(function (f) { C.evaluate(f, { request: false, keepHidden: keep }); });
 	});
 	// New counts: "fewer than N" and "only one choice" follow the results; the first copy sends the request when a
 	// hidden block still had picks.
 	document.addEventListener('wpf:results', function (e) {
 		if (!e.detail) { return; }
 		var res = e.detail.response || {};
+		var keep = !!e.detail.keepHidden;
 		var all = twins(e.detail.filterId);
 		all.forEach(function (f, i) {
-			C.evaluate(f, { facets: res.facets || null, count: e.detail.count, request: i === 0 });
+			C.evaluate(f, { facets: res.facets || null, count: e.detail.count, request: i === 0, keepHidden: keep });
 		});
 	});
 
