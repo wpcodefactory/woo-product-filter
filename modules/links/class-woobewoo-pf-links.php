@@ -12,7 +12,7 @@
  *   wpf_featured=1  wpf_rating=<min>  wpf_sort=<key>  wpf_page=<n>  wpf_q=<text>  wpf_<meta_key>=<min>-<max>
  *   block_key = attribute slug without pa_, or category|tag|brand|author.
  *
- * @version 4.0.0
+ * @version 4.1.4
  * @since   4.0.0
  *
  * @author woobewoo
@@ -890,6 +890,12 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 		if ( empty( $get ) || isset( $get['wpf_skip'] ) || isset( $get['wpf_preview'] ) || isset( $get['wpf_fid'] ) || isset( $get['wpf_reload'] ) || isset( $get['add-to-cart'] ) ) {
 			return;
 		}
+		// 4.1.4: a product search results page (WooCommerce shows it as the shop) keeps its query string: the pretty
+		// form has no place for the search term, so the redirect sent a reloaded or shared filtered search to the
+		// category or shop page without it.
+		if ( isset( $get['s'] ) ) {
+			return;
+		}
 		$wf = WooBeWoo_PF_Frame::_()->getModule( 'woofilters' );
 		if ( ! $wf || ! $wf->existsWpfParams( $get ) ) {
 			return;
@@ -1016,7 +1022,9 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 				'rest'       => esc_url_raw( rest_url( 'wpf/v1/short-links' ) ),
 				'nonce'      => wp_create_nonce( 'wp_rest' ),
 				'clean'      => $this->cleanLinksOn() ? 1 : 0,
-				'base'       => $this->currentBase(),
+				// 4.1.4: no pretty address on a search results page (WooCommerce shows it as the shop): the path has no
+				// place for the search term, and the script put the shop address without it in the address bar.
+				'base'       => is_search() ? '' : $this->currentBase(),
 				'segments'   => $this->segments(),
 				'attributes' => $this->attributeSlugs(),
 				'metaKeys'   => $this->metaKeys(),

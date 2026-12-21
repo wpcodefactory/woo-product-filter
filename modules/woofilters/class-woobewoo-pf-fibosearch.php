@@ -12,11 +12,15 @@
  *  - a late pre_get_posts (after FiboSearch's) reads the ids (`dgwt/wcas/search_page/result_post_ids`, else the
  *    post__in FiboSearch put on a main query the engine left alone), keeps them per term for an hour in the engine
  *    cache (it counts into the engine's row cap) and runs the engine's main query hook again with them;
- *  - woobewoo_pf_search_page_ids answers from those ids on the page and in the JSON endpoint; without them the
+ *  - woobewoo_pf_search_page_ids answers from those ids on the page and in the JSON endpoint; when the JSON endpoint
+ *    has none kept (the page came from a page cache, or the hour went by), it asks FiboSearch Free for them
+ *    (DgoraWcas\Helpers::searchProducts(), as FiboSearch's own filter integrations do); without an answer the
  *    engine's own search of the term runs as before;
  *  - with the default sort, results keep FiboSearch's relevance order (woobewoo_pf_engine_order_sql, FIELD()).
  *
- * Active only while FiboSearch is (class DGWT_WC_Ajax_Search or function dgwt_wcas).
+ * Active only while FiboSearch is (class DGWT_WC_Ajax_Search or function dgwt_wcas), and only on FiboSearch's own
+ * search page: its form sends dgwt_wcas, without which FiboSearch leaves the search to WordPress (in the JSON
+ * endpoint the page address, ctx base, tells). A theme's plain search form keeps the engine's own search.
  *
  * @version 4.1.4
  * @since   4.1.4
@@ -87,7 +91,7 @@ class WooBeWoo_PF_Fibosearch {
 	 * @return array|null
 	 */
 	public static function searchPageIds( $ids, $term, $ctx = array() ) {
-		if ( null !== $ids || '' === (string) $term || ! self::active() ) {
+		if ( null !== $ids || '' === (string) $term || ! self::active() || ! self::onSearchPage( $ctx ) ) {
 			return $ids;
 		}
 		$key = self::key( $term );
@@ -108,7 +112,57 @@ class WooBeWoo_PF_Fibosearch {
 			self::$found[ $key ] = $kept;
 			return $kept;
 		}
+		// The JSON endpoint with nothing kept: FiboSearch's answer for the term, asked directly.
+		if ( wp_doing_ajax() ) {
+			$asked = self::ask( $term );
+			if ( null !== $asked ) {
+				self::remember( $key, $asked );
+				return $asked;
+			}
+		}
 		return null;
+	}
+
+	/**
+	 * Is this FiboSearch's search results page? On a page: dgwt_wcas in the request, as FiboSearch checks it
+	 * (DgoraWcas\Helpers::isSearchQuery()). In the JSON endpoint: dgwt_wcas in the page address (ctx base).
+	 *
+	 * @param array $ctx Page context.
+	 * @return bool
+	 */
+	public static function onSearchPage( $ctx = array() ) {
+		if ( ! wp_doing_ajax() ) {
+			return isset( $_GET['dgwt_wcas'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence only, as FiboSearch reads it
+		}
+		$query = isset( $ctx['base'] ) ? (string) wp_parse_url( (string) $ctx['base'], PHP_URL_QUERY ) : '';
+		if ( '' === $query ) {
+			return false;
+		}
+		wp_parse_str( $query, $args );
+		return isset( $args['dgwt_wcas'] );
+	}
+
+	/**
+	 * FiboSearch Free's product ids for a term (DgoraWcas\Helpers::searchProducts()), as products; null when it cannot
+	 * be asked: FiboSearch Pro (its search page reads its own index), an older FiboSearch, or inside pre_get_posts
+	 * (FiboSearch refuses that).
+	 *
+	 * @param string $term The search page term.
+	 * @return array|null
+	 */
+	private static function ask( $term ) {
+		if ( doing_action( 'pre_get_posts' ) || ! class_exists( '\DgoraWcas\Helpers' ) || ! method_exists( '\DgoraWcas\Helpers', 'searchProducts' ) ) {
+			return null;
+		}
+		if ( function_exists( 'dgoraAsfwFs' ) && is_object( dgoraAsfwFs() ) && method_exists( dgoraAsfwFs(), 'is_premium' ) && dgoraAsfwFs()->is_premium() ) {
+			return null;
+		}
+		try {
+			$ids = \DgoraWcas\Helpers::searchProducts( (string) $term );
+		} catch ( Throwable $e ) {
+			return null;
+		}
+		return is_array( $ids ) ? self::roots( $ids ) : null;
 	}
 
 	/**
@@ -117,7 +171,7 @@ class WooBeWoo_PF_Fibosearch {
 	 * @param WP_Query $q Query.
 	 */
 	public static function afterFiboSearch( $q ) {
-		if ( is_admin() || ! $q instanceof WP_Query || ! $q->is_main_query() || ! $q->is_search() || ! self::active() || ! class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
+		if ( is_admin() || ! $q instanceof WP_Query || ! $q->is_main_query() || ! $q->is_search() || ! self::active() || ! self::onSearchPage() || ! class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
 			return;
 		}
 		$term = WooBeWoo_PF_Frontend4::search_term( $q );
