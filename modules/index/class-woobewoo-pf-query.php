@@ -21,7 +21,7 @@
  *   $vars = WooBeWoo_PF_Query::to_params( $q );         // canonical query vars array
  *   $url  = $q->to_url( $base );                       // filtered through `woobewoo_pf_filter_url` for pretty paths
  *
- * @version 4.1.3
+ * @version 4.1.4
  * @since   4.0.0
  *
  * @author woobewoo
@@ -197,7 +197,7 @@ class WooBeWoo_PF_Query {
 				continue;
 			}
 			if ( 'wpf_search' === $key || 'wpf_text' === $key ) {
-				$q->q = sanitize_text_field( $raw );
+				$q->q = self::clean_text( $raw ); // 4.1.4: white space collapsed, one cache key per text
 				continue;
 			}
 			// 4.1.0: wpf_<key>_logic=and keeps a 3.x "a,b" (every value) link apart from the block's own setting;
@@ -239,7 +239,7 @@ class WooBeWoo_PF_Query {
 					$q->page = max( 1, (int) $raw );
 					break;
 				case 'q':
-					$q->q = sanitize_text_field( $raw );
+					$q->q = self::clean_text( $raw ); // 4.1.4
 					break;
 				default:
 					$name = sanitize_key( $name );
@@ -253,7 +253,7 @@ class WooBeWoo_PF_Query {
 						break;
 					}
 					if ( self::is_text_key( $name ) ) {
-						$q->text[ $name ] = sanitize_text_field( $raw );
+						$q->text[ $name ] = self::clean_text( $raw ); // 4.1.4
 						break;
 					}
 					$tax = self::taxonomy_for_key( $name );
@@ -488,6 +488,28 @@ class WooBeWoo_PF_Query {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * 4.1.4: text a visitor typed (search box, custom field text, the search page term) as the engine searches and
+	 * caches it: sanitized, white space collapsed (squash_space()).
+	 *
+	 * @since 4.1.4
+	 */
+	public static function clean_text( $raw ) {
+		return self::squash_space( sanitize_text_field( (string) $raw ) );
+	}
+
+	/**
+	 * 4.1.4: every run of white space (non-breaking and other Unicode spaces too) as one space, trimmed. Nothing else
+	 * changes, so the text searched and the text a cache key is made of stay the same.
+	 *
+	 * @since 4.1.4
+	 */
+	public static function squash_space( $text ) {
+		$text = (string) $text;
+		$out  = preg_replace( '/[\s\x{00A0}\x{1680}\x{2000}-\x{200A}\x{202F}\x{205F}\x{3000}]+/u', ' ', $text );
+		return trim( null === $out ? $text : $out );
 	}
 
 	/**

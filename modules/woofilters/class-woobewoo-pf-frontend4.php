@@ -70,6 +70,12 @@ class WooBeWoo_PF_Frontend4 {
 		}
 		WooBeWoo_PF_Engine_Migration::boot();
 
+		// 4.1.4: FiboSearch on the search results page: its matches are the page's products, as in the Classic engine.
+		if ( ! class_exists( 'WooBeWoo_PF_Fibosearch' ) ) {
+			require_once WPF_MODULES_DIR . 'woofilters' . WPF_DS . 'class-woobewoo-pf-fibosearch.php';
+		}
+		WooBeWoo_PF_Fibosearch::boot();
+
 		// Page-builder product grids (Essential Addons, Ultimate Addons, Element Pack, JetWooBuilder, Divi Plus...):
 		// their own WP_Query gets the engine's ids, on the page and in their load-more / pagination AJAX calls.
 		add_action( 'init', array( __CLASS__, 'readAddonParams' ), 1 );
@@ -861,8 +867,10 @@ class WooBeWoo_PF_Frontend4 {
 				$ctx['term_id']  = (int) $obj->term_id;
 				$ctx['title']    = $obj->name;
 			}
-			$s = $q->get( 's' );
-			if ( is_string( $s ) && '' !== $s ) {
+			// 4.1.4: cleaned as the JSON endpoint cleans it (sanitize_context()), so the page and its live updates share
+			// cache keys; also when a search plugin (FiboSearch) emptied `s` to run the search itself (search_term()).
+			$s = self::search_term( $q );
+			if ( '' !== $s ) {
 				$ctx['search'] = $s;
 			}
 		}
@@ -875,6 +883,24 @@ class WooBeWoo_PF_Frontend4 {
 			$ctx[ $key ] = str_replace( array( '[', ']' ), '', (string) $ctx[ $key ] );
 		}
 		return apply_filters( 'woobewoo_pf_frontend4_context', $ctx, $settings );
+	}
+
+	/**
+	 * 4.1.4: the search page term of a query, cleaned like all typed text (WooBeWoo_PF_Query::clean_text(), no
+	 * brackets): its `s`, or on a search page whose `s` a search plugin emptied to run the search itself (FiboSearch
+	 * before its rollback), the term the request asked for.
+	 *
+	 * @since 4.1.4
+	 */
+	public static function search_term( $q ) {
+		if ( ! $q || ! is_object( $q ) || ! method_exists( $q, 'get' ) ) {
+			return '';
+		}
+		$s = $q->get( 's' );
+		if ( ( ! is_string( $s ) || '' === $s ) && method_exists( $q, 'is_search' ) && $q->is_search() && isset( $q->query ) && is_array( $q->query ) && isset( $q->query['s'] ) ) {
+			$s = $q->query['s'];
+		}
+		return is_scalar( $s ) ? WooBeWoo_PF_Query::clean_text( str_replace( array( '[', ']' ), '', (string) $s ) ) : '';
 	}
 
 	/**
@@ -896,8 +922,8 @@ class WooBeWoo_PF_Frontend4 {
 			$ctx['taxonomy'] = sanitize_key( $in['taxonomy'] );
 			$ctx['term_id']  = (int) $in['term_id'];
 		}
-		if ( ! empty( $in['search'] ) ) {
-			$ctx['search'] = sanitize_text_field( (string) $in['search'] );
+		if ( ! empty( $in['search'] ) && is_scalar( $in['search'] ) ) {
+			$ctx['search'] = WooBeWoo_PF_Query::clean_text( (string) $in['search'] ); // 4.1.4: as page_context() reads it
 		}
 		if ( ! empty( $in['base'] ) ) {
 			$base = esc_url_raw( (string) $in['base'] );
@@ -968,6 +994,15 @@ class WooBeWoo_PF_Frontend4 {
 			'variations_as_products' => (bool) self::setting( $filter['settings'], 'variations_as_products' ),
 			'default_sort'           => self::default_sort( $filter['settings'], $blocks ), // 4.1.0
 		);
+		// 4.1.4: a search plugin may answer the search page term with product ids (woobewoo_pf_search_page_ids, e.g.
+		// FiboSearch through WooBeWoo_PF_Fibosearch): they become the base set and the engine's own LIKE on the term
+		// is dropped, so results and counts are the plugin's matches (3.x did the same for FiboSearch).
+		$searchIds = self::search_page_ids( (string) $ectx['search'], $ctx );
+		if ( is_array( $searchIds ) ) {
+			$ectx['include']     = $searchIds ? $searchIds : array( 0 );
+			$ectx['search_term'] = $ectx['search'];
+			$ectx['search']      = '';
+		}
 		$ectx   = apply_filters( 'woobewoo_pf_frontend4_engine_context', $ectx, $filter, $ctx );
 		// 4.1.0: the normalized blocks go in as they are (unique keys, block positions for 3.x links).
 		$engine = new WooBeWoo_PF_Engine( $query, $blocks, $ectx );
@@ -979,6 +1014,31 @@ class WooBeWoo_PF_Frontend4 {
 			}
 		}
 		return $engine;
+	}
+
+	/**
+	 * 4.1.4: product ids a search plugin found for the search page term, or null for the engine's own search.
+	 *
+	 * Filter `woobewoo_pf_search_page_ids` ( null|array $ids, string $term, array $ctx ): return product ids (parents,
+	 * in the plugin's relevance order) to use them as the search page's result set, an empty array for "nothing
+	 * matches"; leave null to keep the built-in search of the name and descriptions. Runs on the page and in the JSON
+	 * endpoint (no main query there: an adapter keeps its ids per term, see WooBeWoo_PF_Fibosearch).
+	 *
+	 * @since 4.1.4
+	 *
+	 * @param string $term The search page term (cleaned, WooBeWoo_PF_Query::clean_text()).
+	 * @param array  $ctx  Page context (page_context() / sanitize_context()).
+	 * @return int[]|null
+	 */
+	public static function search_page_ids( $term, $ctx = array() ) {
+		if ( '' === (string) $term ) {
+			return null;
+		}
+		$ids = apply_filters( 'woobewoo_pf_search_page_ids', null, (string) $term, (array) $ctx );
+		if ( ! is_array( $ids ) ) {
+			return null;
+		}
+		return array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
 	}
 
 	/**
@@ -1172,12 +1232,30 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
+	 * 4.1.4: the main query onProductQuery() ran on: array( query, base => its post__in before our first run, set =>
+	 * the post__in we put there, null while we put none ). See reapply_main_query() and post_in_added_later().
+	 *
+	 * @var array|null
+	 */
+	private static $mainPostIn = null;
+
+	/**
 	 * Feed the main WooCommerce product query from the index.
+	 *
+	 * @version 4.1.4
 	 */
 	public static function onProductQuery( $q ) {
 		$filter = self::active_filter( $q );
 		if ( ! $filter ) {
 			return;
+		}
+		if ( ! self::$mainPostIn || self::$mainPostIn['query'] !== $q ) {
+			$base             = $q->get( 'post__in' );
+			self::$mainPostIn = array(
+				'query' => $q,
+				'base'  => is_array( $base ) ? $base : array(),
+				'set'   => null,
+			);
 		}
 		$query = WooBeWoo_PF_Query::from_request();
 		$ctx   = self::page_context( $filter['settings'], $q );
@@ -1193,7 +1271,18 @@ class WooBeWoo_PF_Frontend4 {
 			return;
 		}
 		$ids = $eng->all_ids( $query->sort );
-		$q->set( 'post__in', $ids ? $ids : array( 0 ) );
+		// 4.1.4: a post__in another plugin set before us narrows our answer instead of being overwritten (as the add-on
+		// grids do); our own answer of an earlier run on this query is not such a restriction.
+		$have = $q->get( 'post__in' );
+		if ( null !== self::$mainPostIn['set'] && $have === self::$mainPostIn['set'] ) {
+			$have = self::$mainPostIn['base'];
+		}
+		if ( ! empty( $have ) && is_array( $have ) ) {
+			$ids = array_values( array_intersect( array_map( 'intval', (array) $ids ), array_map( 'intval', $have ) ) );
+		}
+		$ids = $ids ? $ids : array( 0 );
+		$q->set( 'post__in', $ids );
+		self::$mainPostIn['set'] = $ids;
 		$q->set( 'orderby', 'post__in' );
 		$q->set( 'order', 'ASC' );
 		$q->set( 'wpf4', 1 );
@@ -1224,6 +1313,44 @@ class WooBeWoo_PF_Frontend4 {
 			}
 			$q->set( 'meta_query', $meta );
 		}
+	}
+
+	/**
+	 * 4.1.4: run onProductQuery() again on the main query once a later pre_get_posts hook changed what it searches (the
+	 * FiboSearch adapter: FiboSearch finds its ids after WooCommerce's product query ran). The post__in we set goes back
+	 * to what it was before our first run, so the new answer is neither cut by our old one nor by the plugin's list.
+	 * Returns false when onProductQuery() never ran on this query.
+	 *
+	 * @since 4.1.4
+	 */
+	public static function reapply_main_query( $q ) {
+		if ( ! self::$mainPostIn || self::$mainPostIn['query'] !== $q ) {
+			return false;
+		}
+		if ( null !== self::$mainPostIn['set'] ) {
+			$q->set( 'post__in', self::$mainPostIn['base'] );
+			self::$mainPostIn['set'] = null;
+		}
+		self::onProductQuery( $q );
+		return true;
+	}
+
+	/**
+	 * 4.1.4: product ids a later pre_get_posts hook put into the main query's post__in after onProductQuery() left it
+	 * alone (nothing picked), e.g. a search plugin's results; an empty array when post__in is unchanged, or when we set
+	 * it ourselves (then a later list may already be cut by ours, so it is not read).
+	 *
+	 * @since 4.1.4
+	 */
+	public static function post_in_added_later( $q ) {
+		if ( ! self::$mainPostIn || self::$mainPostIn['query'] !== $q || null !== self::$mainPostIn['set'] ) {
+			return array();
+		}
+		$have = $q->get( 'post__in' );
+		if ( ! is_array( $have ) || ! $have || $have === self::$mainPostIn['base'] ) {
+			return array();
+		}
+		return array_values( array_unique( array_filter( array_map( 'absint', $have ) ) ) );
 	}
 
 	public static function isFiltered( $filtered ) {
@@ -1469,7 +1596,9 @@ class WooBeWoo_PF_Frontend4 {
 	/* ------------------------------------------------------------------ JSON endpoint */
 
 	/**
-	 * GET admin-ajax.php?action=woobewoo_pf_query&filter=ID&wpf_...=&ctx={json}[&facets_only=1][&title=]
+	 * GET admin-ajax.php?action=woobewoo_pf_query&filter=ID&wpf_...=&wpf4c={base64url json}[&facets_only=1][&title=]
+	 * (4.1.4: wpf4c; the plain JSON ctx={json} of older pages is still read). Also as POST with the same fields, which the
+	 * script sends when a firewall answers the GET with its own 403 page.
 	 * Public, read only, no cookies needed; cacheable by full page caches.
 	 */
 	public static function ajaxQuery() {
@@ -1479,7 +1608,17 @@ class WooBeWoo_PF_Frontend4 {
 		}
 		$filterRaw = isset( $get['filter'] ) ? sanitize_text_field( (string) $get['filter'] ) : '';
 		$filter    = '' !== $filterRaw ? self::filter( ctype_digit( $filterRaw ) ? (int) $filterRaw : $filterRaw ) : null;
-		$ctx       = self::sanitize_context( isset( $get['ctx'] ) ? $get['ctx'] : array() );
+		// 4.1.4: the storefront script sends the context as base64url JSON (wpf4c): the 5G firewall rules answer 403 to
+		// JSON in a query string. The plain JSON "ctx" is still read without a valid wpf4c (pages cached before 4.1.4).
+		$ctxRaw = isset( $get['ctx'] ) ? $get['ctx'] : array();
+		if ( isset( $get['wpf4c'] ) && is_string( $get['wpf4c'] ) && preg_match( '/^[A-Za-z0-9_-]{1,4000}$/', $get['wpf4c'] ) ) {
+			$b64     = strtr( $get['wpf4c'], '-_', '+/' );
+			$decoded = base64_decode( $b64 . str_repeat( '=', ( 4 - strlen( $b64 ) % 4 ) % 4 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- base64url transport of the page context JSON.
+			if ( false !== $decoded ) {
+				$ctxRaw = $decoded;
+			}
+		}
+		$ctx = self::sanitize_context( $ctxRaw );
 		// 4.1.0 (4.0.2 audit follow-up): the endpoint answered any filter id. It now answers a request that carries the
 		// page key printed with the filter (data-ctx "k"), i.e. one from a page that shows it; the saved filters of a
 		// shop are not listable by number from outside. One answer for "no such filter", "Classic filter" and "wrong
