@@ -76,6 +76,13 @@ class WooBeWoo_PF_Frontend4 {
 		}
 		WooBeWoo_PF_Fibosearch::boot();
 
+		// 4.1.4: Advanced Woo Search on its search results page: its matches are the page's products, and a loaded
+		// filtered page shows the engine's answer (Advanced Woo Search renders that page itself).
+		if ( ! class_exists( 'WooBeWoo_PF_Aws' ) ) {
+			require_once WPF_MODULES_DIR . 'woofilters' . WPF_DS . 'class-woobewoo-pf-aws.php';
+		}
+		WooBeWoo_PF_Aws::boot();
+
 		// Page-builder product grids (Essential Addons, Ultimate Addons, Element Pack, JetWooBuilder, Divi Plus...):
 		// their own WP_Query gets the engine's ids, on the page and in their load-more / pagination AJAX calls.
 		add_action( 'init', array( __CLASS__, 'readAddonParams' ), 1 );

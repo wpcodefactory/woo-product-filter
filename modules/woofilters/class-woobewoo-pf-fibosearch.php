@@ -235,7 +235,7 @@ class WooBeWoo_PF_Fibosearch {
 			return array();
 		}
 		$ph   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_parent FROM {$wpdb->posts} WHERE post_type = 'product_variation' AND post_parent > 0 AND ID IN ($ph)", $ids ), OBJECT_K ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- core table name and %d placeholders only
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_parent FROM {$wpdb->posts} WHERE post_type = 'product_variation' AND post_parent > 0 AND ID IN ($ph)", $ids ), OBJECT_K ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- core table name; the %d placeholders are in $ph
 		$out  = array();
 		foreach ( $ids as $id ) {
 			$root         = isset( $rows[ $id ] ) ? (int) $rows[ $id ]->post_parent : $id;

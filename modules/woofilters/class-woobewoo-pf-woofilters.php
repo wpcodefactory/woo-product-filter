@@ -451,6 +451,10 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 	 * @version 3.4.0
 	 */
 	public function my_aws_search_results_products_ids( $ids ) {
+		// 4.1.4: the 4.0 engine asking Advanced Woo Search for a term's matches gets them as they are.
+		if ( class_exists( 'WooBeWoo_PF_Aws' ) && WooBeWoo_PF_Aws::asking() ) {
+			return $ids;
+		}
 		if ( ! $this->isFiltered( false ) ) {
 			return $ids;
 		}
