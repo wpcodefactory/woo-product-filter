@@ -17,6 +17,14 @@ class WooBeWoo_PF_Versions_Model extends WooBeWoo_PF_Model {
 
 	const KEEP = 30;
 
+	/**
+	 * 4.1.4: true while the setup wizard publishes a filter, so its copy is stored as user 0 ("smart setup" in History).
+	 * The moved-to-Pro notice (WooBeWoo_PF_Legacy_Claim) counts only saves made by a person.
+	 *
+	 * @var bool
+	 */
+	public static $bySetup = false;
+
 	public function __construct() {
 		$this->_setTbl( 'filter_versions' );
 	}
@@ -41,7 +49,7 @@ class WooBeWoo_PF_Versions_Model extends WooBeWoo_PF_Model {
 		$ok = WooBeWoo_PF_Db::query(
 			'INSERT INTO `@__filter_versions` (filter_id, title, setting_data, created, user_id) VALUES (%d, %s, %s, %s, %d)',
 			false,
-			array( $filterId, (string) $row['title'], (string) $row['setting_data'], current_time( 'mysql', true ), get_current_user_id() )
+			array( $filterId, (string) $row['title'], (string) $row['setting_data'], current_time( 'mysql', true ), self::$bySetup ? 0 : get_current_user_id() )
 		);
 		if ( $ok ) {
 			$this->prune( $filterId );

@@ -60,6 +60,8 @@ class WooBeWoo_PF_Setup_View extends WooBeWoo_PF_View {
 			'builderExists'  => (bool) WooBeWoo_PF_Frame::_()->getModule( 'woofilters' ),
 			'addProductUrl'  => admin_url( 'post-new.php?post_type=product' ),
 			'comingSoon'     => $model->isComingSoon(),
+			// 4.1.4: the Chips and Swatches looks, the phone drawer and the picked chips are Pro again (as before 4.0).
+			'isPro'          => (bool) WooBeWoo_PF_Frame::_()->isPro(),
 			'i18n'           => array(
 				'scanning'      => __( 'Looking at your products…', 'woo-product-filter' ),
 				'scanFailed'    => __( 'The scan did not finish. Try again.', 'woo-product-filter' ),

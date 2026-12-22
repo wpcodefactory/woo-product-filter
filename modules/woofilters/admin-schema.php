@@ -488,7 +488,79 @@ class WooBeWoo_PF_Admin_Schema {
 		}
 		$schema['displayFor']['wpfPriceRange']   = self::displayTypesFor( 'wpfPriceRange' );
 		$schema['displayFor']['wpfPerfectBrand'] = self::displayTypesFor( 'wpfPerfectBrand' );
+		if ( ! WooBeWoo_PF_Frame::_()->isPro() ) {
+			$schema = self::withoutMoved( $schema );
+		}
 		return self::flagEngines( apply_filters( 'woobewoo_pf_admin_schema', $schema, $settings ) );
+	}
+
+	/**
+	 * 4.1.4: settings that were Pro in 3.x, became free in 4.0 and are Pro again. Without Pro the builder leaves them out
+	 * and lists them in a locked "More options" card (WooBeWoo_PF_Woofilters_View::builderProMoments()); Pro runs them.
+	 *
+	 * @since 4.1.4
+	 */
+	public static function moved() {
+		return array(
+			'controls' => array( 'variations_as_products', 'open_matching_variation', 'mobile_drawer', 'mobile_drawer_text', 'mobile_drawer_results', 'mobile_drawer_chips', 'mobile_drawer_always' ),
+			'groups'   => array( 'finder' ),
+			'main'     => array( 'show_chips', 'display_selected_params', 'mobile_drawer', 'mobile_drawer_text', 'mobile_drawer_results', 'mobile_drawer_chips', 'mobile_drawer_always', 'variations_as_products', 'open_matching_variation', 'display_product_variations', 'finder', 'only_one_filter_open', 'filter_loader_icon_color', 'filter_loader_icon_name', 'filter_loader_icon_number', 'loader_settings_to_all_filters' ),
+			'block'    => array( 'f_multi_collapsible', 'f_collapse_level', 'f_default_sortby', 'f_hidden_sortby', 'f_show_images', 'f_images_width', 'f_images_height', 'f_hide_checkboxes' ),
+			// f_dropdown_search stays free on Attribute and Tags (free in 3.x there).
+			'search'   => array( 'wpfCategory', 'wpfAuthor' ),
+			'looks'    => array( 'chips', 'squares', 'swatches', 'toggle' ),
+			'blocks'   => array( 'wpfBrand', 'wpfPerPage' ),
+		);
+	}
+
+	/**
+	 * The schema without the moved settings (free plugin alone).
+	 *
+	 * @since 4.1.4
+	 */
+	public static function withoutMoved( $schema ) {
+		$m = self::moved();
+		foreach ( $schema['controls'] as $i => $c ) {
+			if ( in_array( $c['id'], $m['controls'], true ) || ( isset( $c['group'] ) && in_array( $c['group'], $m['groups'], true ) ) ) {
+				unset( $schema['controls'][ $i ] );
+				continue;
+			}
+			if ( 'wbw_style' === $c['id'] && isset( $c['options'] ) ) {
+				$schema['controls'][ $i ]['options'] = array_diff_key( $c['options'], array_flip( array( 'chips', 'swatches' ) ) );
+			}
+			if ( 'mobile_overrides_layout' === $c['id'] && isset( $c['options'] ) ) {
+				unset( $schema['controls'][ $i ]['options']['accordion'] );
+				$schema['controls'][ $i ]['default'] = 'stacked';
+			}
+		}
+		$schema['controls'] = array_values( $schema['controls'] );
+		foreach ( $m['main'] as $key ) {
+			unset( $schema['mainKeys'][ $key ] );
+		}
+		foreach ( $m['block'] as $key ) {
+			unset( $schema['blockKeys'][ $key ] );
+		}
+		foreach ( array( 'f_dropdown_search', 'f_dropdown_search_text' ) as $key ) {
+			if ( isset( $schema['blockKeys'][ $key ]['blocks'] ) ) {
+				$schema['blockKeys'][ $key ]['blocks'] = array_values( array_diff( $schema['blockKeys'][ $key ]['blocks'], $m['search'] ) );
+			}
+		}
+		foreach ( $schema['displayFor'] as $b => $types ) {
+			$left = array_values( array_diff( (array) $types, $m['looks'] ) );
+			$schema['displayFor'][ $b ] = $left ? $left : array( 'list' );
+		}
+		foreach ( $m['blocks'] as $b ) {
+			if ( isset( $schema['blockCards'][ $b ] ) ) {
+				$schema['blockCards'][ $b ]['pro'] = true;
+			}
+		}
+		$schema['moved'] = array(
+			'main'   => $m['main'],
+			'block'  => array_merge( $m['block'], array( 'f_dropdown_search', 'f_dropdown_search_text' ) ),
+			'search' => $m['search'],
+			'blocks' => $m['blocks'],
+		);
+		return $schema;
 	}
 
 	/**

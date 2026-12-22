@@ -1249,6 +1249,19 @@ class WooBeWoo_PF_Setup_Model extends WooBeWoo_PF_Model {
 		if ( ! in_array( $place, array( 'sidebar', 'above', 'drawer', 'shortcode' ), true ) ) {
 			$place = 'above';
 		}
+		// 4.1.4: the Chips and Swatches looks, the phone drawer and the picked chips are Pro again (as before 4.0).
+		if ( ! WooBeWoo_PF_Frame::_()->isPro() ) {
+			if ( in_array( $style, array( 'chips', 'swatches' ), true ) ) {
+				$style  = 'clean';
+				$styleD = $styles[ $style ];
+			}
+			if ( 'drawer' === $place ) {
+				$place = 'sidebar';
+			}
+			$phone['drawer']         = 0;
+			$phone['chips']          = 0;
+			$phone['results_button'] = 0;
+		}
 
 		$order = array();
 		$i     = 0;
@@ -1281,7 +1294,8 @@ class WooBeWoo_PF_Setup_Model extends WooBeWoo_PF_Model {
 						// Squares fit short values (sizes); names such as brands or materials get chips that fit their text.
 						$settings['display_type'] = ( 'colour' === $kind ) ? 'swatches' : ( 'size' === $kind ? 'squares' : 'chips' );
 						$settings['f_wbw_style']  = ( 'colour' === $kind ) ? 'swatches' : 'chips';
-					} elseif ( 'colour' === $kind && 'compact' !== $style ) {
+					} elseif ( 'colour' === $kind && 'compact' !== $style && WooBeWoo_PF_Frame::_()->isPro() ) {
+						// 4.1.4: swatches are Pro again; the free plugin keeps the tick box list for colours.
 						// A colour is picked faster from a dot than from a word (the card says so): colour swatches
 						// in every look except Compact, which is dropdowns only.
 						$settings['display_type'] = 'swatches';
@@ -1298,7 +1312,7 @@ class WooBeWoo_PF_Setup_Model extends WooBeWoo_PF_Model {
 					break;
 				case 'wpfInStock':
 					$settings['f_options[]']  = 'instock,outofstock';
-					$settings['display_type'] = 'toggle';
+					$settings['display_type'] = WooBeWoo_PF_Frame::_()->isPro() ? 'toggle' : 'list'; // 4.1.4: the toggle look is Pro again
 					break;
 				case 'wpfOnSale':
 				case 'wpfFeatured':
@@ -1476,7 +1490,15 @@ class WooBeWoo_PF_Setup_Model extends WooBeWoo_PF_Model {
 	public function publish( $choices ) {
 		$data   = $this->buildFilterData( $choices );
 		$model  = WooBeWoo_PF_Frame::_()->getModule( 'woofilters' )->getModel( 'woofilters' );
-		$id     = $model->save( array( 'title' => $data['title'], 'settings' => $data['settings'] ) );
+		// 4.1.4: the copy in History is the smart setup's (user 0), not the person who clicked Publish.
+		$model->getVersions(); // loads the class.
+		if ( class_exists( 'WooBeWoo_PF_Versions_Model' ) ) {
+			WooBeWoo_PF_Versions_Model::$bySetup = true;
+		}
+		$id = $model->save( array( 'title' => $data['title'], 'settings' => $data['settings'] ) );
+		if ( class_exists( 'WooBeWoo_PF_Versions_Model' ) ) {
+			WooBeWoo_PF_Versions_Model::$bySetup = false;
+		}
 		if ( ! $id ) {
 			$this->pushError( $model->getErrors() );
 			return false;

@@ -30,6 +30,8 @@ class WooBeWoo_PF_Frontend4_View {
 	private $n      = 0;
 	// 4.1.2: per block key, the usable choices (a count above 0, or picked) and whether one is picked; see block().
 	private $few    = array();
+	/** @var array Render options (force_drawer, force_finder: the accessibility report). @since 4.1.4 */
+	private $opts   = array();
 
 	/**
 	 * Read-only access for block renderers (WooBeWoo_PF_Blocks `render` callbacks): $view->engine, $view->query,
@@ -38,7 +40,7 @@ class WooBeWoo_PF_Frontend4_View {
 	 * @since 4.0.0
 	 */
 	public function __get( $name ) {
-		if ( in_array( $name, array( 'engine', 'query', 'settings', 'facets', 'filter', 'ctx' ), true ) ) {
+		if ( in_array( $name, array( 'engine', 'query', 'settings', 'facets', 'filter', 'ctx', 'uid', 'id', 'opts' ), true ) ) {
 			return $this->{$name};
 		}
 		return null;
@@ -60,23 +62,12 @@ class WooBeWoo_PF_Frontend4_View {
 		$style          = WooBeWoo_PF_Frontend4::setting( $this->settings, 'wbw_style' );
 		$accent         = WooBeWoo_PF_Frontend4::setting( $this->settings, 'wbw_accent' );
 		$onAccent       = WooBeWoo_PF_Frontend4::contrast_text( $accent );
-		$drawer         = (bool) WooBeWoo_PF_Frontend4::setting( $this->settings, 'mobile_drawer' ) || (bool) WooBeWoo_PF_Frontend4::setting( $this->settings, 'mobile_drawer_always' ) || ! empty( $opts['force_drawer'] );
-		$finder         = WooBeWoo_PF_Frontend4::setting( $this->settings, 'finder' );
-		$finderOn       = ! empty( $finder['enabled'] ) || ! empty( $opts['force_finder'] );
-		$config         = $this->config( $blocks, $finder, $finderOn );
+		$this->opts     = $opts;
+		$config         = $this->config( $blocks );
 		$classes        = array( 'wpf4', 'wpf4--' . $style );
-		if ( $drawer ) {
-			$classes[] = 'wpf4--drawer';
-			// 4.1.4 (Zendesk 40291): with the default phone width the form is hidden by CSS on phones before the script
-			// moves it into the drawer, so the whole filter no longer draws open and then jumps away on load (another
-			// phone width: WooBeWoo_PF_Frontend4::drawer_breakpoint_css()).
-			if ( in_array( (int) WooBeWoo_PF_Frontend4::setting( $this->settings, 'mobile_breakpoint' ), array( 0, 768 ), true ) ) {
-				$classes[] = 'wpf4--drawer-768';
-			}
-		}
-		if ( WooBeWoo_PF_Frontend4::setting( $this->settings, 'mobile_drawer_always' ) ) {
-			$classes[] = 'wpf4--drawer-always';
-		}
+		// 4.1.4: the phone drawer, picked values as chips and the step by step finder are Pro again, as before 4.0.
+		// Pro adds their classes (woobewoo_pf_frontend4_wrapper_classes), markup (woobewoo_pf_frontend4_part),
+		// script settings (woobewoo_pf_frontend4_config) and scripts; the free plugin draws none of them.
 		if ( self::bar_on( $this->settings ) ) {
 			$classes[] = 'wpf4--bar';
 		}
@@ -102,10 +93,7 @@ class WooBeWoo_PF_Frontend4_View {
 		$title = (string) WooBeWoo_PF_Frontend4::setting( $this->settings, 'filter_title' );
 		$h    .= '<form class="wpf4__form" method="get" action="' . esc_url( $ctx['base'] ) . '"' . ( '' !== $title ? ' aria-label="' . esc_attr( $title ) . '"' : '' ) . ' data-wpf4-form>';
 		$h .= $this->head();
-		$h .= $this->chips();
-		if ( $finderOn ) {
-			$h .= '<button type="button" class="wpf4__finderBtn" data-wpf4-finder-open aria-haspopup="dialog">' . $this->icon( 'sparkle' ) . '<span>' . esc_html( empty( $finder['button'] ) ? __( 'Find it step by step', 'woo-product-filter' ) : $finder['button'] ) . '</span></button>';
-		}
+		$h .= $this->part( 'top' );
 		$h .= '<div class="wpf4__blocks" data-wpf4-blocks>';
 		foreach ( $blocks as $b ) {
 			$h .= $this->block( $b );
@@ -115,12 +103,7 @@ class WooBeWoo_PF_Frontend4_View {
 		$h .= '<button type="submit" class="wpf4__apply" data-wpf4-apply>' . esc_html( '' !== trim( $applyWord ) ? $applyWord : __( 'Apply', 'woo-product-filter' ) ) . '</button>';
 		$h .= '</form>';
 		$h .= '<p class="wpf4__live" role="status" aria-live="polite" data-wpf4-live></p>';
-		if ( $drawer ) {
-			$h .= $this->drawer();
-		}
-		if ( $finderOn ) {
-			$h .= $this->finder( $finder );
-		}
+		$h .= $this->part( 'end' );
 		$after = apply_filters( 'woobewoo_pf_frontend4_after_form', '', $filter, $query );
 		if ( '' !== $after ) {
 			$h .= '<div class="wpf4__after">' . $after . '</div>';
@@ -132,39 +115,34 @@ class WooBeWoo_PF_Frontend4_View {
 	/**
 	 * Settings the script needs (no secrets, all public).
 	 */
-	private function config( $blocks, $finder, $finderOn ) {
-		$s        = $this->settings;
-		$steps    = array();
+	private function config( $blocks ) {
+		$s         = $this->settings;
 		$overrides = WooBeWoo_PF_Frontend4::setting( $s, 'mobile_overrides' );
-		if ( $finderOn ) {
-			$order = ! empty( $finder['steps'] ) && is_array( $finder['steps'] ) ? $finder['steps'] : array();
-			if ( ! $order ) {
-				foreach ( $blocks as $b ) {
-					if ( in_array( $b['kind'], array( 'terms', 'price', 'stock', 'rating' ), true ) || $this->finder_block( $b ) ) {
-						$order[] = $b['uniqId'] ? $b['uniqId'] : $b['key'];
-					}
-				}
-			}
-			foreach ( $order as $ref ) {
-				foreach ( $blocks as $b ) {
-					if ( $ref === $b['uniqId'] || $ref === $b['key'] ) {
-						$qText   = ( ! empty( $finder['questions'] ) && is_array( $finder['questions'] ) && ! empty( $finder['questions'][ $ref ] ) ) ? $finder['questions'][ $ref ] : $this->default_question( $b );
-						$step    = array(
-							'key'      => $b['key'],
-							'uniq'     => $b['uniqId'],
-							'title'    => $b['title'],
-							'question' => $qText,
-							'kind'     => $b['kind'],
-							'single'   => (bool) $b['single'],
-						);
-						if ( $this->finder_block( $b ) ) {
-							$step['custom'] = true; // a registered kind: answered from its counts and labels like a terms step
-						}
-						$steps[] = $step;
-					}
-				}
-			}
-		}
+		$config    = $this->base_config( $s, $overrides );
+		/**
+		 * 4.1.4: script settings of the parts Pro adds (drawer, chips, finder).
+		 *
+		 * @since 4.1.4
+		 * @param array                      $config Script settings.
+		 * @param WooBeWoo_PF_Frontend4_View $view   This view ($view->settings, $view->opts).
+		 * @param array                      $blocks The resolved blocks.
+		 */
+		return apply_filters( 'woobewoo_pf_frontend4_config', $config, $this, $blocks );
+	}
+
+	/**
+	 * 4.1.4: markup Pro adds at a spot of the filter: 'top' (above the blocks), 'end' (after the form).
+	 *
+	 * @since 4.1.4
+	 */
+	private function part( $where ) {
+		return (string) apply_filters( 'woobewoo_pf_frontend4_part', '', $where, $this );
+	}
+
+	/**
+	 * The free script settings.
+	 */
+	private function base_config( $s, $overrides ) {
 		return array(
 			'filterId'      => $this->id,
 			'autoUpdate'    => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'auto_update_filter' ),
@@ -175,14 +153,11 @@ class WooBeWoo_PF_Frontend4_View {
 			'pagination'    => WooBeWoo_PF_Frontend4::setting( $s, 'pagination_mode' ),
 			'remember'      => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'remember_filters' ),
 			'updateTitle'   => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'canonical_filtered' ),
-			'showChips'     => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'show_chips' ),
+			'showChips'     => false,
 			'live'          => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'show_counts_bar' ),
 			'drawer'        => array(
-				'enabled'    => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'mobile_drawer' ),
-				'always'     => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'mobile_drawer_always' ),
-				'text'       => (string) WooBeWoo_PF_Frontend4::setting( $s, 'mobile_drawer_text' ),
-				'chips'      => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'mobile_drawer_chips' ),
-				'results'    => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'mobile_drawer_results' ),
+				'enabled'    => false,
+				'always'     => false,
 				'breakpoint' => (int) WooBeWoo_PF_Frontend4::setting( $s, 'mobile_breakpoint' ),
 			),
 			'bar'           => array(
@@ -199,14 +174,12 @@ class WooBeWoo_PF_Frontend4_View {
 			),
 			'mobileOverrides' => array(
 				'enabled' => ! empty( $overrides['enabled'] ),
-				'layout'  => isset( $overrides['layout'] ) ? sanitize_key( $overrides['layout'] ) : '',
+				// 4.1.4: "one block open at a time" on phones is Pro again: the free plugin stacks the blocks.
+				'layout'  => 'stacked',
 			),
 			'finder'        => array(
-				'enabled'    => $finderOn,
-				/* translators: %s: filter title or site name */
-				'title'      => ! empty( $finder['title'] ) ? $finder['title'] : sprintf( __( '%s finder', 'woo-product-filter' ), $this->ctx['title'] ? $this->ctx['title'] : get_bloginfo( 'name' ) ),
-				'showCounts' => ! isset( $finder['show_counts'] ) || ! empty( $finder['show_counts'] ),
-				'steps'      => $steps,
+				'enabled' => false,
+				'steps'   => array(),
 			),
 			'sizesLeft'     => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'sizes_left_badge' ),
 			'threshold'     => (int) WooBeWoo_PF_Frontend4::setting( $s, 'sizes_left_threshold' ),
@@ -223,31 +196,7 @@ class WooBeWoo_PF_Frontend4_View {
 		);
 	}
 
-	private function default_question( $b ) {
-		switch ( $b['kind'] ) {
-			case 'price':
-				return __( 'How much do you want to spend?', 'woo-product-filter' );
-			case 'stock':
-				return __( 'Only show what is in stock?', 'woo-product-filter' );
-			case 'rating':
-				return __( 'How well rated should it be?', 'woo-product-filter' );
-			default:
-				$q = class_exists( 'WooBeWoo_PF_Blocks' ) ? WooBeWoo_PF_Blocks::question( WooBeWoo_PF_Blocks::of( $b ) ) : '';
-				if ( '' !== $q ) {
-					return $q;
-				}
-		}
-		/* translators: %s: filter block title, lower case (for example "size") */
-		return sprintf( __( 'Which %s?', 'woo-product-filter' ), mb_strtolower( $b['title'] ) );
-	}
 
-	/**
-	 * A registered block that asked to be a finder step ('finder' => true).
-	 */
-	private function finder_block( $b ) {
-		$def = class_exists( 'WooBeWoo_PF_Blocks' ) ? WooBeWoo_PF_Blocks::of( $b ) : null;
-		return $def && ! empty( $def['finder'] ) && ! in_array( $b['kind'], WooBeWoo_PF_Blocks::BUILTIN_KINDS, true );
-	}
 
 	/**
 	 * Width of the filter column beside the products, clamped to the schema bounds (220 to 400 px).
@@ -304,18 +253,7 @@ class WooBeWoo_PF_Frontend4_View {
 		return $h . '</div>';
 	}
 
-	private function chips() {
-		$picked = WooBeWoo_PF_Frontend4::picked_labels( $this->query, $this->filter );
-		$h      = '<div class="wpf4__chips" role="group" aria-label="' . esc_attr__( 'Picked', 'woo-product-filter' ) . '" data-wpf4-chips' . ( $picked ? '' : ' hidden' ) . '>';
-		foreach ( $picked as $p ) {
-			$h .= $this->chip( $p['key'], $p['value'], $p['label'] );
-		}
-		return $h . '</div>';
-	}
 
-	public function chip( $key, $value, $label ) {
-		return '<button type="button" class="wpf4__chip" data-wpf4-chip data-key="' . esc_attr( $key ) . '" data-value="' . esc_attr( $value ) . '">' . esc_html( $label ) . ' <span aria-hidden="true">×</span><span class="wpf4__sr">' . esc_html__( 'remove', 'woo-product-filter' ) . '</span></button>';
-	}
 
 	/**
 	 * One block: fieldset, legend and the options in the configured display type (plus a phone variant).
@@ -434,6 +372,15 @@ class WooBeWoo_PF_Frontend4_View {
 	private function options( $b, $display, $mobile ) {
 		$cls = 'wpf4__options wpf4__options--' . $display . ( $mobile ? ' wpf4__options--mobile' : ' wpf4__options--desktop' );
 		$attr = ' data-wpf4-options' . ( $mobile ? ' data-mobile="1"' : '' );
+		/**
+		 * 4.1.4: the options of a block in a Pro look (the toggle, for example), drawn by Pro. '' = the free look.
+		 *
+		 * @since 4.1.4
+		 */
+		$pro = (string) apply_filters( 'woobewoo_pf_frontend4_options_inner', '', $b, $display, $mobile, $this );
+		if ( '' !== $pro ) {
+			return '<div class="' . esc_attr( $cls ) . '"' . $attr . ( in_array( $b['kind'], array( 'sale', 'featured' ), true ) ? '' : ' role="group"' ) . '>' . $pro . '</div>';
+		}
 		switch ( $b['kind'] ) {
 			case 'terms':
 				if ( 'slider' === $display ) {
@@ -460,7 +407,7 @@ class WooBeWoo_PF_Frontend4_View {
 				return '<div class="' . esc_attr( $cls ) . '"' . $attr . ' role="group">' . $this->stock_options( $b, $display, $mobile ) . '</div>';
 			case 'sale':
 			case 'featured':
-				return '<div class="' . esc_attr( $cls ) . '"' . $attr . '>' . $this->toggle( $b, $mobile ) . '</div>';
+				return '<div class="' . esc_attr( $cls ) . '"' . $attr . ' role="group">' . $this->one_box( $b, $mobile ) . '</div>';
 			case 'rating':
 				if ( 'dropdown' === $display ) {
 					return '<div class="' . esc_attr( $cls ) . '"' . $attr . ' role="group">' . $this->rating_options( $b, $display, $mobile ) . '</div>';
@@ -601,8 +548,6 @@ class WooBeWoo_PF_Frontend4_View {
 		$hideKids  = $b['hierarchical'] && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_taxonomy' );
 		// 4.1.0: "Leave out the category the page is about" (3.x f_hide_page_category).
 		$curTerm   = ( ! empty( $this->ctx['term_id'] ) && ! empty( $b['taxonomy'] ) && $b['taxonomy'] === $this->ctx['taxonomy'] && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_page_category' ) ) ? (int) $this->ctx['term_id'] : 0;
-		// 4.1.0: "Show a picture before each choice" (3.x f_show_images): the category or brand picture, f_images_width x f_images_height.
-		$imgSize   = WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_images' ) ? array( max( 8, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_images_width' ) ), max( 8, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_images_height' ) ) ) : null;
 		$opts      = array();
 		foreach ( $terms as $t ) {
 			$c  = isset( $counts[ $t->slug ] ) ? (int) $counts[ $t->slug ] : 0;
@@ -624,15 +569,6 @@ class WooBeWoo_PF_Frontend4_View {
 				'depth'   => isset( $t->depth ) ? (int) $t->depth : 0,
 				'term'    => $t,
 			);
-			if ( 'swatches' === $display ) {
-				$opt['swatch'] = $this->swatch_for( $t );
-			}
-			if ( $imgSize ) {
-				$src = $this->term_image( $t, $imgSize );
-				if ( $src ) {
-					$opt['image'] = array( 'src' => $src, 'w' => $imgSize[0], 'h' => $imgSize[1] );
-				}
-			}
 			$opts[] = $opt;
 		}
 		if ( ! $mobile && isset( $this->facets[ $b['key'] ]['counts'] ) ) {
@@ -644,9 +580,13 @@ class WooBeWoo_PF_Frontend4_View {
 			}
 			$this->few[ $b['key'] ] = array( 'usable' => $usable, 'picked' => $picked );
 		}
-		if ( $b['hierarchical'] && ! $hideKids && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_multi_collapsible' ) ) {
-			$opts = $this->fold_tree( $opts, (int) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_collapse_level' ) );
-		}
+		/**
+		 * 4.1.4: the choices of a terms block before they are drawn. Pro adds swatches, pictures and the folding tree
+		 * (Pro again, as before 4.0); a choice may carry 'hidden' (a row under a folded parent).
+		 *
+		 * @since 4.1.4
+		 */
+		$opts = apply_filters( 'woobewoo_pf_frontend4_term_opts', $opts, $b, $display, $mobile, $this, $hideKids );
 		return $this->render_options( $b, $display, $name, $opts, $showCount, $mobile );
 	}
 
@@ -713,42 +653,6 @@ class WooBeWoo_PF_Frontend4_View {
 		$h .= '</div>';
 		$h .= '<div class="wpf4__sliderBounds" aria-hidden="true"><span>' . esc_html( $terms[0]['l'] ) . '</span><span>' . esc_html( $terms[ $n - 1 ]['l'] ) . '</span></div>';
 		return $h;
-	}
-
-	/**
-	 * Fold state of a flattened tree ("Fold subcategories under their parent", 4.1.0): a parent with children gets
-	 * fold = open|closed, a row under a closed ancestor gets hidden = true. A parent starts open when its level is
-	 * above "Levels that start open" (3.x f_collapse_level) or one of its descendants is picked.
-	 */
-	private function fold_tree( $opts, $level ) {
-		$n = count( $opts );
-		for ( $i = 0; $i < $n; $i++ ) {
-			$d = $opts[ $i ]['depth'];
-			if ( $i + 1 < $n && $opts[ $i + 1 ]['depth'] > $d ) {
-				$open = $level > 0 && $d < $level;
-				for ( $j = $i + 1; $j < $n && $opts[ $j ]['depth'] > $d; $j++ ) {
-					if ( $opts[ $j ]['checked'] ) {
-						$open = true;
-						break;
-					}
-				}
-				$opts[ $i ]['fold'] = $open ? 'open' : 'closed';
-			}
-		}
-		$closed = array(); // depth => the nearest ancestor at that depth is closed
-		for ( $i = 0; $i < $n; $i++ ) {
-			$d      = $opts[ $i ]['depth'];
-			$hidden = false;
-			for ( $k = 0; $k < $d; $k++ ) {
-				if ( ! empty( $closed[ $k ] ) ) {
-					$hidden = true;
-					break;
-				}
-			}
-			$opts[ $i ]['hidden'] = $hidden;
-			$closed[ $d ]         = isset( $opts[ $i ]['fold'] ) && 'closed' === $opts[ $i ]['fold'];
-		}
-		return $opts;
 	}
 
 	private function author_options( $b, $display, $mobile ) {
@@ -859,13 +763,19 @@ class WooBeWoo_PF_Frontend4_View {
 	public function option( $display, $type, $name, $o, $showCount, $mobile ) {
 		$id    = $this->fid( $name . '_' . $o['value'], $mobile );
 		$empty = 0 === (int) $o['count'] && ! $o['checked'];
+		/**
+		 * 4.1.4: Pro looks (swatches, squares), pictures and the tree's fold toggle are drawn by Pro: extra classes,
+		 * markup before the text, after the count, or the whole inside of the label ('inner'). Escaped by Pro.
+		 *
+		 * @since 4.1.4
+		 */
+		$parts = apply_filters( 'woobewoo_pf_frontend4_option_parts', array( 'class' => '', 'before' => '', 'after' => '', 'inner' => null ), $display, $o, $showCount, $this );
 		$cls   = 'wpf4__opt wpf4__opt--' . $display;
-		if ( 'swatches' === $display ) {
-			$cls .= ' wpf4__swatch';
-		} elseif ( 'squares' === $display ) {
-			$cls .= ' wpf4__square';
-		} elseif ( 'chips' === $display ) {
-			$cls .= ' wpf4__chipOpt';
+		if ( 'chips' === $display ) {
+			$cls .= ' wpf4__chipOpt'; // also the free "two to four choices become tabs"
+		}
+		if ( ! empty( $parts['class'] ) ) {
+			$cls .= ' ' . $parts['class'];
 		}
 		if ( $empty && $showCount ) { // 4.1.0: grayed only with counts shown, see data-show-count.
 			$cls .= ' is-empty';
@@ -881,61 +791,19 @@ class WooBeWoo_PF_Frontend4_View {
 		}
 		$h  = '<label class="' . esc_attr( $cls ) . '" for="' . esc_attr( $id ) . '" data-depth="' . ( isset( $o['depth'] ) ? (int) $o['depth'] : 0 ) . '"' . ( ! empty( $o['depth'] ) ? ' style="--wpf4-depth:' . (int) $o['depth'] . '"' : '' ) . '>';
 		$h .= '<input type="' . $type . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $o['value'] ) . '"' . ( $o['checked'] ? ' checked' : '' ) . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control data-label="' . esc_attr( $o['label'] ) . '" data-count="' . (int) $o['count'] . '">';
-		if ( 'swatches' === $display ) {
-			$sw = isset( $o['swatch'] ) ? $o['swatch'] : array( 'type' => 'none' );
-			if ( 'image' === $sw['type'] ) {
-				$h .= '<span class="wpf4__swatchColor" style="background-image:url(' . esc_url( $sw['url'] ) . ')"></span>';
-			} elseif ( 'color' === $sw['type'] ) {
-				$h .= '<span class="wpf4__swatchColor" style="background:' . esc_attr( $sw['css'] ) . '"></span>';
-			} else {
-				$h .= '<span class="wpf4__swatchColor wpf4__swatchColor--text">' . esc_html( mb_substr( $o['label'], 0, 2 ) ) . '</span>';
-			}
-			$h .= '<span class="wpf4__optText wpf4__sr">' . esc_html( $o['label'] ) . ( $showCount ? ' (' . (int) $o['count'] . ')' : '' ) . '</span>';
-			$h .= '<span class="wpf4__tip" aria-hidden="true">' . esc_html( $o['label'] ) . '</span>';
-		} else {
-			if ( ! empty( $o['image']['src'] ) ) {
-				$h .= '<img class="wpf4__optImg" src="' . esc_url( $o['image']['src'] ) . '" alt="" width="' . (int) $o['image']['w'] . '" height="' . (int) $o['image']['h'] . '" loading="lazy" decoding="async">';
-			}
-			$h .= '<span class="wpf4__optText">' . esc_html( $o['label'] ) . '</span>';
-			if ( $showCount ) {
-				$h .= '<span class="wpf4__count" data-count>' . (int) $o['count'] . '</span>';
-			}
-			if ( ! empty( $o['fold'] ) ) {
-				// 4.1.0: the fold toggle of a parent in a tree; a span inside the label (a button there is not valid HTML),
-				// keyboard reachable, the JS stops the click from reaching the box.
-				$open = 'open' === $o['fold'];
-				/* translators: %s: name of the parent category */
-				$aria = sprintf( $open ? __( 'Hide the subcategories of %s', 'woo-product-filter' ) : __( 'Show the subcategories of %s', 'woo-product-filter' ), $o['label'] );
-				$h   .= '<span class="wpf4__twist" role="button" tabindex="0" aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-label="' . esc_attr( $aria ) . '">' . $this->icon( 'chevron' ) . '</span>';
-			}
+		if ( null !== $parts['inner'] ) {
+			return $h . $parts['inner'] . '</label>';
 		}
+		$h .= (string) $parts['before'];
+		$h .= '<span class="wpf4__optText">' . esc_html( $o['label'] ) . '</span>';
+		if ( $showCount ) {
+			$h .= '<span class="wpf4__count" data-count>' . (int) $o['count'] . '</span>';
+		}
+		$h .= (string) $parts['after'];
 		return $h . '</label>';
 	}
 
-	/**
-	 * 4.1.0: the picture of a category (WooCommerce thumbnail_id) or a Perfect Brands brand, '' when it has none.
-	 */
-	private function term_image( $term, $size ) {
-		$id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
-		if ( ! $id && 'pwb-brand' === $term->taxonomy ) {
-			$id = (int) get_term_meta( $term->term_id, 'pwb_brand_image', true );
-		}
-		if ( ! $id ) {
-			return '';
-		}
-		$src = wp_get_attachment_image_src( $id, ( $size[0] <= 150 && $size[1] <= 150 ) ? 'thumbnail' : 'medium' );
-		return $src ? (string) $src[0] : '';
-	}
 
-	/**
-	 * Colour or picture of a term (manual term meta, then automatic detection) via the swatches module.
-	 */
-	private function swatch_for( $term ) {
-		if ( class_exists( 'WooBeWoo_PF_Swatches' ) ) {
-			return WooBeWoo_PF_Swatches::swatch( $term );
-		}
-		return array( 'type' => 'none' );
-	}
 
 	private function stock_options( $b, $display, $mobile ) {
 		$s      = $b['block']['settings'];
@@ -949,10 +817,8 @@ class WooBeWoo_PF_Frontend4_View {
 			'backorder' => $own && ! empty( $s['f_stock_statuses[on]'] ) ? $s['f_stock_statuses[on]'] : __( 'On backorder', 'woo-product-filter' ),
 		);
 		$counts = isset( $this->facets['stock']['counts'] ) ? $this->facets['stock']['counts'] : array();
-		if ( 'toggle' === $display ) {
-			$on = 'in' === $this->query->stock;
-			$id = $this->fid( 'wpf_stock', $mobile );
-			return '<label class="wpf4__toggle" for="' . esc_attr( $id ) . '"><span class="wpf4__toggleText">' . esc_html( $own && ! empty( $s['f_stock_statuses[in]'] ) ? $s['f_stock_statuses[in]'] : __( 'In stock only', 'woo-product-filter' ) ) . '</span><input type="checkbox" role="switch" id="' . esc_attr( $id ) . '" name="wpf_stock" value="in"' . ( $on ? ' checked' : '' ) . ' aria-checked="' . ( $on ? 'true' : 'false' ) . '"' . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control data-label="' . esc_attr( $labels['in'] ) . '"><span class="wpf4__switch" aria-hidden="true"></span></label>';
+		if ( 'toggle' === $display ) { // 4.1.4: Pro draws the toggle (woobewoo_pf_frontend4_options_inner); free: the list.
+			$display = 'list';
 		}
 		$opts = array();
 		foreach ( $list as $k ) {
@@ -972,21 +838,27 @@ class WooBeWoo_PF_Frontend4_View {
 		return $this->render_options( $b, $display, 'wpf_stock', $opts, WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_count' ), $mobile );
 	}
 
-	private function toggle( $b, $mobile ) {
+
+	/**
+	 * 4.1.4: On sale / Featured as one tick box (the toggle look is Pro again, as before 4.0).
+	 *
+	 * @since 4.1.4
+	 */
+	private function one_box( $b, $mobile ) {
 		$key   = $b['key'];
-		$on    = 'sale' === $key ? $this->query->sale : $this->query->featured;
 		$label = WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_checkbox_label' );
 		if ( '' === $label ) {
 			$label = 'sale' === $key ? __( 'On sale only', 'woo-product-filter' ) : __( 'Featured only', 'woo-product-filter' );
 		}
-		$counts = isset( $this->facets[ $key ]['counts']['1'] ) ? (int) $this->facets[ $key ]['counts']['1'] : null;
-		$id     = $this->fid( 'wpf_' . $key, $mobile );
-		$h      = '<label class="wpf4__toggle" for="' . esc_attr( $id ) . '"><span class="wpf4__toggleText">' . esc_html( $label );
-		if ( null !== $counts && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_count' ) ) {
-			$h .= ' <span class="wpf4__count" data-count>' . $counts . '</span>';
-		}
-		$h .= '</span><input type="checkbox" role="switch" id="' . esc_attr( $id ) . '" name="wpf_' . esc_attr( $key ) . '" value="1"' . ( $on ? ' checked' : '' ) . ' aria-checked="' . ( $on ? 'true' : 'false' ) . '"' . ( $mobile ? ' disabled' : '' ) . ' data-wpf4-control data-label="' . esc_attr( $label ) . '"><span class="wpf4__switch" aria-hidden="true"></span></label>';
-		return $h;
+		$count = isset( $this->facets[ $key ]['counts']['1'] ) ? (int) $this->facets[ $key ]['counts']['1'] : 0;
+		$opt   = array(
+			'value'   => '1',
+			'label'   => $label,
+			'count'   => $count,
+			'checked' => (bool) ( 'sale' === $key ? $this->query->sale : $this->query->featured ),
+			'depth'   => 0,
+		);
+		return '<div class="wpf4__list">' . $this->option( 'list', 'checkbox', 'wpf_' . $key, $opt, (bool) WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_count' ) && isset( $this->facets[ $key ]['counts']['1'] ), $mobile ) . '</div>';
 	}
 
 	private function rating_options( $b, $display, $mobile ) {
@@ -1218,40 +1090,7 @@ class WooBeWoo_PF_Frontend4_View {
 
 	/* ------------------------------------------------------------------ drawer and finder shells */
 
-	private function drawer() {
-		$text = WooBeWoo_PF_Frontend4::setting( $this->settings, 'mobile_drawer_text' );
-		$id   = $this->uid . '-drawer';
-		$h  = '<button type="button" class="wpf4-drawerBtn" data-wpf4-drawer-open aria-haspopup="dialog" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '" hidden>' . $this->icon( 'filter' ) . '<span>' . esc_html( $text ) . '</span><span class="wpf4-drawerBtn__n" data-wpf4-drawer-n></span></button>';
-		$h .= '<div class="wpf4-scrim" data-wpf4-scrim hidden></div>';
-		$h .= '<div class="wpf4-drawer" id="' . esc_attr( $id ) . '" role="dialog" aria-modal="true" aria-label="' . esc_attr( $text ) . '" hidden data-wpf4-drawer>';
-		$h .= '<div class="wpf4-drawer__handle" aria-hidden="true"></div>';
-		$h .= '<div class="wpf4-drawer__head"><h2 class="wpf4-drawer__title">' . esc_html( $text ) . '</h2><div class="wpf4-drawer__actions">';
-		$h .= '<button type="button" class="wpf4-drawer__clear" data-wpf4-clear>' . esc_html( WooBeWoo_PF_Frontend4::setting( $this->settings, 'show_clean_button_word' ) ) . '</button>';
-		$h .= '<button type="button" class="wpf4-drawer__close" data-wpf4-drawer-close aria-label="' . esc_attr__( 'Close filters', 'woo-product-filter' ) . '">' . $this->icon( 'x' ) . '</button>';
-		$h .= '</div></div>';
-		$h .= '<button type="button" class="wpf4-drawer__remember" data-wpf4-remember hidden aria-label="' . esc_attr__( 'Use your last filters again', 'woo-product-filter' ) . '">' . $this->icon( 'refresh' ) . '<span data-wpf4-remember-text></span></button>';
-		$h .= '<div class="wpf4-drawer__body" data-wpf4-drawer-body></div>';
-		$h .= '<button type="button" class="wpf4-drawer__show" data-wpf4-drawer-show>' . esc_html__( 'Show results', 'woo-product-filter' ) . '</button>';
-		$h .= '<p class="wpf4-drawer__live" aria-live="polite" data-wpf4-drawer-live></p>';
-		$h .= '</div>';
-		return $h;
-	}
 
-	private function finder( $finder ) {
-		$id    = $this->uid . '-finder';
-		/* translators: %s: filter title or site name */
-		$title = ! empty( $finder['title'] ) ? $finder['title'] : sprintf( __( '%s finder', 'woo-product-filter' ), $this->ctx['title'] ? $this->ctx['title'] : get_bloginfo( 'name' ) );
-		$h  = '<div class="wpf4-finder" id="' . esc_attr( $id ) . '" role="dialog" aria-modal="true" aria-labelledby="' . esc_attr( $id ) . '-title" hidden data-wpf4-finder>';
-		$h .= '<header class="wpf4-finder__head"><span class="wpf4-finder__name" id="' . esc_attr( $id ) . '-title">' . esc_html( $title ) . '</span><button type="button" class="wpf4-finder__skip" data-wpf4-finder-skip>' . esc_html__( 'Skip to all products', 'woo-product-filter' ) . '</button></header>';
-		$h .= '<nav class="wpf4-finder__steps" aria-label="' . esc_attr__( 'Finder steps', 'woo-product-filter' ) . '" data-wpf4-finder-steps></nav>';
-		$h .= '<div class="wpf4-finder__answers" data-wpf4-finder-answers role="group" aria-label="' . esc_attr__( 'Your answers', 'woo-product-filter' ) . '"></div>';
-		$h .= '<div class="wpf4-finder__q"><p class="wpf4-finder__kicker" data-wpf4-finder-kicker></p><h2 class="wpf4-finder__question" data-wpf4-finder-question tabindex="-1"></h2><p class="wpf4-finder__help" data-wpf4-finder-help></p></div>';
-		$h .= '<div class="wpf4-finder__options" data-wpf4-finder-options role="group" aria-label="' . esc_attr__( 'Answers', 'woo-product-filter' ) . '"></div>';
-		$h .= '<div class="wpf4-finder__foot"><button type="button" class="wpf4-finder__next" data-wpf4-finder-next>' . esc_html__( 'Next', 'woo-product-filter' ) . '</button><button type="button" class="wpf4-finder__back" data-wpf4-finder-back>' . esc_html__( 'Back', 'woo-product-filter' ) . '</button>';
-		$h .= '<p class="wpf4-finder__note">' . esc_html( apply_filters( 'woobewoo_pf_finder_note', __( 'Free in 4.0. Year, make and model with "my garage" is Pro.', 'woo-product-filter' ) ) ) . '</p></div>';
-		$h .= '</div>';
-		return $h;
-	}
 
 	/* ------------------------------------------------------------------ helpers */
 

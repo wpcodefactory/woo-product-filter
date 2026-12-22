@@ -9,9 +9,7 @@
  *    the home page or a landing page does not filter in place; on apply (or on the first pick when "apply as soon
  *    as shoppers pick" is on) the browser opens the shop, a category or any address with the canonical wpf_* params
  *    (pretty when clean links are on and the target is an archive).
- *  - Products per page block `wpfPerPage` through the block registry: wpf_per_page=24 from the list in
- *    f_per_page_list, honoured by the engine through `woobewoo_pf_per_page` and by the archive loop through
- *    `loop_shop_per_page` (1..200). Never a path segment of a pretty link; never a chip.
+ *  - (4.1.4: the Products per page block is Pro again, as before 4.0: WooBeWoo_PF_Woofilterpro_PerPage.)
  *  - [wpf-found-count] shortcode and the "Show how many products match" switch (show_found_count): "128 products",
  *    updated live from the wpf:results event (settings found_count_text / found_count_text_one, %d = the number).
  *  - Skeleton loader (loading_skeleton): grey placeholder blocks over the product cards and a shimmer on the counts
@@ -27,27 +25,15 @@ defined( 'ABSPATH' ) || exit;
 
 class WooBeWoo_PF_Results extends WooBeWoo_PF_Module {
 
-	const MIN_PER_PAGE = 1;
-	const MAX_PER_PAGE = 200;
-	const DEFAULT_LIST = '12,24,48';
-
-	/** @var bool per_page() is being read for the store default: the request value is left out */
-	private static $storeDefault = false;
 	/** @var bool storefront assets queued */
 	private static $assetsDone = false;
 
 	public function init() {
 		parent::init();
-		add_action( 'woobewoo_pf_register_blocks', array( $this, 'registerBlocks' ) );
-		add_filter( 'woobewoo_pf_per_page', array( $this, 'perPage' ), 10, 2 );
 		add_filter( 'woobewoo_pf_admin_schema', array( $this, 'adminSchema' ), 10, 2 );
 		add_filter( 'woobewoo_pf_frontend4_before_form', array( $this, 'beforeForm' ), 10, 3 );
 		add_action( 'woobewoo_pf_frontend4_enqueue', array( $this, 'enqueue' ) );
 		add_shortcode( 'wpf-found-count', array( $this, 'foundCountShortcode' ) );
-		if ( ! is_admin() ) {
-			// After the woofilters module's store-wide "Products per page" (99999): the shopper's pick wins on page load.
-			add_filter( 'loop_shop_per_page', array( $this, 'loopShopPerPage' ), 100000 );
-		}
 	}
 
 	/* ------------------------------------------------------------------ settings */
@@ -121,202 +107,6 @@ class WooBeWoo_PF_Results extends WooBeWoo_PF_Module {
 		}
 		$links = WooBeWoo_PF_Frame::_()->getModule( 'links' );
 		return $links && method_exists( $links, 'cleanLinksOn' ) && $links->cleanLinksOn();
-	}
-
-	/* ------------------------------------------------------------------ products per page */
-
-	/**
-	 * Registers the Products per page block in the 4.0 block registry.
-	 */
-	public function registerBlocks() {
-		if ( ! class_exists( 'WooBeWoo_PF_Blocks' ) ) {
-			return;
-		}
-		WooBeWoo_PF_Blocks::register(
-			'wpfPerPage',
-			array(
-				'kind'         => 'per_page',
-				'label'        => __( 'Products per page', 'woo-product-filter' ),
-				'slug'         => 'per_page',
-				'unique'       => true,
-				'content_type' => '',
-				'card'         => array(
-					'icon'  => '<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="19" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="12" width="6" height="5" rx="1.5"/><path d="M12 14.5h13"/></svg>',
-					'group' => 'basics',
-					'spec'  => __( 'Shoppers pick 12, 24 or 48', 'woo-product-filter' ),
-				),
-				'displays'     => array( 'list', 'dropdown', 'chips' ),
-				'controls'     => array(
-					array(
-						'key'     => 'f_per_page_list',
-						'type'    => 'text',
-						'label'   => __( 'Choices, separated by commas', 'woo-product-filter' ),
-						'help'    => __( 'Numbers from 1 to 200. The store default applies until shoppers pick one.', 'woo-product-filter' ),
-						'default' => self::DEFAULT_LIST,
-					),
-				),
-				'defaults'     => array(
-					'f_per_page_list' => self::DEFAULT_LIST,
-					'f_title'         => __( 'Products per page', 'woo-product-filter' ),
-				),
-				'single'       => true,
-				'key'          => 'per_page',
-				// The value never lands on the query: it is not a filter (no chip, no "filtered" state, no cache key).
-				'parse'        => array( __CLASS__, 'parseNothing' ),
-				'param'        => array( __CLASS__, 'paramNothing' ),
-				'chip'         => array( __CLASS__, 'paramNothing' ),
-				'render'       => array( __CLASS__, 'renderPerPage' ),
-				'cli'          => 'per_page',
-			)
-		);
-	}
-
-	/**
-	 * Registry `parse`: wpf_per_page is read from the request directly (requested_per_page()).
-	 */
-	public static function parseNothing() {
-	}
-
-	/**
-	 * Registry `param` and `chip`: nothing to print.
-	 */
-	public static function paramNothing() {
-		return '';
-	}
-
-	/**
-	 * wpf_per_page from the request (query string or query var), clamped to 1..200; 0 when absent.
-	 */
-	public static function requested_per_page() {
-		$raw = null;
-		if ( isset( $_GET['wpf_per_page'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public storefront parameter
-			$raw = sanitize_text_field( wp_unslash( $_GET['wpf_per_page'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		} elseif ( isset( $GLOBALS['wp'] ) && is_object( $GLOBALS['wp'] ) && isset( $GLOBALS['wp']->query_vars['wpf_per_page'] ) ) {
-			$raw = sanitize_text_field( (string) $GLOBALS['wp']->query_vars['wpf_per_page'] );
-		}
-		if ( null === $raw || '' === $raw || ! is_numeric( $raw ) ) {
-			return 0;
-		}
-		$n = (int) $raw;
-		return $n < self::MIN_PER_PAGE ? 0 : min( self::MAX_PER_PAGE, $n );
-	}
-
-	/**
-	 * Is this an engine 4 request: the engine's JSON endpoint, or a page an engine 4 filter drives?
-	 */
-	private static function engine4_request() {
-		if ( ! class_exists( 'WooBeWoo_PF_Frontend4' ) ) {
-			return false;
-		}
-		if ( wp_doing_ajax() ) {
-			$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the endpoint checks the filter itself
-			return WooBeWoo_PF_Frontend4::AJAX_QUERY === $action;
-		}
-		return (bool) WooBeWoo_PF_Frontend4::active_filter();
-	}
-
-	/**
-	 * `woobewoo_pf_per_page`: the shopper's wpf_per_page on engine 4 requests.
-	 *
-	 * @param int                   $n     Products per page the engine computed.
-	 * @param WooBeWoo_PF_Query|null $query The query (null when unknown).
-	 */
-	public function perPage( $n, $query = null ) {
-		if ( self::$storeDefault ) {
-			return $n;
-		}
-		$r = self::requested_per_page();
-		return $r > 0 && self::engine4_request() ? $r : $n;
-	}
-
-	/**
-	 * `loop_shop_per_page`: the same pick on the archive page load (WooCommerce pages its own loop there).
-	 */
-	public function loopShopPerPage( $n ) {
-		return $this->perPage( $n );
-	}
-
-	/**
-	 * The store default (WooCommerce rows x columns, the store-wide option), ignoring the request value.
-	 */
-	public static function store_per_page() {
-		if ( ! class_exists( 'WooBeWoo_PF_Engine' ) ) {
-			return (int) get_option( 'posts_per_page', 12 );
-		}
-		self::$storeDefault = true;
-		$n                  = (int) WooBeWoo_PF_Engine::per_page();
-		self::$storeDefault = false;
-		return $n;
-	}
-
-	/**
-	 * The choices of a block: f_per_page_list ("12,24,48") as unique integers in 1..200, in the given order.
-	 */
-	public static function per_page_values( $block ) {
-		$raw = class_exists( 'WooBeWoo_PF_Frontend4' ) ? WooBeWoo_PF_Frontend4::block_setting( $block, 'f_per_page_list', self::DEFAULT_LIST ) : self::DEFAULT_LIST;
-		$out = array();
-		foreach ( preg_split( '/[\s,;]+/', (string) $raw ) as $v ) {
-			if ( ! is_numeric( $v ) ) {
-				continue;
-			}
-			$n = (int) $v;
-			if ( $n >= self::MIN_PER_PAGE && $n <= self::MAX_PER_PAGE && ! in_array( $n, $out, true ) ) {
-				$out[] = $n;
-			}
-		}
-		if ( ! $out ) {
-			$out = array( 12, 24, 48 );
-		}
-		return $out;
-	}
-
-	/**
-	 * "24 per page".
-	 */
-	public static function per_page_label( $n ) {
-		/* translators: %d: number of products on one page */
-		return sprintf( __( '%d per page', 'woo-product-filter' ), (int) $n );
-	}
-
-	/**
-	 * Registry `render`: radios (tick box list or chips) or a dropdown named wpf_per_page. The controls carry
-	 * data-wpf4-control, so the storefront script collects the pick and puts it in the request and the address.
-	 *
-	 * @param array                      $b       Normalized block.
-	 * @param string                     $display list | chips | dropdown.
-	 * @param bool                       $mobile  Phone variant (disabled until shown).
-	 * @param WooBeWoo_PF_Frontend4_View $view    The view (fid()).
-	 */
-	public static function renderPerPage( $b, $display, $mobile, $view ) {
-		$values  = self::per_page_values( $b['block'] );
-		$current = self::requested_per_page();
-		if ( $current < 1 ) {
-			$current = self::store_per_page();
-		}
-		$name = 'wpf_per_page';
-		$dis  = $mobile ? ' disabled' : '';
-		if ( 'dropdown' === $display ) {
-			$id = $view->fid( $name, $mobile );
-			$h  = '<label class="wpf4__sr" for="' . esc_attr( $id ) . '">' . esc_html( $b['title'] ) . '</label>';
-			$h .= '<select class="wpf4__select" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $dis . ' data-wpf4-control data-wpf-per-page>';
-			foreach ( $values as $v ) {
-				$label = self::per_page_label( $v );
-				$h    .= '<option value="' . esc_attr( $v ) . '"' . selected( $v, $current, false ) . ' data-label="' . esc_attr( $label ) . '">' . esc_html( $label ) . '</option>';
-			}
-			return $h . '</select>';
-		}
-		$chips = 'chips' === $display;
-		$h     = '<div class="wpf-perPage__list' . ( $chips ? ' wpf-perPage__list--chips' : '' ) . '" data-wpf-per-page>';
-		foreach ( $values as $v ) {
-			$id    = $view->fid( $name . '_' . $v, $mobile );
-			$on    = $v === $current;
-			$label = self::per_page_label( $v );
-			$cls   = 'wpf4__opt wpf4__opt--' . ( $chips ? 'chips wpf4__chipOpt' : 'list' ) . ( $on ? ' is-checked' : '' );
-			$h    .= '<label class="' . esc_attr( $cls ) . '" for="' . esc_attr( $id ) . '">';
-			$h    .= '<input type="radio" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $v ) . '"' . checked( $on, true, false ) . $dis . ' data-wpf4-control data-label="' . esc_attr( $label ) . '">';
-			$h    .= '<span class="wpf4__optText">' . esc_html( $label ) . '</span></label>';
-		}
-		return $h . '</div>';
 	}
 
 	/* ------------------------------------------------------------------ found count */
@@ -412,7 +202,6 @@ class WooBeWoo_PF_Results extends WooBeWoo_PF_Module {
 			'button'   => '' !== $btn ? $btn : __( 'Show products', 'woo-product-filter' ),
 			'pretty'   => '' !== $url && self::pretty_target( $settings ),
 			'skeleton' => self::on( self::setting( $settings, 'loading_skeleton' ) ),
-			'perPage'  => array( 'def' => self::store_per_page() ),
 		);
 	}
 

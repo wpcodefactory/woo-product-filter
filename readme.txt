@@ -9,7 +9,7 @@ Stable tag: 4.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The highest-rated WooCommerce product filter: one click setup, AJAX filters, swatches, a phone drawer, and ready for AI shoppers.
+The highest-rated WooCommerce product filter: one click setup, fast AJAX filters, clean links, and ready for AI shoppers.
 
 == Description ==
 
@@ -47,8 +47,8 @@ Want to click through it yourself? [Open the live demo](https://woobewoo.com/woo
 
 Everything on this page is in the free plugin unless it says Pro. You never need Pro to run a good filter.
 
-* **Free:** the one click setup, the phone drawer, every filter type below, swatches, brands, the fast engine, clean links, version history and the switch from other filter plugins.
-* **Pro adds tools for selling more:** answer pages Google and AI assistants can quote, a plain words bar ("red shoes under $100 in 42"), demand insights, saved searches and alerts, A/B testing, merchandising and priority support.
+* **Free:** the one click setup, the filter types below, the fast engine, clean links, version history and the switch from other filter plugins.
+* **Pro adds the extra looks and tools for selling more:** swatches, chips and size squares, the phone drawer, the WooCommerce Brands block, picked values as chips, answer pages Google and AI assistants can quote, a plain words bar ("red shoes under $100 in 42"), demand insights, saved searches and alerts, A/B testing, merchandising and priority support.
 * **Pro licenses are lifetime or yearly,** for 1, 5 or unlimited sites, from $99 once or $59 a year, each with a 14-day money-back guarantee.
 
 [Compare Free and Pro](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=free-pro) | [Try the live demo](https://woobewoo.com/woocommerce-product-filter/?utm_source=wordpress&utm_medium=description&utm_campaign=filter&utm_content=free-pro-demo)
@@ -58,9 +58,9 @@ Everything on this page is in the free plugin unless it says Pro. You never need
 Version 4.0 is the biggest release in the plugin's history: a new setup, a new storefront, a new search engine under the hood and a new admin. Your 3.x filters keep working exactly as before until you switch them over.
 
 * **One click smart setup.** It scans your catalog (sizes, colors, brands, prices, stock, ratings), guesses your kind of store and switches on the filters stores like yours use. Every suggestion says why, what to watch out for, and how many of your products have the value. Seven short steps, a live preview on your own shop, nothing goes live until you press Publish.
-* **A real phone drawer.** On phones the filter opens as a bottom sheet from a "Filters (3)" button, with picked choices as chips and a "Show 128 results" button that counts as you tap. It can offer "Use your last filters again?" on the next visit, saved on the shopper's phone only.
+* **A real phone drawer (Pro).** On phones the filter opens as a bottom sheet from a "Filters (3)" button, with picked choices as chips and a "Show 128 results" button that counts as you tap. It can offer "Use your last filters again?" on the next visit, saved on the shopper's phone only.
 * **A fast new engine.** A facet index answers every result and every count, so repeat requests come back in about 10 to 18 ms, even at 100,000 products. At 10,000 products a full shop page loads 1.2 to 2.7 times faster than with the 3.x engine. Real numbers and the test machine are published in the plugin (`benchmarks/RESULTS.md`).
-* **A lighter storefront.** Plain JavaScript with no jQuery, live counts, chips, a price slider with a price histogram, swatches and size squares, and a Back button that works without reloading the page. Checked with axe-core, with a built-in WCAG 2.2 AA report for each filter.
+* **A lighter storefront.** Plain JavaScript with no jQuery, live counts, a price slider with a price histogram, and a Back button that works without reloading the page. Checked with axe-core, with a built-in WCAG 2.2 AA report for each filter.
 * **Clean links that rank.** Filtered pages get readable addresses such as `/shop/color-blue/size-m/` on the shop, category, tag and brand pages, with canonical and noindex handled for you, plus short links and a QR code to share any combination.
 * **Ready for AI shoppers.** AI assistants can read your filtered pages and use your filter: an "Allow AI shoppers" switch for ChatGPT, Claude, Perplexity and Google's AI, agent abilities registered with the WordPress Abilities API, an MCP endpoint, a one click llms.txt, and an AI shopping readiness score out of 100 that tells you exactly what to fix.
 * **Version history.** Every save keeps a copy (the last 30 per filter). Restore any version in one click.
@@ -92,14 +92,13 @@ What current lists of WooCommerce filter plugins say:
 = Every filter a shop needs, in Free =
 
 * **Price** – a slider that reads your real lowest and highest price, with a histogram of where your products sit and boxes to type a number. [Video: price filter](https://www.youtube.com/watch?v=45gwcR7d6Mw)
-* **Attributes** – size, color, material or any attribute you made, as chips, tick boxes, dropdowns, swatches or size squares. [Video: any attribute](https://www.youtube.com/watch?v=v6IFmTIyKQc)
-* **Color swatches** – a color or a picture per value, found automatically from the name (English, German, French, Spanish and Italian) or from the first product picture. [Video: swatches and looks](https://www.youtube.com/watch?v=NWJQUwUQTQE)
-* **Brands** – the WooCommerce Brands taxonomy or your own brand attribute, with logos as a list or as tiles. [Video: brand filter](https://www.youtube.com/watch?v=dGoIZGQH4k0)
+* **Attributes** – size, color, material or any attribute you made, as tick boxes, dropdowns or a slider. [Video: any attribute](https://www.youtube.com/watch?v=v6IFmTIyKQc)
+* **Brands** – Perfect Brands or your own brand attribute. The WooCommerce Brands block is Pro.
 * **Categories and tags** – straight from WooCommerce, with counts. [Video: category and tag](https://www.youtube.com/watch?v=SU3r8dajUgk)
 * **Rating** – one short row from "1+ ★" to "5 ★", with the number of products for each. [Video: rating filter](https://www.youtube.com/watch?v=52v08J1Y4-0)
-* **In stock, on sale and featured** – as a switch, a tick box or a toggle, plus an "Only 2 left" badge on low stock. [Video: stock and sale](https://www.youtube.com/watch?v=qIv_kowxWCs)
+* **In stock, on sale and featured** – as a tick box, plus an "Only 2 left" badge on low stock. [Video: stock and sale](https://www.youtube.com/watch?v=qIv_kowxWCs)
 * **Custom fields, size and weight, stock quantity, new arrivals** – sliders and lists over any number you keep, and "Added in the last 7, 14, 30 or 90 days". [Video: custom fields](https://www.youtube.com/watch?v=lyrpOv6cUYM)
-* **Sort by and products per page** – one sort menu (the shop's own dropdown hides itself) and 12, 24 or 48 per page. [Video: sort by](https://www.youtube.com/watch?v=4c2FnCfEtD4)
+* **Sort by** – one sort menu (the shop's own dropdown hides itself). [Video: sort by](https://www.youtube.com/watch?v=4c2FnCfEtD4)
 * **Text search** inside the filtered results.
 
 The filter types in one video:
@@ -108,14 +107,12 @@ https://www.youtube.com/watch?v=BL5dF9O5ZkM
 
 = Built for real shoppers =
 
-* **Variations as products.** A red 42 and a blue 42 can be two cards in the grid, each with its own picture, price and stock, and the product page opens at the size they picked. [Video: variations](https://www.youtube.com/watch?v=b5HmkdJJM8c)
 * **Live counts and smart hiding.** Choices that would lead to zero products are hidden or dimmed. Long lists start with the five values with the most products, then "Show more".
-* **Chips and Clear all.** Every pick shows as a chip with an ×, at the top of the filter and in the phone drawer. [Video: chips](https://www.youtube.com/watch?v=L7tBddADUgc)
+* **Clear all.** One button clears every pick.
 * **No reload, Back still works.** Results update in place and every step is a real address. [Video: why your filter reloads](https://www.youtube.com/watch?v=bV1xBldkUMM)
-* **Step by step finder.** One question per step ("Which size do you wear?", "How much do you want to spend?") with counts per answer.
 * **Dependent filters.** Show a block only after a pick in another block, only on some categories, or only when enough products match.
 
-Sidebar, drawer, swatches and chips in under four minutes:
+The sidebar, and Pro's drawer, swatches and chips, in under four minutes:
 
 https://www.youtube.com/watch?v=8uAsgVNo0dg
 
@@ -123,7 +120,7 @@ https://www.youtube.com/watch?v=8uAsgVNo0dg
 
 * A **WooBeWoo Product Filter block** for the block editor and block themes.
 * Elements and modules for **Elementor, Bricks, Breakdance, Oxygen, Divi, WPBakery, Avada and Beaver Builder**.
-* Placement in the **shop sidebar**, **above the products**, as a **drawer only**, or anywhere with the **[wpf-filters] shortcode**. The setup finds your product grid and checks it can update it. [Video: where should the filter go](https://www.youtube.com/watch?v=nmi3JLBPjFo)
+* Placement in the **shop sidebar**, **above the products**, as a **drawer only** (Pro), or anywhere with the **[wpf-filters] shortcode**. The setup finds your product grid and checks it can update it. [Video: where should the filter go](https://www.youtube.com/watch?v=nmi3JLBPjFo)
 * Multi-currency prices (WOOCS, WPML, Aelia, CURCY) and Polylang and WPML languages.
 
 = Speed you can check =
@@ -151,6 +148,9 @@ https://www.youtube.com/watch?v=ktcqN5OakEg
 
 Pro is an add-on: the free plugin stays installed and active.
 
+* **Looks:** swatches (a color or a picture per value, found from the name or the first product picture), chips and size squares, a toggle look, collapsible category trees, one block open at a time, and the loader icon picker. [Video: swatches and looks](https://www.youtube.com/watch?v=NWJQUwUQTQE)
+* **Phone drawer:** a bottom sheet from a "Filters (3)" button, with chips and a "Show 128 results" button that counts as shoppers tap.
+* **Shopper tools:** picked values as chips with an × [Video: chips](https://www.youtube.com/watch?v=L7tBddADUgc), the WooCommerce Brands block with logos [Video: brand filter](https://www.youtube.com/watch?v=dGoIZGQH4k0), the step by step finder, variations as their own products [Video: variations](https://www.youtube.com/watch?v=b5HmkdJJM8c), a starting sort and products per page.
 * **Answer pages:** landing pages Google and AI assistants can quote, approved by you.
 * **Plain words bar:** shoppers type "red shoes under $100" and get the chips.
 * **Demand insights:** what shoppers asked for and could not find, weekly, with a click heatmap.
@@ -205,7 +205,11 @@ Yes. [Open the live demo](https://woobewoo.com/woocommerce-product-filter/?utm_s
 
 = Is the plugin free? =
 
-Yes. Every filter type, the smart setup, the phone drawer, swatches, brands, clean links, version history and the switch from other filter plugins are free. Pro adds extras for bigger stores; you never need it to run a good filter.
+Yes. The smart setup, the filter types (price, attributes, categories, tags, rating, stock, custom fields and more), clean links, the fast engine, version history and the switch from other filter plugins are free. Pro adds the extra looks (swatches, chips, size squares), the phone drawer, the WooCommerce Brands block and tools for bigger stores; you never need it to run a good filter.
+
+= Some settings I used moved to Pro in 4.1.4. Why? =
+
+The looks and shopper tools that were Pro in 3.x (swatches, chips, the phone drawer, the Brand block and a few more) became free in 4.0 and are back in Pro in 4.1.4. Without Pro your filter keeps working with the plain look: tick boxes instead of swatches, the filter on the page instead of the drawer. If your store used one of them, the plugin shows a notice on its own screens where you can claim a free license that turns them back on.
 
 = What does Pro add? =
 
@@ -241,7 +245,7 @@ Yes. Open **Switch from another filter**. It finds the filters of YITH WooCommer
 
 = Does the mobile drawer change my existing filters? =
 
-No. The drawer is off for filters that existed before 4.0. Turn it on per filter in the builder, in the Phone group. Filters created by the one click setup have it on.
+No. The drawer is part of Pro since 4.1.4, and it is off for filters that existed before 4.0. Turn it on per filter in the builder, in the Phone group. Filters created by the one click setup have it on.
 
 = Can I undo a change to a filter? =
 
@@ -266,6 +270,7 @@ This plugin connects to an external server provided by WooBeWoo (woobewoo.com) t
 **Contact Us form:** Sends the administrator's name, email address, subject, message, site URL, and plugin version to woobewoo.com.
 **Subscribe form:** Sends the administrator's email address and site URL to woobewoo.com.
 **Rating form:** Sends the administrator's email address, rating score, feedback message, and site URL to woobewoo.com.
+**Legacy features claim:** shown only to stores that used a setting that moved to Pro in 4.1.4. When an administrator clicks "Claim them free" and confirms, the plugin sends the site URL, the email address shown in the notice, the list of moved settings the store used, the plugin version and a usage score to woobewoo.com, which returns a free license key. Nothing is sent before that click.
 
 [Terms of Service](https://woobewoo.com/terms-conditions/) | [Privacy Policy](https://woobewoo.com/privacy-policy/)
 
@@ -276,14 +281,14 @@ This plugin may communicate with the following third-party services:
 == Screenshots ==
 
 1. One click smart setup: it scans your products, guesses your kind of store and drafts the filter on your real shop page.
-2. Filtering on a real shop: chips, live counts and a clean link for every combination, without a page reload.
-3. The phone drawer: a bottom sheet with chips and a "Show 3 results" button that counts as shoppers tap.
+2. Filtering on a real shop: live counts, chips (Pro) and a clean link for every combination, without a page reload.
+3. Pro: the phone drawer, a bottom sheet with chips and a "Show 3 results" button that counts as shoppers tap.
 4. How Product Filter compares with the other WooCommerce filter plugins that have 50,000+ active installations: rating, 5 star and 1 star reviews on 3 December 2026.
 5. Rated 4.8 out of 5 from 326 ratings on wordpress.org, 298 of them five stars (3 December 2026).
 6. Pro: the plain words bar. Shoppers type a sentence and the filter picks the chips.
 7. Every suggested filter says why, what to watch out for, and how many of your products have the value.
-8. Pick a look as a picture, not a setting name: Clean, Chips, Swatches or Compact, in your theme's colors.
-9. Phones get their own step: drawer, button text, count on the button, chips and "remember the last filters".
+8. Pick a look as a picture, not a setting name: Clean or Compact, and Chips or Swatches with Pro, in your theme's colors.
+9. Phones get their own step: the Pro drawer, button text, count on the button, chips and "remember the last filters".
 10. The new builder: blocks on the left, settings in plain words in the middle, your live shop on the right.
 11. Speed and SEO: index health, counts cache, clean links, canonical and noindex, and a speed limit for crawlers.
 12. Ready for AI shoppers: an AI shopping readiness score with a fix for each check, and one switch to let ChatGPT, Claude, Perplexity and Google's AI in.

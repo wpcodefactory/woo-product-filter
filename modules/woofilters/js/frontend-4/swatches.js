@@ -1,6 +1,7 @@
 /*
- * Product Filter by WBW - storefront engine 4: swatches, squares and chip options.
- * Native inputs carry the role and state; this adds arrow key movement, Enter to toggle and the checked class.
+ * Product Filter by WBW - storefront engine 4: option rows, tabs and rating pills.
+ * Native inputs carry the role and state; this adds the checked class on every option, and arrow key movement and
+ * Enter to toggle on the inputs that keys names (tabs, rating pills; 4.1.4: other scripts add their looks to it).
  */
 (function () {
 	'use strict';
@@ -16,9 +17,8 @@
 		this.sync();
 	}
 
-	Swatches.prototype.lists = function () {
-		return this.root.querySelectorAll('.wpf4__options--swatches .wpf4__list, .wpf4__options--squares .wpf4__list, .wpf4__options--chips .wpf4__list');
-	};
+	/** 4.1.4: the inputs that move with the arrow keys and toggle with Enter (a selector; scripts loaded later extend it). */
+	Swatches.prototype.keys = '.wpf4__chipOpt input, .wpf4__star input';
 
 	/**
 	 * Mirror the native checked state on the label (for browsers without :has()).
@@ -47,7 +47,7 @@
 		});
 		this.root.addEventListener('keydown', function (e) {
 			var input = e.target;
-			if (!input || !input.matches || !input.matches('.wpf4__chipOpt input, .wpf4__square input, .wpf4__swatch input, .wpf4__star input')) { return; }
+			if (!input || !input.matches || !self.keys || !input.matches(self.keys)) { return; }
 			var list = input.closest('.wpf4__list, .wpf4__stars');
 			if (!list) { return; }
 			var inputs = Array.prototype.filter.call(list.querySelectorAll('input:not(:disabled)'), function (i) { var l = i.closest('.wpf4__opt'); return !l || (!l.hidden && !l.classList.contains('wpf4__opt--folded')); });

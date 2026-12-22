@@ -115,12 +115,13 @@
 		this.refresh();
 	};
 
-	/** Picks per block from the chips bar (every block kind writes its chips there), and pill visibility. */
+	/** Picks per block from the filter's list of picked values (filter.chipList()), and pill visibility. */
 	Bar.prototype.refresh = function () {
 		if (!this.ok) { return; }
 		var counts = {}, total = 0, self = this;
-		this.root.querySelectorAll('[data-wpf4-chip][data-key]').forEach(function (c) {
-			counts[c.dataset.key] = (counts[c.dataset.key] || 0) + 1;
+		var picks = this.filter.chipList ? this.filter.chipList() : [];
+		picks.forEach(function (c) {
+			counts[c.key] = (counts[c.key] || 0) + 1;
 			total++;
 		});
 		this.blocks().forEach(function (b) {
@@ -273,10 +274,7 @@
 		});
 		var onMq = function () { self.apply(); };
 		if (this.mq.addEventListener) { this.mq.addEventListener('change', onMq); } else if (this.mq.addListener) { this.mq.addListener(onMq); }
-		var chips = this.root.querySelector('[data-wpf4-chips]');
-		if (chips && window.MutationObserver) {
-			new MutationObserver(function () { self.refresh(); }).observe(chips, { childList: true, subtree: true });
-		}
+		// 4.1.4: filter.renderChips() (every change of the picks) refreshes the counts too.
 		document.addEventListener('wpf:results', function (e) {
 			if (!e.detail || String(e.detail.filterId) === String(self.filter.id)) { self.refresh(); }
 		});

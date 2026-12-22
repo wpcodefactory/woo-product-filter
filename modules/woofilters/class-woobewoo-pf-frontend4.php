@@ -35,11 +35,10 @@ class WooBeWoo_PF_Frontend4 {
 	}
 	private static $schema  = null;
 	private static $booted  = false;
-	private static $loopHooked = false;
+
 	private static $assetsDone = false;
 	/** 4.1.1: tokens of the filter roots rendered in this request (root_token()). */
 	private static $rootTokens = array();
-	private static $variationCache = array();
 
 	/* ------------------------------------------------------------------ boot */
 
@@ -69,6 +68,14 @@ class WooBeWoo_PF_Frontend4 {
 			require_once WPF_MODULES_DIR . 'woofilters' . WPF_DS . 'class-woobewoo-pf-engine-migration.php';
 		}
 		WooBeWoo_PF_Engine_Migration::boot();
+
+		// 4.1.4: settings that moved back to Pro: one notice with a free claim, for stores that used them.
+		if ( is_admin() ) {
+			if ( ! class_exists( 'WooBeWoo_PF_Legacy_Claim' ) ) {
+				require_once WPF_MODULES_DIR . 'woofilters' . WPF_DS . 'class-woobewoo-pf-legacy-claim.php';
+			}
+			WooBeWoo_PF_Legacy_Claim::boot();
+		}
 
 		// 4.1.4: FiboSearch on the search results page: its matches are the page's products, as in the Classic engine.
 		if ( ! class_exists( 'WooBeWoo_PF_Fibosearch' ) ) {
@@ -663,6 +670,15 @@ class WooBeWoo_PF_Frontend4 {
 			if ( empty( $block['id'] ) ) {
 				continue;
 			}
+			/**
+			 * 4.1.4: whether a block is drawn. The Brand block is Pro again (as before 4.0): Pro allows it; without Pro
+			 * it is left out and the rest of the filter works.
+			 *
+			 * @since 4.1.4
+			 */
+			if ( ! apply_filters( 'woobewoo_pf_frontend4_block_allowed', 'wpfBrand' !== $block['id'], $block ) ) {
+				continue;
+			}
 			$enabled = self::block_setting( $block, 'f_enable' );
 			if ( ! $enabled ) {
 				continue;
@@ -761,7 +777,16 @@ class WooBeWoo_PF_Frontend4 {
 					break;
 			}
 		}
-		$allowed = array( 'list', 'dropdown', 'chips', 'swatches', 'squares', 'slider', 'toggle', 'range_list' );
+		/**
+		 * 4.1.4: the looks a block may have. Chips, squares, swatches and the toggle are Pro again (as before 4.0):
+		 * Pro adds them here; without Pro such a block falls back to the tick box list (stock, sale, featured too).
+		 *
+		 * @since 4.1.4
+		 * @param string[] $allowed Display types.
+		 * @param array    $block   The block.
+		 * @param string   $kind    Its kind.
+		 */
+		$allowed = (array) apply_filters( 'woobewoo_pf_frontend4_display_types', array( 'list', 'dropdown', 'slider', 'range_list' ), $block, $kind );
 		if ( ! in_array( $d, $allowed, true ) ) {
 			$d = '';
 		}
@@ -776,7 +801,7 @@ class WooBeWoo_PF_Frontend4 {
 				break;
 			case 'sale':
 			case 'featured':
-				$d = 'toggle';
+				$d = in_array( 'toggle', $allowed, true ) ? 'toggle' : 'list';
 				break;
 			case 'stock':
 				$d = in_array( $d, array( 'list', 'dropdown', 'chips', 'toggle' ), true ) ? $d : 'list';
@@ -794,6 +819,10 @@ class WooBeWoo_PF_Frontend4 {
 			default:
 				// A registered block offers its own display types; the first one is its default.
 				$displays = class_exists( 'WooBeWoo_PF_Blocks' ) && ! empty( $block['id'] ) ? WooBeWoo_PF_Blocks::displays( $block['id'] ) : null;
+				if ( $displays ) {
+					$displays = array_values( array_intersect( $displays, $allowed ) );
+					$displays = $displays ? $displays : array( 'list' );
+				}
 				if ( $displays ) {
 					$d = in_array( $d, $displays, true ) ? $d : $displays[0];
 				} elseif ( '' === $d ) {
@@ -998,7 +1027,8 @@ class WooBeWoo_PF_Frontend4 {
 			'term_id'                => (int) $ctx['term_id'],
 			'search'                 => $ctx['search'],
 			'all_products'           => ! empty( $ctx['all_products'] ),
-			'variations_as_products' => (bool) self::setting( $filter['settings'], 'variations_as_products' ),
+			// 4.1.4: "Show each variation as its own product" is Pro again (as before 4.0): Pro answers.
+			'variations_as_products' => (bool) apply_filters( 'woobewoo_pf_engine_variations_as_products', false, $filter['settings'] ),
 			'default_sort'           => self::default_sort( $filter['settings'], $blocks ), // 4.1.0
 			// 4.1.4: out of stock products last under every sort; PRO answers from its Sort by block setting.
 			'stock_first'            => (bool) apply_filters( 'woobewoo_pf_engine_stock_first', false, $filter['settings'], $blocks ),
@@ -1057,17 +1087,14 @@ class WooBeWoo_PF_Frontend4 {
 	 */
 	public static function default_sort( $settings, $blocks = null ) {
 		$blocks = null === $blocks ? self::blocks( $settings ) : $blocks;
-		foreach ( (array) $blocks as $b ) {
-			if ( empty( $b['kind'] ) || 'sort' !== $b['kind'] || empty( $b['block'] ) ) {
-				continue;
-			}
-			if ( ! self::block_setting( $b['block'], 'f_default_sortby' ) ) {
-				continue;
-			}
-			$v = sanitize_key( (string) self::block_setting( $b['block'], 'f_hidden_sortby', 'default' ) );
-			if ( '' !== $v && 'default' !== $v && in_array( $v, WooBeWoo_PF_Query::SORTS, true ) ) {
-				return $v;
-			}
+		/**
+		 * 4.1.4: a Sort by block's starting sort is Pro again (as before 4.0); Pro answers here. '' = none.
+		 *
+		 * @since 4.1.4
+		 */
+		$v = sanitize_key( (string) apply_filters( 'woobewoo_pf_engine_default_sort', '', $settings, $blocks ) );
+		if ( '' !== $v && in_array( $v, WooBeWoo_PF_Query::SORTS, true ) ) {
+			return $v;
 		}
 		return self::setting( $settings, 'sort_by_title' ) ? 'title' : '';
 	}
@@ -1478,153 +1505,29 @@ class WooBeWoo_PF_Frontend4 {
 		if ( ! has_action( 'shutdown', array( 'WooBeWoo_PF_Index', 'storefront_check' ) ) && method_exists( 'WooBeWoo_PF_Index', 'storefront_check' ) ) {
 			add_action( 'shutdown', array( 'WooBeWoo_PF_Index', 'storefront_check' ), 20 );
 		}
-		if ( self::$loopHooked || ! $query->has_filters() ) {
+		if ( ! $query->has_filters() ) {
 			return;
 		}
-		$vap = self::setting( $filter['settings'], 'variations_as_products' );
-		if ( ! $vap ) {
-			return;
-		}
-		self::$loopHooked = true;
-		add_filter( 'woocommerce_product_get_image', array( __CLASS__, 'loopImage' ), 20, 6 );
-		add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'loopPriceHtml' ), 20, 2 );
-		if ( self::setting( $filter['settings'], 'open_matching_variation' ) ) {
-			add_filter( 'woocommerce_loop_product_link', array( __CLASS__, 'loopLink' ), 20, 2 );
-		}
-		if ( self::setting( $filter['settings'], 'sizes_left_badge' ) ) {
-			add_action( 'woocommerce_after_shop_loop_item_title', array( __CLASS__, 'loopBadge' ), 15 );
-		}
+		/**
+		 * 4.1.4: a filtered request starts. "Show each variation as its own product" is Pro again (as before 4.0):
+		 * Pro adds its product loop hooks here (and removes them on woobewoo_pf_frontend4_end_request).
+		 *
+		 * @since 4.1.4
+		 */
+		do_action( 'woobewoo_pf_frontend4_begin_request', $filter, $query, $ctx, $engine );
 	}
 
 	public static function end_request() {
-		if ( self::$loopHooked ) {
-			remove_filter( 'woocommerce_product_get_image', array( __CLASS__, 'loopImage' ), 20 );
-			remove_filter( 'woocommerce_get_price_html', array( __CLASS__, 'loopPriceHtml' ), 20 );
-			remove_filter( 'woocommerce_loop_product_link', array( __CLASS__, 'loopLink' ), 20 );
-			remove_action( 'woocommerce_after_shop_loop_item_title', array( __CLASS__, 'loopBadge' ), 15 );
-			self::$loopHooked = false;
-		}
+		do_action( 'woobewoo_pf_frontend4_end_request' );
 	}
 
 	/**
-	 * The matching variation (WC object + index row) for a product in the loop, cached per request.
+	 * 4.1.4: the request being drawn (filter, settings, query, ctx, engine), or null. For add-ons' loop hooks.
+	 *
+	 * @since 4.1.4
 	 */
-	public static function matching_variation( $product ) {
-		if ( ! self::$current || ! $product instanceof WC_Product || ! $product->is_type( 'variable' ) ) {
-			return null;
-		}
-		$pid = $product->get_id();
-		if ( array_key_exists( $pid, self::$variationCache ) ) {
-			return self::$variationCache[ $pid ];
-		}
-		$row = self::$current['engine']->matching_variation( $pid );
-		$out = null;
-		if ( $row && ! empty( $row['variation_id'] ) ) {
-			$v = wc_get_product( $row['variation_id'] );
-			if ( $v ) {
-				$out = array(
-					'row'    => $row,
-					'object' => $v,
-				);
-			}
-		}
-		self::$variationCache[ $pid ] = $out;
-		return $out;
-	}
-
-	public static function loopImage( $image, $product, $size = 'woocommerce_thumbnail', $attr = array(), $placeholder = true, $orig = '' ) {
-		if ( ! in_the_loop() && ! wp_doing_ajax() ) {
-			return $image;
-		}
-		$m = self::matching_variation( $product );
-		if ( $m && $m['object']->get_image_id() ) {
-			return $m['object']->get_image( $size, $attr, $placeholder );
-		}
-		return $image;
-	}
-
-	public static function loopPriceHtml( $html, $product ) {
-		if ( ! in_the_loop() && ! wp_doing_ajax() ) {
-			return $html;
-		}
-		$m = self::matching_variation( $product );
-		if ( $m ) {
-			remove_filter( 'woocommerce_get_price_html', array( __CLASS__, 'loopPriceHtml' ), 20 );
-			$html = $m['object']->get_price_html();
-			add_filter( 'woocommerce_get_price_html', array( __CLASS__, 'loopPriceHtml' ), 20, 2 );
-		}
-		return $html;
-	}
-
-	public static function loopLink( $link, $product ) {
-		$m = self::matching_variation( $product );
-		if ( $m ) {
-			$args = array();
-			foreach ( $m['object']->get_attributes() as $tax => $slug ) {
-				if ( '' !== $slug ) {
-					$args[ 'attribute_' . $tax ] = $slug;
-				}
-			}
-			if ( $args ) {
-				$link = add_query_arg( array_map( 'rawurlencode', $args ), $link );
-			}
-		}
-		return $link;
-	}
-
-	/**
-	 * "Only 2 left in 42" / "In stock in 42" on the result card, from the index.
-	 */
-	public static function loopBadge() {
-		global $product;
-		if ( ! self::$current || ! $product instanceof WC_Product ) {
-			return;
-		}
-		$m = self::matching_variation( $product );
-		if ( ! $m ) {
-			return;
-		}
-		$row       = $m['row'];
-		$threshold = (int) self::setting( self::$current['settings'], 'sizes_left_threshold' );
-		$label     = self::picked_attribute_label( $m['object'] );
-		if ( 'outofstock' === $row['stock_status'] ) {
-			/* translators: %s: variation label (for example "size 42") */
-			$text = $label ? sprintf( __( 'Sold out in %s', 'woo-product-filter' ), $label ) : __( 'Sold out', 'woo-product-filter' );
-			$tone = 'critical';
-		} elseif ( null !== $row['stock_qty'] && $row['stock_qty'] <= $threshold && 'instock' === $row['stock_status'] ) {
-			/* translators: 1: number of items left in stock, 2: variation label; and %d: number of items left in stock */
-			$text = $label ? sprintf( _n( 'Only %1$d left in %2$s', 'Only %1$d left in %2$s', (int) $row['stock_qty'], 'woo-product-filter' ), (int) $row['stock_qty'], $label ) : sprintf( _n( 'Only %d left', 'Only %d left', (int) $row['stock_qty'], 'woo-product-filter' ), (int) $row['stock_qty'] );
-			$tone = 'partial';
-		} else {
-			/* translators: %s: variation label (for example "size 42") */
-			$text = $label ? sprintf( __( 'In stock in %s', 'woo-product-filter' ), $label ) : __( 'In stock', 'woo-product-filter' );
-			$tone = 'passed';
-		}
-		echo '<span class="wpf4-badge wpf4-badge--' . esc_attr( $tone ) . '">' . esc_html( $text ) . '</span>';
-	}
-
-	/**
-	 * "42" or "42, Red": the picked attribute values the variation matches.
-	 */
-	private static function picked_attribute_label( $variation ) {
-		if ( ! self::$current ) {
-			return '';
-		}
-		$parts = array();
-		foreach ( $variation->get_attributes() as $tax => $slug ) {
-			if ( '' === $slug || 0 !== strpos( $tax, 'pa_' ) ) {
-				continue;
-			}
-			$key = WooBeWoo_PF_Query::key_for_taxonomy( $tax );
-			if ( empty( self::$current['query']->terms[ $key ] ) ) {
-				continue;
-			}
-			$term = get_term_by( 'slug', $slug, $tax );
-			if ( $term && ! is_wp_error( $term ) ) {
-				$parts[] = $term->name;
-			}
-		}
-		return implode( ', ', $parts );
+	public static function current() {
+		return self::$current;
 	}
 
 	public static function hasVariationStockIndex( $has ) {
@@ -2185,28 +2088,6 @@ class WooBeWoo_PF_Frontend4 {
 		self::$rootTokens = array();
 	}
 
-	/**
-	 * 4.1.4 (Zendesk 40291): a phone drawer with its own phone width keeps its form hidden on phones until the script
-	 * has moved it into the drawer (filter.css covers the default 768 px), so the filter does not draw open and jump
-	 * away on load. Numbers only reach the rule (absint), and the selector holds the filter's numeric id.
-	 */
-	protected static function drawer_breakpoint_css() {
-		$css = '';
-		foreach ( self::filters() as $f ) {
-			if ( ! self::is_engine4( $f['id'], $f['settings'] ) || ! self::setting( $f['settings'], 'mobile_drawer' ) || self::setting( $f['settings'], 'mobile_drawer_always' ) ) {
-				continue;
-			}
-			$bp = absint( self::setting( $f['settings'], 'mobile_breakpoint' ) );
-			if ( $bp < 2 || 768 === $bp ) {
-				continue;
-			}
-			$css .= '@media (max-width: ' . ( $bp - 1 ) . 'px){.wpf4--drawer[data-filter="' . absint( $f['id'] ) . '"]:not(.wpf4--drawer-moved) > .wpf4__form{display:none}}';
-		}
-		if ( '' !== $css ) {
-			wp_add_inline_style( 'woobewoo-pf-frontend-4', $css );
-		}
-	}
-
 	public static function enqueue( $filter ) {
 		if ( self::$assetsDone ) {
 			return;
@@ -2215,9 +2096,9 @@ class WooBeWoo_PF_Frontend4 {
 		$path = WPF_MODULES_PATH . 'woofilters/';
 		$ver  = defined( 'WPF_VERSION' ) ? WPF_VERSION : self::VERSION;
 		wp_enqueue_style( 'woobewoo-pf-frontend-4', $path . 'css/frontend-4/filter.css', array(), $ver );
-		self::drawer_breakpoint_css();
 		$deps = array();
-		foreach ( array( 'slider', 'swatches', 'drawer', 'finder', 'bar' ) as $m ) {
+		// 4.1.4: the drawer and the finder scripts are Pro again (woobewoo_pf_frontend4_enqueue).
+		foreach ( array( 'slider', 'swatches', 'bar' ) as $m ) {
 			wp_enqueue_script( 'woobewoo-pf-frontend-4-' . $m, $path . 'js/frontend-4/' . $m . '.js', array(), $ver, true );
 			$deps[] = 'woobewoo-pf-frontend-4-' . $m;
 		}
@@ -2484,7 +2365,7 @@ class WooBeWoo_PF_Frontend4 {
 
 		// 6. Dialog (drawer and finder) labelled, focus trap markers present.
 		$dialogs = $xp->query( '//*[@role="dialog"]' );
-		$dialogOk = $dialogs->length > 0;
+		$dialogOk = true; // 4.1.4: no dialog (the drawer and the finder are Pro) is not a failure.
 		foreach ( $dialogs as $d ) {
 			if ( ! $d->hasAttribute( 'aria-modal' ) || ! ( $d->hasAttribute( 'aria-label' ) || $d->hasAttribute( 'aria-labelledby' ) ) ) {
 				$dialogOk = false;

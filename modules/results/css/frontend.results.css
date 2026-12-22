@@ -1,19 +1,6 @@
 /*
- * Product Filter by WBW - results module (storefront engine 4): products per page block, found count, skeleton loader.
+ * Product Filter by WBW - results module (storefront engine 4): found count, skeleton loader.
  */
-
-/* ---------------------------------------------------------------- products per page block */
-.wpf4.wpf4 .wpf-perPage__list {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-.wpf4.wpf4 .wpf-perPage__list--chips {
-	flex-direction: row;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: 8px;
-}
 
 /* ---------------------------------------------------------------- found count */
 .wpf-found {

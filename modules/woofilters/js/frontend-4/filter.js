@@ -1,7 +1,9 @@
 /*
  * Product Filter by WBW - storefront engine 4: the filter.
  * Vanilla JS: collects controls, builds canonical params, fetches JSON, replaces the product loop, updates counts,
- * chips, URL (pushState / popstate without reload), live region, focus, pagination modes, remembered filters.
+ * URL (pushState / popstate without reload), live region, focus, pagination modes, remembered filters.
+ * 4.1.4: scripts loaded after this one extend W.Filter.prototype (wrap a method, or set foldLists, rowsOnly,
+ * keepOrder, notGrid, phoneLayout) and set up each filter on wpf:ready.
  * Events on document: wpf:ready, wpf:change, wpf:request, wpf:results, wpf:error (payloads: docs/JS-EVENTS.md).
  * 4.1.4 public API: WPF4.get(id), WPF4.filters, filter.collect(), filter.set(), filter.clearAll(), filter.request().
  */
@@ -138,7 +140,6 @@
 		this.form = root.querySelector('[data-wpf4-form]');
 		if (!this.form) { return; }
 		this.live = root.querySelector('[data-wpf4-live]');
-		this.chips = root.querySelector('[data-wpf4-chips]');
 		this.clearBtns = root.querySelectorAll('[data-wpf4-clear]');
 		this.sliders = [];
 		this.page = parseInt(this.params.wpf_page, 10) || 1;
@@ -158,7 +159,6 @@
 		this.setupAddon();
 		this.fixLayout();
 		this.bindForm();
-		this.bindChips();
 		this.bindFolds();
 		this.bindSearchLists();
 		this.bindStars();
@@ -169,7 +169,6 @@
 		if (W.Bar) { this.bar = new W.Bar(this); }
 		if (W.Finder) { this.finder = new W.Finder(this); }
 		this.setupShowMore();
-		this.setupTree();
 		this.syncStars();
 		this.renderChips();
 		this.bindRememberDesk();
@@ -305,10 +304,13 @@
 	 * header, footer or the filter itself (a menu item with class "products" must not be taken for the loop).
 	 */
 	Filter.prototype.isGrid = function (el) {
-		if (!el || this.root.contains(el) || el.closest('[data-wpf4], .wpf4-drawer, .wpf4-finder, nav, header, footer, .menu, .site-header, .site-footer')) { return false; }
+		if (!el || this.root.contains(el) || el.closest(this.notGrid)) { return false; }
 		if (el.matches(GRID_MATCH)) { return true; }
 		try { return !!el.querySelector(GRID_ITEMS); } catch (e) { return el.children.length > 0; }
 	};
+
+	/** 4.1.4: what is never the product grid, nor inside it (a selector; scripts loaded later may add their own boxes). */
+	Filter.prototype.notGrid = '[data-wpf4], nav, header, footer, .menu, .site-header, .site-footer';
 
 	Filter.prototype.findContainer = function () {
 		var self = this;
@@ -465,11 +467,11 @@
 	/** "Move picked choices to the top": picked options first in each list, in their original order among themselves. */
 	Filter.prototype.liftChecked = function () {
 		if (!this.config.checkedTop) { return; }
+		var keep = this.keepOrder;
 		this.root.querySelectorAll('[data-wpf4-block]').forEach(function (block) {
-			var lists = block.querySelectorAll('.wpf4__list, .wpf4__options--chips, .wpf4__options--squares, .wpf4__options--swatches');
-			lists.forEach(function (list) {
-				// A folding tree keeps its order: a lifted parent would leave its children behind (4.1.0).
-				if (list.querySelector('.wpf4__twist')) { return; }
+			block.querySelectorAll('.wpf4__list').forEach(function (list) {
+				// A list holding a keepOrder element keeps its order (4.1.4, see keepOrder).
+				if (keep && list.querySelector(keep)) { return; }
 				var opts = [].slice.call(list.children).filter(function (el) { return el.classList && el.classList.contains('wpf4__opt'); });
 				var checked = opts.filter(function (el) { return el.classList.contains('is-checked') && !el.classList.contains('wpf4__opt--child'); });
 				if (!checked.length) { return; }
@@ -477,6 +479,16 @@
 			});
 		});
 	};
+
+	/**
+	 * 4.1.4 extension points for scripts loaded after this one (set on W.Filter.prototype before the filters start):
+	 * foldLists: the option lists "Show more after N rows" folds (a selector);
+	 * rowsOnly: lists inside a match keep the row rule, never "the N most popular first" (a selector, '' for none);
+	 * keepOrder: a list holding a match is never reordered by "Move picked choices to the top" (a selector, '' for none).
+	 */
+	Filter.prototype.foldLists = '.wpf4__options--list .wpf4__list';
+	Filter.prototype.rowsOnly = '';
+	Filter.prototype.keepOrder = '';
 
 	/* ---------------------------------------------------------------- collecting values */
 
@@ -549,7 +561,7 @@
 	};
 
 	/**
-	 * Set the controls from canonical params (popstate, chips, remembered filters, finder).
+	 * Set the controls from canonical params (popstate, remembered filters, the public API, other scripts).
 	 */
 	Filter.prototype.applyParams = function (params) {
 		params = params || {};
@@ -572,7 +584,6 @@
 				var on = c.value === '' ? !values.length : values.indexOf(c.value) >= 0;
 				if (c.checked !== on) {
 					c.checked = on;
-					if (c.getAttribute('role') === 'switch') { c.setAttribute('aria-checked', on ? 'true' : 'false'); }
 					var label = c.closest('.wpf4__opt');
 					if (label) { label.classList.toggle('is-checked', on); }
 				}
@@ -662,7 +673,6 @@
 		this.form.addEventListener('change', function (e) {
 			var c = e.target;
 			if (!c || !c.matches || !c.matches('[data-wpf4-control]')) { return; }
-			if (c.getAttribute('role') === 'switch') { c.setAttribute('aria-checked', c.checked ? 'true' : 'false'); }
 			self.page = 1;
 			self.lastChanged = c;
 			self.mirror(c);
@@ -699,21 +709,7 @@
 		this.clearBtns.forEach(function (b) { b.addEventListener('click', function () { self.lastChanged = b; self.clearAll(); }); });
 	};
 
-	Filter.prototype.bindChips = function () {
-		var self = this;
-		this.root.addEventListener('click', function (e) {
-			var chip = e.target.closest('[data-wpf4-chip]');
-			if (!chip || !self.root.contains(chip)) { return; }
-			self.removeValue(chip.dataset.key, chip.dataset.value);
-			var next = chip.nextElementSibling || chip.previousElementSibling;
-			self.lastChanged = next && next.matches('[data-wpf4-chip]') ? next : self.form.querySelector('[data-wpf4-control]');
-			chip.remove();
-			self.page = 1;
-			self.renderChips();
-			self.request('chip');
-		});
-	};
-
+	/** Unpick one value (key without "wpf_"): a slider goes back to its full range. Public for other scripts. */
 	Filter.prototype.removeValue = function (key, value) {
 		var name = 'wpf_' + key;
 		var slider = this.sliderFor(key);
@@ -723,7 +719,6 @@
 			if (c.type === 'checkbox' || c.type === 'radio') {
 				if (c.value === value || c.type === 'radio') {
 					c.checked = c.value === '' && c.type === 'radio';
-					if (c.getAttribute('role') === 'switch') { c.setAttribute('aria-checked', 'false'); }
 					var label = c.closest('.wpf4__opt');
 					if (label) { label.classList.toggle('is-checked', c.checked); }
 				}
@@ -740,17 +735,9 @@
 		this.root.querySelectorAll('[data-wpf4-fold]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				var open = btn.getAttribute('aria-expanded') === 'true';
-				var block = btn.closest('.wpf4__block');
-				self.setFold(block, btn, open);
-				// Folded, one open at a time (phones): opening a block folds the others.
-				if (!open && self.accordion) {
-					self.root.querySelectorAll('[data-wpf4-block]').forEach(function (other) {
-						var ob = other.querySelector('[data-wpf4-fold]');
-						if (other !== block && ob) { self.setFold(other, ob, true); }
-					});
-				}
+				self.setFold(btn.closest('.wpf4__block'), btn, open);
 			});
-			// 4.1.4: the block title folds too, as in 3.x (desktop and phone drawer); the button stays the keyboard way.
+			// 4.1.4: the block title folds too, as in 3.x; the button stays the keyboard way.
 			var legend = btn.closest('.wpf4__legend');
 			if (legend) { legend.classList.add('wpf4__legend--fold'); }
 		});
@@ -788,10 +775,11 @@
 
 	Filter.prototype.setupMobileOverrides = function () {
 		var self = this;
+		// The phone breakpoint (config.drawer.breakpoint, the filter's "phone width" setting), 768 by default.
 		var bp = (this.config.drawer && parseInt(this.config.drawer.breakpoint, 10)) || 768;
 		this.mq = window.matchMedia('(max-width: ' + (bp - 1) + 'px)');
 		var apply = function () {
-			var phone = self.mq.matches || !!(self.config.drawer && self.config.drawer.always);
+			var phone = !!self.phoneLayout();
 			self.root.classList.toggle('wpf4--phone', phone);
 			self.syncMobileOptions();
 			self.phoneBlocks(phone);
@@ -800,32 +788,24 @@
 		apply();
 	};
 
+	/** 4.1.4: the phone layout is on (a screen under the phone breakpoint). Other scripts may wrap it. */
+	Filter.prototype.phoneLayout = function () {
+		return this.mq.matches;
+	};
+
 	/**
-	 * Phone layout of the blocks: per block "Open this block on phones" (data-phone-title closed / no) and, with
-	 * "Different look on phones" on, "Blocks on phones: Folded, one open at a time" (accordion). Desktop states come back
-	 * when the screen grows again.
+	 * Phone layout of the blocks: per block "Open this block on phones" (data-phone-title closed / no). Desktop states
+	 * come back when the screen grows again.
 	 */
 	Filter.prototype.phoneBlocks = function (phone) {
 		var self = this;
-		var acc = phone && this.config.mobileOverrides && this.config.mobileOverrides.enabled && this.config.mobileOverrides.layout === 'accordion';
-		this.accordion = !!acc;
-		var opened = false;
 		this.root.querySelectorAll('[data-wpf4-block]').forEach(function (block) {
 			var btn = block.querySelector('[data-wpf4-fold]');
 			var legend = block.querySelector('.wpf4__legend');
 			if (block.dataset.deskCollapsed === undefined) { block.dataset.deskCollapsed = block.classList.contains('is-collapsed') ? '1' : '0'; }
 			if (legend && block.dataset.phoneTitle === 'no') { legend.classList.toggle('wpf4__sr', phone || legend.dataset.deskSr === '1'); }
 			if (!btn) { return; }
-			var closed;
-			if (!phone) {
-				closed = block.dataset.deskCollapsed === '1';
-			} else if (acc) {
-				closed = opened || block.dataset.phoneTitle === 'closed';
-				if (!closed) { opened = true; }
-			} else {
-				closed = block.dataset.phoneTitle === 'closed';
-			}
-			self.setFold(block, btn, closed);
+			self.setFold(block, btn, phone ? block.dataset.phoneTitle === 'closed' : block.dataset.deskCollapsed === '1');
 		});
 	};
 
@@ -871,7 +851,7 @@
 		if (to) { this.copyValues(from, to); }
 	};
 
-	/* ---------------------------------------------------------------- chips */
+	/* ---------------------------------------------------------------- picked values */
 
 	Filter.prototype.chipList = function () {
 		var out = [];
@@ -918,24 +898,16 @@
 		return W.t('from', f(parts[0]));
 	};
 
+	/**
+	 * The picks changed (public, other scripts call it after they change values): the Clear button in the head shows
+	 * while something is picked, the labels are kept for the remembered filters, the pick counts follow. 4.1.4: no
+	 * markup of its own; scripts that show the picks somewhere wrap it.
+	 */
 	Filter.prototype.renderChips = function () {
 		var list = this.chipList();
-		var self = this;
-		if (this.chips && this.config.showChips !== false) {
-			var html = list.map(function (c) {
-				return '<button type="button" class="wpf4__chip" data-wpf4-chip data-key="' + W.esc(c.key) + '" data-value="' + W.esc(c.value) + '">' + W.esc(c.label) + ' <span aria-hidden="true">×</span><span class="wpf4__sr">' + W.esc(W.t('remove')) + '</span></button>';
-			}).join('');
-			// Same chips: keep the buttons. Re-rendering on the "change" that a blur fires (a typed search box losing
-			// focus to a chip) would remove the chip under the pointer between mousedown and click, so the click was lost.
-			if (html !== this.chipsHtml) {
-				this.chips.innerHTML = html;
-				this.chipsHtml = html;
-			}
-			this.chips.hidden = !list.length;
-		}
 		this.clearBtns.forEach(function (b) { if (b.closest('.wpf4__head')) { b.hidden = !list.length; } });
 		this.lastLabels = list.map(function (c) { return c.label; });
-		if (this.drawer && this.drawer.ok) { this.drawer.updateCount(); }
+		if (this.bar && this.bar.ok) { this.bar.refresh(); }
 	};
 
 	/* ---------------------------------------------------------------- requests */
@@ -1181,7 +1153,7 @@
 					var n = f.counts[input.value] !== undefined ? f.counts[input.value] : 0;
 					if (block.dataset.kind === 'sale' || block.dataset.kind === 'featured') { n = f.counts['1'] || 0; }
 					input.dataset.count = n;
-					var label = input.closest('.wpf4__opt, .wpf4__toggle');
+					var label = input.closest('.wpf4__opt');
 					if (label) {
 						var cnt = label.querySelector('.wpf4__count');
 						if (cnt) { cnt.textContent = W.formatCount(n); }
@@ -1264,16 +1236,13 @@
 		var self = this;
 		this.folds = [];
 		this.root.querySelectorAll('[data-wpf4-block][data-show-more]').forEach(function (block) {
-			block.querySelectorAll('.wpf4__options--chips .wpf4__list, .wpf4__options--squares .wpf4__list, .wpf4__options--swatches .wpf4__list, .wpf4__options--list .wpf4__list').forEach(function (list) {
+			block.querySelectorAll(self.foldLists).forEach(function (list) {
 				if (!list.closest('.wpf4__dd')) { self.folds.push(new Fold(self, block, list)); }
 			});
 		});
 		if (!this.folds.length) { return; }
 		var t;
 		window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { self.refold(); }, 150); });
-		document.addEventListener('wpf:drawer', function (e) {
-			if (e.detail && e.detail.open && e.detail.filterId === self.id) { requestAnimationFrame(function () { self.refold(); }); }
-		});
 		this.root.addEventListener('input', function (e) {
 			if (e.target && e.target.matches && e.target.matches('[data-wpf4-list-search]')) { self.refold(); }
 		});
@@ -1286,51 +1255,9 @@
 		(this.folds || []).forEach(function (f) { f.update(); });
 	};
 
-	/* ---------------------------------------------------------------- category tree: fold / unfold a parent's children (4.1.0) */
-
-	/**
-	 * A parent row in a tree carries a fold toggle (.wpf4__twist, drawn by PHP with its first state). Its direct children
-	 * follow the toggle; deeper rows follow their own parent's state. Closed rows leave the flow and the tab order.
-	 */
-	Filter.prototype.setupTree = function () {
-		var self = this;
-		function depthOf(el) { return parseInt(el.dataset.depth, 10) || 0; }
-		function toggle(fold) {
-			var opt = fold.closest('.wpf4__opt');
-			if (!opt || !opt.parentNode) { return; }
-			var depth = depthOf(opt);
-			var open = fold.getAttribute('aria-expanded') !== 'true';
-			var inp = opt.querySelector('input');
-			fold.setAttribute('aria-expanded', open ? 'true' : 'false');
-			fold.setAttribute('aria-label', W.t(open ? 'hideSub' : 'showSub', (inp && inp.dataset.label) || opt.textContent.trim()));
-			var el = opt.nextElementSibling, closed = {};
-			while (el && el.classList && el.classList.contains('wpf4__opt') && depthOf(el) > depth) {
-				var d = depthOf(el), hide = !open;
-				for (var k = depth + 1; k < d && !hide; k++) { if (closed[k]) { hide = true; } }
-				el.classList.toggle('wpf4__opt--closed', hide);
-				var f = el.querySelector('.wpf4__twist');
-				closed[d] = f ? f.getAttribute('aria-expanded') !== 'true' : false;
-				el = el.nextElementSibling;
-			}
-			self.refold();
-		}
-		this.root.addEventListener('click', function (e) {
-			var fold = e.target.closest && e.target.closest('.wpf4__twist');
-			if (!fold || !self.root.contains(fold)) { return; }
-			e.preventDefault();
-			e.stopPropagation();
-			toggle(fold);
-		});
-		this.root.addEventListener('keydown', function (e) {
-			if (!e.target.matches || !e.target.matches('.wpf4__twist') || (e.key !== 'Enter' && e.key !== ' ')) { return; }
-			e.preventDefault();
-			toggle(e.target);
-		});
-	};
-
 	/**
 	 * One value list folded after N rendered rows. The rows are measured from the real positions of the values, so
-	 * any chip, square, swatch or list row height works. Folded values leave the flow and the tab order; picked
+	 * any row height works. Folded values leave the flow and the tab order; picked
 	 * values that would fall behind the fold are pulled to the front. The pill keeps focus when it toggles.
 	 */
 	function Fold(filter, block, list) {
@@ -1343,7 +1270,7 @@
 		this.items = Array.prototype.filter.call(list.children, function (c) { return c.classList.contains('wpf4__opt'); });
 		// 4.0.0 "top N": the N values with the most products show first, the rest fold. The ranking is taken once,
 		// from the counts the page was drawn with, so the shown values do not jump around while the shopper picks.
-		// Lists with child values (a category tree) and swatches keep the row rule.
+		// Lists with child values (a category tree) keep their order; lists inside filter.rowsOnly keep the row rule.
 		this.top = parseInt(block.dataset.showMoreTop, 10) || 0;
 		var tree = this.items.some(function (i) { return i.classList.contains('wpf4__opt--child'); });
 		// Sizes and numbers (S, M, XL, 38, 42) read in order, so a popularity pick would leave gaps: rows for them.
@@ -1352,7 +1279,7 @@
 			var inp = i.querySelector('input');
 			return sizeLike.test(((inp && inp.dataset.label) || i.textContent || '').trim());
 		});
-		if (this.top && (ordered || block.dataset.display === 'swatches' || list.closest('.wpf4__options--swatches'))) { this.top = 0; }
+		if (this.top && (ordered || (filter.rowsOnly && list.closest(filter.rowsOnly)))) { this.top = 0; }
 		if (this.top && tree) {
 			// A category tree keeps its order: the first N values show, the rest fold.
 			this.topSet = this.items.slice(0, this.top);
@@ -1609,7 +1536,7 @@
 	Filter.prototype.rememberKey = function () { return 'wpf4:last:' + this.id; };
 
 	/**
-	 * Desktop "You filtered by … last time. Use it again?" (the phone drawer shows the same in the sheet).
+	 * Desktop "You filtered by … last time. Use it again?"
 	 */
 	Filter.prototype.bindRememberDesk = function () {
 		var btn = this.root.querySelector('[data-wpf4-remember-desk]');

@@ -68,7 +68,6 @@
 					if (c.checked !== want) {
 						if (c.checked && c.value !== '') { changed = true; }
 						c.checked = want;
-						if (c.getAttribute('role') === 'switch') { c.setAttribute('aria-checked', want ? 'true' : 'false'); }
 						var label = c.closest('.wpf4__opt');
 						if (label) { label.classList.toggle('is-checked', want); }
 					}
@@ -182,6 +181,7 @@
 	}
 
 	document.addEventListener('wpf:ready', function (e) {
+		patchFinder(); // 4.1.4: a finder script loaded after this file is there by now
 		if (e.detail && e.detail.filter) { C.evaluate(e.detail.filter); }
 	});
 	// A change: a cleared parent empties and hides its children before the request collects the controls.
@@ -205,7 +205,13 @@
 
 	/* ---------------------------------------------------------------- finder: a dependent step waits for its parent */
 
-	if (W.Finder && W.Finder.prototype) {
+	/**
+	 * 4.1.4: the finder script (W.Finder) may load before or after this file: patched once, as soon as it is there
+	 * (now, on wpf:ready, or on DOMContentLoaded). Its render() runs only when a shopper opens the finder.
+	 */
+	function patchFinder() {
+		if (!W.Finder || !W.Finder.prototype || W.Finder.prototype.wpf4CondPatched) { return; }
+		W.Finder.prototype.wpf4CondPatched = true;
 		var skipped = function (finder, step) {
 			if (!step) { return false; }
 			var r = C.rules(finder.filter)[step.key];
@@ -246,6 +252,8 @@
 			return out;
 		};
 	}
+	patchFinder();
+	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', patchFinder); }
 
 	W.conditions = C;
 	if (!window.wpf4 || window.wpf4.constructor !== Object) { window.wpf4 = {}; }

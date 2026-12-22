@@ -297,8 +297,8 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		// Discourages search engines from indexing.
 		add_action( 'wp_robots', array( $this, 'discourage_search_engines_from_indexing' ), 20 );
 
-		// 4.0.0: look presets (Clean, Chips, Swatches, Compact), accent colour and per block chip style.
-		WooBeWoo_PF_Dispatcher::addFilter( 'controlFilterSettings', array( $this, 'wbwBlockStyleAttributes' ) );
+		// 4.0.0: look presets (Clean, Compact) and accent colour. 4.1.4: the Chips and Swatches looks, a block's own
+		// chip style and the phone drawer are Pro again (as before 4.0): Pro adds their classes and files.
 		WooBeWoo_PF_Dispatcher::addFilter( 'addHtmlBeforeFilter', array( $this, 'wbwWrapperClasses' ), 10, 3 );
 		WooBeWoo_PF_Dispatcher::addFilter( 'woobewoo_pf_add_custom_css', array( $this, 'wbwAccentCss' ), 10, 3 );
 		// 4.0.0: plain words gettext map lives in modules/woofilters/plain-labels.php (applied by the templates module).
@@ -330,19 +330,6 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 	}
 
 	/**
-	 * Per block chip / swatch style: `f_wbw_style` -> data attribute on the block wrapper.
-	 *
-	 * @since 4.0.0
-	 */
-	public function wbwBlockStyleAttributes( $filter ) {
-		$style = empty( $filter['settings']['f_wbw_style'] ) ? '' : sanitize_key( $filter['settings']['f_wbw_style'] );
-		if ( in_array( $style, array( 'chips', 'swatches' ), true ) ) {
-			$filter['blockAttributes'] = ( empty( $filter['blockAttributes'] ) ? '' : $filter['blockAttributes'] . ' ' ) . 'data-wbw-style="' . esc_attr( $style ) . '"';
-		}
-		return $filter;
-	}
-
-	/**
 	 * Look preset class and accent custom properties on the main wrapper.
 	 *
 	 * @since 4.0.0
@@ -351,11 +338,8 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		$style  = empty( $settings['wbw_style'] ) ? '' : sanitize_key( $settings['wbw_style'] );
 		$accent = empty( $settings['wbw_accent'] ) ? '' : sanitize_hex_color( $settings['wbw_accent'] );
 		$extra  = '';
-		if ( in_array( $style, array( 'clean', 'chips', 'swatches', 'compact' ), true ) ) {
+		if ( in_array( $style, array( 'clean', 'compact' ), true ) ) {
 			$extra .= ' wpfStyle-' . $style;
-		}
-		if ( ! empty( $settings['mobile_drawer'] ) ) {
-			$extra .= ' wpfHasMobileDrawer';
 		}
 		if ( $extra ) {
 			$html = preg_replace( '/class="wpfMainWrapper"/', 'class="wpfMainWrapper' . esc_attr( $extra ) . '"', $html, 1 );
@@ -3490,11 +3474,9 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 	/**
 	 * renderSelectedFilters: the `[wpf-selected-filters]` shortcode.
 	 *
-	 * 4.0.0: for a 4.0 engine filter (Free and Pro) it prints a second chips bar anywhere on the page
-	 * (`.wpf4__chips[data-wpf4-chips-external]`), which frontend-4/chips-external.js fills with the
-	 * picked values of that filter and keeps in step with the filter's own bar; a click on a chip
-	 * removes the value. With no id, the filter active on this page is used. Classic engine filters
-	 * keep the 3.x behaviour (the Pro view renders the bar).
+	 * 4.1.4: Pro only again, as in 3.x. For a 4.0 engine filter Pro prints the bar
+	 * (woobewoo_pf_frontend4_selected_filters); Classic engine filters keep the 3.x behaviour
+	 * (the Pro view renders the bar). Without Pro the shortcode prints nothing.
 	 *
 	 * @version 4.0.0
 	 */
@@ -3508,16 +3490,12 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 			$filter = $p['id'] ? WooBeWoo_PF_Frontend4::filter( $p['id'] ) : WooBeWoo_PF_Frontend4::active_filter();
 			// 4.1.0: a filter switched off from the list prints no chips bar either (is_off), even when the shortcode names it.
 			if ( is_array( $filter ) && ! empty( $filter['id'] ) && WooBeWoo_PF_Frontend4::is_engine4( (int) $filter['id'], $filter['settings'] ) && ! WooBeWoo_PF_Frontend4::is_off( $filter['settings'] ) ) {
-				// The filter's own assets (filter.js registers the chips API) plus the external bar script.
-				WooBeWoo_PF_Frontend4::enqueue( $filter );
-				wp_enqueue_script(
-					'woobewoo-pf-frontend-4-chips-external',
-					WPF_MODULES_PATH . 'woofilters/js/frontend-4/chips-external.js',
-					array( 'woobewoo-pf-frontend-4' ),
-					defined( 'WPF_VERSION' ) ? WPF_VERSION : '4.0.0',
-					true
-				);
-				$html = '<div class="wpf4 wpf4--chips-external"><div class="wpf4__chips" role="group" aria-label="' . esc_attr__( 'Picked', 'woo-product-filter' ) . '" data-wpf4-chips-external data-filter="' . esc_attr( (int) $filter['id'] ) . '" hidden></div></div>';
+				/**
+				 * 4.1.4: the picked values bar of a 4.0 filter anywhere on the page is Pro again (as in 3.x): Pro draws it.
+				 *
+				 * @since 4.1.4
+				 */
+				$html = (string) apply_filters( 'woobewoo_pf_frontend4_selected_filters', '', $filter, $p );
 				return WooBeWoo_PF_Html::withoutShortcodeBrackets( apply_filters( 'woobewoo_pf_render_selected_filters', $html, $p ) );
 			}
 		}

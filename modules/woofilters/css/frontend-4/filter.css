@@ -82,9 +82,7 @@
 	outline-offset: 3px;
 	box-shadow: none;
 }
-.wpf4 .wpf4__sr,
-.wpf4-drawer .wpf4__sr,
-.wpf4-finder .wpf4__sr {
+.wpf4 .wpf4__sr {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -97,11 +95,7 @@
 }
 /* 4.0.1: !important so no display rule (chips, tabs, swatches) can show an element the script hid. */
 .wpf4 [hidden],
-.wpf4-loadMore[hidden],
-.wpf4-drawer[hidden],
-.wpf4-finder[hidden],
-.wpf4-scrim[hidden],
-.wpf4.wpf4 .wpf4-drawerBtn[hidden] {
+.wpf4-loadMore[hidden] {
 	display: none !important;
 }
 /* 4.1.2: a block with too few choices stays hidden even if another script clears its hidden attribute. */
@@ -143,47 +137,6 @@
 .wpf4.wpf4 .wpf4__clear:hover {
 	background: var(--wpf4-chip-hover);
 	color: var(--wpf4-ink);
-}
-.wpf4.wpf4 .wpf4__chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-.wpf4.wpf4 .wpf4__chip {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 34px;
-	padding: 0 12px;
-	background: var(--wpf4-ink);
-	color: var(--wpf4-card);
-	font-size: 13px;
-	font-weight: 700;
-	line-height: 1;
-}
-.wpf4.wpf4 .wpf4__chip:hover {
-	background: #2F3139;
-	color: var(--wpf4-card);
-}
-.wpf4.wpf4 .wpf4__finderBtn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-	min-height: 46px;
-	padding: 0 20px;
-	background: var(--wpf4-tint);
-	color: var(--wpf4-ink);
-	font-size: 15px;
-	font-weight: 700;
-}
-.wpf4.wpf4 .wpf4__finderBtn:hover {
-	background: var(--wpf4-accent);
-	color: var(--wpf4-on-accent);
-}
-.wpf4.wpf4 .wpf4__finderBtn .wpf4__icon {
-	width: 20px;
-	height: 20px;
 }
 .wpf4__blocks {
 	display: flex;
@@ -311,17 +264,6 @@
 	gap: 2px;
 	overflow: auto;
 }
-.wpf4__options--chips .wpf4__list,
-.wpf4__options--squares .wpf4__list,
-.wpf4__options--swatches .wpf4__list {
-	flex-direction: row;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: 8px 8px;
-}
-.wpf4__options--swatches .wpf4__list {
-	gap: 10px;
-}
 .wpf4__opt {
 	display: flex;
 	align-items: center;
@@ -349,8 +291,7 @@
 .wpf4__optText {
 	min-width: 0;
 }
-.wpf4__chipOpt .wpf4__optText,
-.wpf4__square .wpf4__optText {
+.wpf4__chipOpt .wpf4__optText {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
@@ -371,9 +312,7 @@
 /* "Show more (12)" after N rows; folded values leave the flow (and the tab order) until the pill opens them.
    Stronger than every display rule of chips, squares, swatches and list rows. */
 .wpf4.wpf4 .wpf4__opt.wpf4__opt--folded,
-.wpf4.wpf4 .wpf4__chipOpt.wpf4__opt--folded,
-.wpf4.wpf4 .wpf4__square.wpf4__opt--folded,
-.wpf4.wpf4 .wpf4__swatch.wpf4__opt--folded {
+.wpf4.wpf4 .wpf4__chipOpt.wpf4__opt--folded {
 	display: none;
 }
 .wpf4.wpf4 .wpf4__more {
@@ -397,39 +336,8 @@
 	display: none;
 }
 
-/* 4.1.0: a tree folds under its parents ("Fold subcategories under their parent"); closed rows leave the flow. */
-.wpf4.wpf4 .wpf4__opt.wpf4__opt--closed {
-	display: none;
-}
-.wpf4.wpf4 .wpf4__twist {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: 0 0 auto;
-	width: 36px;
-	min-height: 36px;
-	margin-inline-start: auto;
-	border-radius: 8px;
-	color: var(--wpf4-ink-2);
-	cursor: pointer;
-}
-.wpf4.wpf4 .wpf4__twist:hover {
-	background: var(--wpf4-chip);
-	color: var(--wpf4-ink);
-}
-.wpf4.wpf4 .wpf4__twist .wpf4__icon {
-	width: 18px;
-	height: 18px;
-	transition: transform .15s;
-}
-.wpf4.wpf4 .wpf4__twist[aria-expanded="true"] .wpf4__icon {
-	transform: rotate(180deg);
-}
-
-/* chips, squares, swatches: the native input stays in the tab order, visually hidden */
-.wpf4.wpf4 .wpf4__chipOpt input,
-.wpf4__square input,
-.wpf4__swatch input {
+/* chip options (tabs, chips): the native input stays in the tab order, visually hidden */
+.wpf4.wpf4 .wpf4__chipOpt input {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -466,87 +374,9 @@
 .wpf4.wpf4 .wpf4__chipOpt:has(input:checked) .wpf4__count {
 	color: var(--wpf4-card);
 }
-/* A square for short values (sizes 40, 42, XL); a longer value widens it to fit its text instead of being cut. */
-.wpf4__square {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: 0 0 auto;
-	width: auto;
-	min-width: var(--wpf4-opt-size);
-	max-width: 100%;
-	height: var(--wpf4-opt-size);
-	min-height: var(--wpf4-opt-size);
-	padding: 0 10px;
-	gap: 0;
-	white-space: nowrap;
-	box-sizing: border-box;
-	border-radius: 10px;
-	background: var(--wpf4-paper);
-	font-size: 14px;
-	transition: background-color var(--wpf4-snap), color var(--wpf4-snap);
-}
-.wpf4__square .wpf4__count {
-	display: none;
-}
-.wpf4__square:hover {
-	background: var(--wpf4-chip);
-}
-.wpf4__square.is-checked,
-.wpf4__square:has(input:checked) {
-	background: var(--wpf4-ink);
-	color: var(--wpf4-card);
-	font-weight: 700;
-}
-.wpf4__square.is-empty .wpf4__optText {
-	color: var(--wpf4-ink-3);
-	text-decoration: none;
-}
-.wpf4__swatch {
-	display: inline-flex;
-	width: var(--wpf4-swatch-size);
-	height: var(--wpf4-swatch-size);
-	min-height: var(--wpf4-swatch-size);
-	padding: 0;
-	gap: 0;
-	border-radius: 10px;
-	position: relative;
-}
-.wpf4__swatchColor {
-	display: block;
-	width: 100%;
-	height: 100%;
-	border-radius: 10px;
-	background-size: cover;
-	background-position: center;
-	box-shadow: inset 0 0 0 1px rgba(23, 21, 9, .08);
-	transition: outline-color var(--wpf4-snap);
-}
-.wpf4__swatchColor--text {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: var(--wpf4-paper);
-	font-size: 11px;
-	font-weight: 700;
-	text-transform: uppercase;
-}
-.wpf4__swatch.is-checked .wpf4__swatchColor,
-.wpf4__swatch:has(input:checked) .wpf4__swatchColor {
-	outline: 3px solid var(--wpf4-ink);
-	outline-offset: 3px;
-}
-.wpf4__swatch.is-empty .wpf4__swatchColor {
-	opacity: .35;
-}
-.wpf4__swatch:has(input:focus-visible) .wpf4__swatchColor,
-.wpf4__square:has(input:focus-visible),
 .wpf4.wpf4 .wpf4__chipOpt:has(input:focus-visible) {
 	outline: 3px solid var(--wpf4-ink);
 	outline-offset: 3px;
-}
-.wpf4__swatch.is-checked:has(input:focus-visible) .wpf4__swatchColor {
-	outline-color: var(--wpf4-tool-text);
 }
 /* rating: one row of five star pills, scrolls sideways when the column is narrower than the row */
 .wpf4__options--stars {
@@ -566,8 +396,7 @@
 	padding: 4px;
 	margin: -4px;
 }
-.wpf4--phone .wpf4__stars,
-.wpf4-drawer__body .wpf4__stars {
+.wpf4--phone .wpf4__stars {
 	flex-wrap: nowrap;
 	overflow-x: auto;
 	overflow-y: hidden;
@@ -575,8 +404,7 @@
 	scroll-snap-type: x proximity;
 	scrollbar-width: none;
 }
-.wpf4--phone .wpf4__stars::-webkit-scrollbar,
-.wpf4-drawer__body .wpf4__stars::-webkit-scrollbar {
+.wpf4--phone .wpf4__stars::-webkit-scrollbar {
 	display: none;
 }
 .wpf4.wpf4 .wpf4__star {
@@ -703,27 +531,6 @@
 .wpf4.wpf4 .wpf4__starClear[hidden] {
 	display: none;
 }
-.wpf4__tip {
-	position: absolute;
-	left: 50%;
-	bottom: calc(100% + 6px);
-	transform: translateX(-50%);
-	background: var(--wpf4-ink);
-	color: var(--wpf4-card);
-	font-size: 12px;
-	font-weight: 700;
-	padding: 4px 8px;
-	border-radius: 8px;
-	white-space: nowrap;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity var(--wpf4-snap);
-	z-index: 2;
-}
-.wpf4__swatch:hover .wpf4__tip,
-.wpf4__swatch:has(input:focus-visible) .wpf4__tip {
-	opacity: 1;
-}
 .wpf4.wpf4 .wpf4__select,
 .wpf4.wpf4 .wpf4__text {
 	width: 100%;
@@ -778,58 +585,6 @@
 	border-radius: 999px;
 	background: var(--wpf4-paper);
 	font-size: 14px;
-}
-
-/* toggle */
-.wpf4__toggle {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 12px;
-	min-height: 44px;
-	margin: 0;
-	cursor: pointer;
-	font-size: 15px;
-	font-weight: 700;
-	position: relative;
-}
-.wpf4__toggle input {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	margin: -1px;
-	opacity: 0;
-}
-.wpf4__switch {
-	display: inline-flex;
-	flex: 0 0 auto;
-	width: 52px;
-	height: 30px;
-	border-radius: 999px;
-	background: var(--wpf4-knob);
-	position: relative;
-	transition: background-color var(--wpf4-snap);
-}
-.wpf4__switch::after {
-	content: "";
-	position: absolute;
-	top: 3px;
-	left: 3px;
-	width: 24px;
-	height: 24px;
-	border-radius: 999px;
-	background: var(--wpf4-card);
-	transition: transform var(--wpf4-snap);
-}
-.wpf4__toggle input:checked + .wpf4__switch {
-	background: var(--wpf4-accent);
-}
-.wpf4__toggle input:checked + .wpf4__switch::after {
-	transform: translateX(22px);
-}
-.wpf4__toggle input:focus-visible + .wpf4__switch {
-	outline: 3px solid var(--wpf4-ink);
-	outline-offset: 3px;
 }
 
 /* slider: two native ranges on one track */
@@ -997,9 +752,6 @@
 }
 .wpf4--compact .wpf4__legend {
 	margin-bottom: 6px;
-}
-.wpf4--swatches .wpf4__options--squares .wpf4__list {
-	gap: 8px;
 }
 
 /* ---------------------------------------------------------------- hook containers (Pro: Save this search …) */
@@ -1170,160 +922,8 @@
 	font-weight: 700;
 }
 
-/* ---------------------------------------------------------------- phone drawer */
-.wpf4.wpf4 .wpf4-drawerBtn {
-	position: fixed;
-	left: 50%;
-	bottom: 16px;
-	transform: translateX(-50%);
-	z-index: 99990;
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 48px;
-	padding: 0 20px 0 16px;
-	border: 0;
-	border-radius: 999px;
-	background: #171509;
-	color: #FFFFFF;
-	font: inherit;
-	font-size: 15px;
-	font-weight: 700;
-	cursor: pointer;
-	transition: transform var(--wpf4-snap, 280ms cubic-bezier(.2, 1.4, .4, 1));
-}
-.wpf4.wpf4 .wpf4-drawerBtn:hover {
-	background: #2F3139;
-	color: #FFFFFF;
-	transform: translateX(-50%) translateY(-2px);
-}
-.wpf4.wpf4 .wpf4-drawerBtn .wpf4__icon {
-	width: 20px;
-	height: 20px;
-}
-.wpf4.wpf4 .wpf4-drawerBtn__n:empty {
-	display: none;
-}
-.wpf4-scrim {
-	position: fixed;
-	inset: 0;
-	background: rgba(23, 21, 9, .42);
-	z-index: 99991;
-	opacity: 0;
-	transition: opacity var(--wpf4-slide, 360ms cubic-bezier(.2, .9, .1, 1));
-}
-.wpf4-scrim.is-open {
-	opacity: 1;
-}
-.wpf4-drawer {
-	position: fixed;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	z-index: 99992;
-	background: #FFFFFF;
-	color: #171509;
-	border-radius: 28px 28px 0 0;
-	padding: 12px 20px 20px;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-	max-height: 92vh;
-	max-height: 92dvh;
-	transform: translateY(100%);
-	transition: transform var(--wpf4-slide, 360ms cubic-bezier(.2, .9, .1, 1));
-	font-size: 15px;
-	line-height: 1.55;
-}
-.wpf4-drawer.is-open {
-	transform: translateY(0);
-}
-.wpf4.wpf4 .wpf4-drawer button {
-	font: inherit;
-	cursor: pointer;
-	border: 0;
-	border-radius: 999px;
-	box-shadow: none;
-	padding: 0;
-}
-.wpf4-drawer__handle {
-	width: 40px;
-	height: 5px;
-	border-radius: 999px;
-	background: #C9C3B4;
-	margin: 0 auto;
-	flex: 0 0 auto;
-	/* 4.1.4: a swipe down on the handle or the head closes the sheet (drawer.js bindSwipe). */
-	position: relative;
-	cursor: grab;
-	touch-action: none;
-}
-/* 4.1.4: a finger-sized grip around the 5px bar. */
-.wpf4-drawer__handle::before {
-	content: "";
-	position: absolute;
-	left: -40px;
-	right: -40px;
-	top: -12px;
-	bottom: -9px;
-}
-.wpf4-drawer__head {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 8px;
-	touch-action: none; /* 4.1.4 */
-}
-.wpf4-drawer__title {
-	margin: 0;
-	font-size: 22px;
-	font-weight: 700;
-	letter-spacing: -.02em;
-	line-height: 1.2;
-}
-.wpf4-drawer__actions {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-}
-.wpf4.wpf4 .wpf4-drawer__clear {
-	font-size: 13px;
-	font-weight: 700;
-	min-height: 36px;
-	padding: 0 12px;
-	background: #ECE7D6;
-	color: #171509;
-}
-.wpf4.wpf4 .wpf4-drawer__clear:hover {
-	background: #E2DCC8;
-	color: #171509;
-}
-/*
- * 4.1.4: the drawer's close button can be restyled with custom properties, set on .wpf4 (or .wpf4[data-filter="ID"]
- * for one filter, or :root for all):
- *   --wpf4-drawer-close-size      width and height of the round button (default 44px; under 44px is a small touch target)
- *   --wpf4-drawer-close-bg        its background (default #ECE7D6; "transparent" for none)
- *   --wpf4-drawer-close-bg-hover  its background on hover (default #E2DCC8)
- * Example: .wpf4 { --wpf4-drawer-close-size: 36px; --wpf4-drawer-close-bg: transparent; }
- */
-.wpf4.wpf4 .wpf4-drawer__close:hover {
-	background: var(--wpf4-drawer-close-bg-hover, #E2DCC8);
-	color: #171509;
-}
-.wpf4.wpf4 .wpf4-drawer__close {
-	width: var(--wpf4-drawer-close-size, 44px);
-	height: var(--wpf4-drawer-close-size, 44px);
-	min-width: var(--wpf4-drawer-close-size, 44px);
-	min-height: var(--wpf4-drawer-close-size, 44px);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 0;
-	background: var(--wpf4-drawer-close-bg, #ECE7D6);
-	color: #171509;
-}
-.wpf4.wpf4 .wpf4__remember,
-.wpf4.wpf4 .wpf4-drawer__remember {
+/* ---------------------------------------------------------------- remembered filters ("Use it again?") */
+.wpf4.wpf4 .wpf4__remember {
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -1336,341 +936,25 @@
 	min-height: 44px;
 	line-height: 1.4;
 }
-.wpf4.wpf4 .wpf4__remember:hover,
-.wpf4.wpf4 .wpf4-drawer__remember:hover {
+.wpf4.wpf4 .wpf4__remember:hover {
 	background: #6BBFFF;
 	color: #171509;
 }
-.wpf4.wpf4 .wpf4__remember .wpf4__icon,
-.wpf4.wpf4 .wpf4-drawer__remember .wpf4__icon {
+.wpf4.wpf4 .wpf4__remember .wpf4__icon {
 	width: 18px;
 	height: 18px;
 }
-.wpf4.wpf4 .wpf4__remember[hidden],
-.wpf4.wpf4 .wpf4-drawer__remember[hidden] {
+.wpf4.wpf4 .wpf4__remember[hidden] {
 	display: none;
-}
-.wpf4-drawer__body {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	min-height: 0;
-	flex: 1 1 auto;
-	/* 4.1.4: no sideways scroll (the fold buttons' 44px hit area overhangs the title line by 10px), and the scrollbar
-	   gets its own strip in the sheet's side padding instead of covering the fold arrows. The arrows stay where they were. */
-	overflow-x: hidden;
-	overflow-y: auto;
-	padding: 2px 12px 2px 2px;
-	margin-right: -10px;
-	scrollbar-gutter: stable;
-}
-.wpf4-drawer__body .wpf4__form {
-	gap: 16px;
-}
-.wpf4-drawer__body .wpf4__head {
-	display: none;
-}
-.wpf4-drawer__body .wpf4__apply {
-	display: none;
-}
-.wpf4-drawer__body .wpf4__legend {
-	margin-bottom: 8px;
-}
-.wpf4.wpf4 .wpf4-drawer__show {
-	min-height: 52px;
-	background: var(--wpf4-accent, #6BBFFF);
-	color: var(--wpf4-on-accent, #171509);
-	font-size: 17px;
-	font-weight: 700;
-	flex: 0 0 auto;
-}
-.wpf4.wpf4 .wpf4-drawer__show:hover {
-	background: var(--wpf4-accent, #6BBFFF);
-	color: var(--wpf4-on-accent, #171509);
-}
-.wpf4-drawer__live {
-	margin: 0;
-	text-align: center;
-	font-size: 12px;
-	color: #5A5645;
-}
-.wpf4-drawer__live:empty {
-	display: none;
-}
-/* 4.1.4: "X products match" is for screen readers only (like .wpf4__live) while "Show N results" says the same on
-   screen; when the drawer settings hide that button, the line stays visible. */
-.wpf4-drawer__show:not([hidden]) + .wpf4-drawer__live {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border: 0;
 }
 .wpf4--phone {
 	--wpf4-opt-size: 44px;
 	--wpf4-swatch-size: 36px;
 }
-.wpf4--drawer-moved > .wpf4__form {
-	display: none;
-}
-/* 4.1.4: no flash on load. A phone drawer's form stays hidden until the script has moved it into the drawer
-   (default phone width, or the drawer on every screen size); the script's own breakpoint check takes over then. */
-@media (max-width: 767px) {
-	.wpf4--drawer-768:not(.wpf4--drawer-moved) > .wpf4__form {
-		display: none;
-	}
-}
-.wpf4--drawer-always:not(.wpf4--drawer-moved) > .wpf4__form {
-	display: none;
-}
-.wpf4-drawer__body .wpf4__form {
-	display: flex;
-}
-.wpf4-drawer__body .wpf4__chips {
-	display: flex;
-}
-.wpf4-drawer__body .wpf4__chips[hidden],
-.wpf4--drawer-nochips .wpf4-drawer__body .wpf4__chips {
-	display: none;
-}
-.wpf4-drawer__body .wpf4__finderBtn {
-	display: inline-flex;
-}
-body.wpf4-locked {
-	overflow: hidden;
-}
-
-/* ---------------------------------------------------------------- finder */
-.wpf4-finder {
-	position: fixed;
-	inset: 0;
-	padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-	z-index: 99993;
-	background: #F7F4EA;
-	color: #171509;
-	padding: 20px;
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-	overflow: auto;
-	font-size: 15px;
-	line-height: 1.5;
-}
-.wpf4.wpf4 .wpf4-finder button {
-	font: inherit;
-	cursor: pointer;
-	border: 0;
-	border-radius: 999px;
-	box-shadow: none;
-	padding: 0;
-}
-.wpf4-finder__head {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 12px;
-}
-.wpf4-finder__name {
-	font-size: 17px;
-	font-weight: 700;
-}
-.wpf4.wpf4 .wpf4-finder__skip {
-	font-size: 13px;
-	font-weight: 700;
-	color: #171509;
-	background: none;
-	min-height: 44px;
-	padding: 0 8px;
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
-.wpf4.wpf4 .wpf4-finder__skip:hover {
-	color: #046BD2;
-	background: none;
-}
-.wpf4-finder__steps {
-	display: flex;
-	gap: 6px;
-}
-.wpf4-finder__step {
-	flex: 1;
-	height: 6px;
-	border-radius: 999px;
-	background: #E8E3D2;
-	transition: background-color var(--wpf4-snap, 280ms cubic-bezier(.2, 1.4, .4, 1));
-}
-.wpf4-finder__step.is-done {
-	background: #171509;
-}
-.wpf4-finder__step.is-current {
-	background: #6BBFFF;
-}
-.wpf4-finder__answers {
-	display: flex;
-	gap: 6px;
-	flex-wrap: wrap;
-}
-.wpf4-finder__answers:empty {
-	display: none;
-}
-.wpf4-finder__answer {
-	min-height: 30px;
-	padding: 0 12px;
-	border-radius: 999px;
-	background: #E4F3FF;
-	color: #171509;
-	font-size: 12px;
-	font-weight: 700;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-}
-.wpf4-finder__kicker {
-	margin: 0 0 6px;
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: .16em;
-	text-transform: uppercase;
-	color: #5A5645;
-}
-.wpf4-finder__question {
-	margin: 0;
-	font-size: 32px;
-	line-height: 1.05;
-	font-weight: 700;
-	letter-spacing: -.03em;
-}
-.wpf4-finder__question:focus {
-	outline: none;
-}
-.wpf4-finder__help {
-	margin: 8px 0 0;
-	font-size: 14px;
-	color: #5A5645;
-}
-.wpf4.wpf4 .wpf4-finder__options {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-.wpf4.wpf4 .wpf4-finder__opt {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 12px;
-	background: #FFFFFF;
-	color: #171509;
-	border-radius: 22px;
-	padding: 18px 20px;
-	font-size: 17px;
-	font-weight: 700;
-	text-align: left;
-	min-height: 44px;
-	width: 100%;
-	transition: box-shadow var(--wpf4-snap, 280ms cubic-bezier(.2, 1.4, .4, 1));
-}
-.wpf4.wpf4 .wpf4-finder__opt:hover {
-	background: #FFFFFF;
-	color: #171509;
-	box-shadow: inset 0 0 0 3px #E2DCC8;
-}
-.wpf4.wpf4 .wpf4-finder__opt[aria-pressed="true"],
-.wpf4.wpf4 .wpf4-finder__opt[aria-checked="true"] {
-	box-shadow: inset 0 0 0 3px #171509;
-}
-.wpf4.wpf4 .wpf4-finder__optCount {
-	font-size: 13px;
-	font-weight: 700;
-	color: #5A5645;
-}
-.wpf4.wpf4 .wpf4-finder__opt[aria-pressed="true"] .wpf4-finder__optCount,
-.wpf4.wpf4 .wpf4-finder__opt[aria-checked="true"] .wpf4-finder__optCount {
-	color: #046BD2;
-}
-.wpf4.wpf4 .wpf4-finder__opt.is-empty {
-	opacity: .5;
-}
-.wpf4.wpf4 .wpf4-finder__optSwatch {
-	width: 28px;
-	height: 28px;
-	border-radius: 10px;
-	flex: 0 0 auto;
-	box-shadow: inset 0 0 0 1px rgba(23, 21, 9, .08);
-}
-.wpf4.wpf4 .wpf4-finder__optLabel {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	min-width: 0;
-}
-.wpf4-finder__foot {
-	margin-top: auto;
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-.wpf4.wpf4 .wpf4-finder__next {
-	min-height: 52px;
-	background: var(--wpf4-accent, #6BBFFF);
-	color: var(--wpf4-on-accent, #171509);
-	font-size: 17px;
-	font-weight: 700;
-}
-.wpf4.wpf4 .wpf4-finder__next:hover {
-	background: var(--wpf4-accent, #6BBFFF);
-	color: var(--wpf4-on-accent, #171509);
-}
-.wpf4.wpf4 .wpf4-finder__back {
-	min-height: 44px;
-	background: #ECE7D6;
-	color: #171509;
-	font-size: 15px;
-	font-weight: 700;
-}
-.wpf4.wpf4 .wpf4-finder__back:hover {
-	background: #E2DCC8;
-	color: #171509;
-}
-.wpf4.wpf4 .wpf4-finder__back[hidden] {
-	display: none;
-}
-.wpf4-finder__note {
-	margin: 0;
-	text-align: center;
-	font-size: 12px;
-	color: #5A5645;
-}
-@media (min-width: 768px) {
-	.wpf4-finder {
-		padding: 32px;
-	}
-	.wpf4-finder__head,
-	.wpf4-finder__steps,
-	.wpf4-finder__answers,
-	.wpf4-finder__q,
-.wpf4.wpf4 .wpf4-finder__options,
-	.wpf4-finder__foot {
-		width: 100%;
-		max-width: 560px;
-		margin-left: auto;
-		margin-right: auto;
-	}
-	.wpf4-finder__foot {
-		margin-top: auto;
-	}
-}
 
 /* ---------------------------------------------------------------- motion */
 @media (prefers-reduced-motion: reduce) {
-	.wpf4 *,
-	.wpf4-drawer,
-	.wpf4-scrim,
-.wpf4.wpf4 .wpf4-drawerBtn,
-	.wpf4-finder * {
+	.wpf4 * {
 		transition: none;
 	}
 }
@@ -1709,32 +993,17 @@ body.wpf4-locked {
 }
 /* The pills keep their inner space on themes that zero every button's padding. */
 .wpf4.wpf4 .wpf4__more:not(.wpf4--x),
-.wpf4.wpf4 .wpf4__clear:not(.wpf4--x),
-.wpf4.wpf4 .wpf4-drawer__clear:not(.wpf4--x) {
+.wpf4.wpf4 .wpf4__clear:not(.wpf4--x) {
 	padding-left: 14px;
 	padding-right: 14px;
 	width: auto;
 	white-space: nowrap;
 }
-.wpf4.wpf4 .wpf4__apply:not(:hover):not(:active),
-.wpf4.wpf4 .wpf4-drawer__show:not(:hover):not(:active) {
+.wpf4.wpf4 .wpf4__apply:not(:hover):not(:active) {
 	background: var(--wpf4-accent, #6BBFFF);
 	color: var(--wpf4-on-accent, #171509);
 }
-.wpf4.wpf4:not(.wpf4--floating) .wpf4-drawerBtn:not(:hover):not(:active) {
-	background: #171509;
-	color: #FFFFFF;
-}
-.wpf4.wpf4 .wpf4-drawer__clear:not(:hover):not(:active) {
-	background: #ECE7D6;
-	color: #171509;
-}
-.wpf4.wpf4 .wpf4-drawer__close:not(:hover):not(:active) {
-	background: var(--wpf4-drawer-close-bg, #ECE7D6); /* 4.1.4 */
-	color: #171509;
-}
-.wpf4.wpf4 .wpf4__remember:not(:hover):not(:active),
-.wpf4.wpf4 .wpf4-drawer__remember:not(:hover):not(:active) {
+.wpf4.wpf4 .wpf4__remember:not(:hover):not(:active) {
 	background: #E4F3FF;
 	color: #171509;
 }
@@ -1828,11 +1097,8 @@ body.wpf4-locked {
 	position: relative;
 	gap: 12px;
 }
-/* Empty parts must not leave gaps under the bar: the head when only its (hidden) title is left, the chips row
-   while nothing is picked, and the hook container above the form when no add-on printed anything into it. */
-.wpf4.wpf4 .wpf4__chips[hidden] {
-	display: none;
-}
+/* Empty parts must not leave gaps under the bar: the head when only its (hidden) title is left, and the hook
+   container above the form when no add-on printed anything into it. */
 /* (:has() in its own rule: a browser without it skips only this rule.) */
 .wpf4--bar-on .wpf4__head:not(:has(> :not([hidden]):not(.wpf4__title))),
 .wpf4.wpf4 .wpf4__before:not(:has(> :not([hidden]))),
@@ -2031,6 +1297,3 @@ html.wpf4-bar-lock body {
    the same where :has() is missing). */
 body:has([data-wpf4] .wpf4__block--sort) .woocommerce-ordering,
 body:has([data-wpf4] .wpf4__block--sort) .wc-block-catalog-sorting { display: none; }
-
-/* 4.1.0: category / brand pictures before a choice (f_show_images) */
-.wpf4.wpf4 .wpf4__optImg { flex: none; object-fit: cover; border-radius: 3px; margin-inline-end: .45em; vertical-align: middle; }

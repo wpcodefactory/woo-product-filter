@@ -17,6 +17,7 @@
 		return;
 	}
 	var D = window.wpfSetupData,
+		PRO_LOOKS = [ 'chips', 'swatches' ],
 		root = document.getElementById( 'wpfSetup' ),
 		pane = document.getElementById( 'wpfSetupStep' ),
 		frame = document.getElementById( 'wpfSetupFrame' ),
@@ -44,9 +45,10 @@
 			storeType: '',
 			blocks: {},
 			title: '',
-			style: 'chips',
+			// 4.1.4: without Pro the plain look and no drawer (the Chips and Swatches looks and the drawer are Pro).
+			style: D.isPro ? 'chips' : 'clean',
 			colours: D.colours || {},
-			phone: { drawer: 1, button_text: 'Filters', chips: 1, results_button: 1, remember: 1 },
+			phone: D.isPro ? { drawer: 1, button_text: 'Filters', chips: 1, results_button: 1, remember: 1 } : { drawer: 0, button_text: 'Filters', chips: 0, results_button: 0, remember: 1 },
 			place: 'sidebar',
 			selector: ( D.environment && D.environment.loop_selector ) || 'ul.products',
 			display_on_page: 'both',
@@ -527,7 +529,7 @@
 			n = 'Pick a card and the preview changes.';
 		} else if ( state.step === 'phone' ) {
 			k = 'Your real shop page · phone';
-			n = 'When the drawer is closed, a "' + state.phone.button_text + ' (2)" button floats at the bottom.';
+			n = ( D.isPro && state.phone.drawer ) ? 'When the drawer is closed, a "' + state.phone.button_text + ' (2)" button floats at the bottom.' : 'On a phone, the blocks stack under each other.';
 		} else if ( state.step === 'place' ) {
 			n = 'The preview shows the filter in the spot you pick.';
 		} else if ( state.step === 'speed' ) {
@@ -652,10 +654,11 @@
 		html += '<p class="wbw-text">Colours come from your theme. Pick the shape. You can fine tune every part later in the builder.</p>';
 		html += '<div class="wbw-cards" role="radiogroup" aria-label="Style">';
 		[ 'clean', 'chips', 'swatches', 'compact' ].forEach( function ( key ) {
-			var sel = state.style === key, label = D.styles[ key ] ? D.styles[ key ].label : key;
-			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '" data-style="' + key + '">';
+			var sel = state.style === key, label = D.styles[ key ] ? D.styles[ key ].label : key,
+				locked = ! D.isPro && PRO_LOOKS.indexOf( key ) !== -1;
+			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '"' + ( locked ? ' aria-disabled="true" disabled' : ' data-style="' + key + '"' ) + '>';
 			html += '<span class="wbw-card-btn__pic" aria-hidden="true">' + lookPic( key ) + '</span>';
-			html += '<span class="wbw-card-btn__title"><span>' + esc( label ) + '</span><span class="wbw-blue">' + ( sel ? 'Picked' : '' ) + '</span></span>';
+			html += '<span class="wbw-card-btn__title"><span>' + esc( label ) + '</span><span class="wbw-blue">' + ( locked ? 'Pro' : ( sel ? 'Picked' : '' ) ) + '</span></span>';
 			html += '<span class="wbw-card-btn__text">' + esc( texts[ key ] ) + '</span></button>';
 		} );
 		html += '</div>';
@@ -670,6 +673,16 @@
 	}
 	function renderPhone() {
 		var html = kicker( 'Step 4 of 7 · 7 of 10 shoppers are on a phone' );
+		if ( ! D.isPro ) {
+			// 4.1.4: the phone drawer and the picked chips are Pro again; on a phone the free filter stacks its blocks.
+			html += '<h1 class="wbw-h1">On a phone, the blocks stack under each other.</h1>';
+			html += '<p class="wbw-text">The phone drawer with its "Filters" button and the picked values as chips are part of Pro.</p>';
+			html += '<div class="wbw-rows">';
+			html += phoneRow( 'Remember the last filters', 'Next visit: "You filtered by size 42 last time. Use it again?" Saved on the shopper\'s phone only.', 'remember' );
+			html += '</div>';
+			html += buttons( 'phone' );
+			return html;
+		}
 		html += '<h1 class="wbw-h1">On a phone, the filter opens as a drawer.</h1>';
 		html += '<p class="wbw-text">A button stays at the bottom of the screen. Tap it, pick, see the count, tap "Show results". It is on for every new filter.</p>';
 		html += '<div class="wbw-rows">';
@@ -704,8 +717,8 @@
 		html += '<p class="wbw-text">We looked at your shop page and found the product grid, so the filter can update it. Pick a spot; the preview shows it.</p>';
 		html += '<div class="wbw-cards" role="radiogroup" aria-label="Placement">';
 		cards.forEach( function ( c ) {
-			var sel = state.place === c[ 0 ];
-			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '" data-place="' + c[ 0 ] + '">' + placePic( c[ 0 ] ) + '<span class="wbw-card-btn__title"><span>' + esc( c[ 1 ] ) + '</span><span class="wbw-blue">' + ( sel ? 'Picked' : '' ) + '</span></span><span class="wbw-card-btn__text">' + esc( c[ 2 ] ) + '</span></button>';
+			var sel = state.place === c[ 0 ], locked = ! D.isPro && 'drawer' === c[ 0 ];
+			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '"' + ( locked ? ' aria-disabled="true" disabled' : ' data-place="' + c[ 0 ] + '"' ) + '>' + placePic( c[ 0 ] ) + '<span class="wbw-card-btn__title"><span>' + esc( c[ 1 ] ) + '</span><span class="wbw-blue">' + ( locked ? 'Pro' : ( sel ? 'Picked' : '' ) ) + '</span></span><span class="wbw-card-btn__text">' + esc( c[ 2 ] ) + '</span></button>';
 		} );
 		html += '</div>';
 		html += gridBanner();
@@ -784,7 +797,7 @@
 		}
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Catalogue scanned: ' + esc( num( s.products ) ) + ' products, ' + esc( num( s.variations ) ) + ' variations</span></div>';
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( names.length ) + ' filters chosen: ' + esc( names.join( ', ' ) ) + '</span></div>';
-		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Looks good on a phone: drawer ' + ( state.phone.drawer ? 'on' : 'off' ) + '</span></div>';
+		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Looks good on a phone: ' + ( D.isPro ? 'drawer ' + ( state.phone.drawer ? 'on' : 'off' ) : 'blocks stack' ) + '</span></div>';
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( placeWords[ state.place ] ) + ': product grid ' + ( state.selectorTest && state.selectorTest.found ? 'found (' + esc( state.selector ) + ')' : 'set to ' + esc( state.selector ) ) + '</span></div>';
 		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Speed and SEO: ' + ( D.classicMode ? 'classic engine' : 'index ' + ( D.health && D.health.percent >= 95 ? 'fresh' : 'rebuilding' ) ) + ', cache ' + ( state.speed.wbw_cache_counts ? 'on' : 'off' ) + ', clean links ' + ( state.speed.wbw_clean_links ? 'on' : 'off' ) + ', bots ' + ( state.speed.wbw_bot_limit ? 'calm' : 'free' ) + '</span></div>';
 		html += '<div class="wbw-check' + ( state.published ? '' : ' wbw-check--todo' ) + '"><span aria-hidden="true">' + ( state.published ? '✓' : '6' ) + '</span><span>Published</span></div>';

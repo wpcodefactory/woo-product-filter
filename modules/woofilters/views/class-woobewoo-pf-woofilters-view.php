@@ -289,7 +289,7 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 		// Pro adds its own picture cards; "pro" cards render dimmed and link to Upgrade.
 		$cards = array();
 		foreach ( $schema['blockCards'] as $key => $card ) {
-			$cards[ $key ] = array( 'id' => $key, 'label' => $card['label'], 'icon' => $card['icon'], 'pro' => false );
+			$cards[ $key ] = array( 'id' => $key, 'label' => $card['label'], 'icon' => $card['icon'], 'pro' => ! empty( $card['pro'] ) ); // 4.1.4: the Brand block is Pro again.
 		}
 		$cards = apply_filters( 'woobewoo_pf_builder_block_cards', $cards, $settings );
 		$svgKses = WooBeWoo_PF_Frame::_()->getModule( 'options' )->getSvgKses();
@@ -592,14 +592,20 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 			'under'   => array( __( 'Add "Under" and "Over" ranges', 'woo-product-filter' ), __( 'With your own words for each range.', 'woo-product-filter' ) ),
 			'stars'   => array( __( 'Star colors and size', 'woo-product-filter' ), __( 'And "3 stars" can mean exactly 3, not 3 and up.', 'woo-product-filter' ) ),
 			'switch'  => array( __( 'Switch look in your own colors', 'woo-product-filter' ), __( 'An on/off switch instead of a tick box.', 'woo-product-filter' ) ),
+			// 4.1.4: back in Pro (Pro in 3.x, free in 4.0).
+			'tree'    => array( __( 'Fold subcategories under their parent', 'woo-product-filter' ), __( 'A tree that opens and closes, with the levels you pick open.', 'woo-product-filter' ) ),
+			'sort'    => array( __( 'Starting sort', 'woo-product-filter' ), __( 'The shop opens sorted your way, for example newest first.', 'woo-product-filter' ) ),
+			'dsearch' => array( __( 'Search box in the dropdown', 'woo-product-filter' ), __( 'Long dropdowns get a box to type in.', 'woo-product-filter' ) ),
+			'muldrop' => array( __( 'Multiple choice dropdown', 'woo-product-filter' ), __( 'A dropdown where shoppers tick several values.', 'woo-product-filter' ) ),
 		);
 		$rows = array(
 			'wpfAttribute'    => array( 'colors4', 'buttons', 'abc', 'group' ),
 			'wpfTags'         => array( 'colors4', 'buttons', 'abc', 'group' ),
-			'wpfCategory'     => array( 'images', 'buttons', 'abc', 'group' ),
+			'wpfCategory'     => array( 'images', 'tree', 'muldrop', 'dsearch', 'buttons', 'abc', 'group' ),
 			'wpfBrand'        => array( 'desc', 'buttons', 'abc', 'group' ),
-			'wpfPerfectBrand' => array( 'desc', 'buttons', 'abc', 'group' ),
-			'wpfAuthor'       => array( 'buttons', 'group' ),
+			'wpfPerfectBrand' => array( 'images', 'tree', 'desc', 'buttons', 'abc', 'group' ),
+			'wpfAuthor'       => array( 'muldrop', 'dsearch', 'buttons', 'group' ),
+			'wpfSortBy'       => array( 'sort' ),
 			'wpfCustomField'  => array( 'buttons', 'group' ),
 			'wpfPrice'        => array( 'skins', 'minmax' ),
 			'wpfPriceRange'   => array( 'under' ),
@@ -617,18 +623,22 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 		return array(
 			// Looks Pro adds to each block (same list as the Pro schema's displayFor); the builder drops the ones Free already has.
 			'looks'      => array(
-				'wpfAttribute'    => array( 'colors', 'buttons', 'switch', 'slider' ),
-				'wpfTags'         => array( 'colors', 'buttons' ),
-				'wpfCategory'     => array( 'buttons' ),
+				'wpfAttribute'    => array( 'chips', 'squares', 'swatches', 'colors', 'buttons', 'switch', 'slider' ),
+				'wpfTags'         => array( 'chips', 'swatches', 'colors', 'buttons' ),
+				'wpfCategory'     => array( 'chips', 'buttons' ),
 				'wpfBrand'        => array( 'buttons' ),
-				'wpfPerfectBrand' => array( 'buttons' ),
-				'wpfAuthor'       => array( 'buttons' ),
-				'wpfCustomField'  => array( 'buttons' ),
-				'wpfInStock'      => array( 'switch' ),
-				'wpfOnSale'       => array( 'switch' ),
-				'wpfFeatured'     => array( 'switch' ),
+				'wpfPerfectBrand' => array( 'chips', 'buttons' ),
+				'wpfAuthor'       => array( 'chips', 'buttons' ),
+				'wpfCustomField'  => array( 'chips', 'buttons' ),
+				'wpfInStock'      => array( 'toggle', 'switch' ),
+				'wpfOnSale'       => array( 'toggle', 'switch' ),
+				'wpfFeatured'     => array( 'toggle', 'switch' ),
 			),
 			'lookLabels' => array(
+				'chips'    => __( 'Chips', 'woo-product-filter' ),
+				'squares'  => __( 'Squares', 'woo-product-filter' ),
+				'swatches' => __( 'Swatches', 'woo-product-filter' ),
+				'toggle'   => __( 'Toggle', 'woo-product-filter' ),
 				'colors'  => __( 'Multi-color swatches', 'woo-product-filter' ),
 				'buttons' => __( 'Buttons', 'woo-product-filter' ),
 				'switch'  => __( 'Switch', 'woo-product-filter' ),
@@ -636,6 +646,12 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 			),
 			'rows'       => $blockRows,
 			'main'       => array(
+				array( 'id' => 'chips', 'title' => __( 'Picked values as chips', 'woo-product-filter' ), 'help' => __( 'Each pick shows above the products with an x to remove it.', 'woo-product-filter' ) ),
+				array( 'id' => 'drawer', 'title' => __( 'Phone drawer', 'woo-product-filter' ), 'help' => __( 'On phones the filter opens from a "Filters" button, with the count of picks.', 'woo-product-filter' ) ),
+				array( 'id' => 'finder', 'title' => __( 'Step by step finder', 'woo-product-filter' ), 'help' => __( 'One question at a time, for gift finders and part finders.', 'woo-product-filter' ) ),
+				array( 'id' => 'accordion', 'title' => __( 'One block open at a time', 'woo-product-filter' ), 'help' => __( 'Opening a block folds the others.', 'woo-product-filter' ) ),
+				array( 'id' => 'variations', 'title' => __( 'Show each variation as its own product', 'woo-product-filter' ), 'help' => __( 'A red 42 and a blue 42 become two cards in the grid.', 'woo-product-filter' ) ),
+				array( 'id' => 'loader', 'title' => __( 'Loader icon and color', 'woo-product-filter' ), 'help' => __( 'Pick the spinner shoppers see while results load.', 'woo-product-filter' ) ),
 				array( 'id' => 'anypage', 'title' => __( 'Filters on any page', 'woo-product-filter' ), 'help' => __( 'Not only the shop and category pages: landing pages, posts, anywhere.', 'woo-product-filter' ) ),
 				array( 'id' => 'insights', 'title' => __( 'Insights for this filter', 'woo-product-filter' ), 'help' => __( 'What shoppers picked, what found nothing, and revenue per filter.', 'woo-product-filter' ) ),
 				array( 'id' => 'merch', 'title' => __( 'Merchandising in filtered results', 'woo-product-filter' ), 'help' => __( 'Pin, boost and bury products, for example "boost in stock".', 'woo-product-filter' ) ),
@@ -653,6 +669,8 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 				'notNow'    => __( 'Not now', 'woo-product-filter' ),
 				'pill'      => __( 'Pro', 'woo-product-filter' ),
 				'blockText' => __( 'This block is part of Pro. Your filter keeps working without it.', 'woo-product-filter' ),
+				/* translators: %s: block name */
+				'movedBlock' => __( 'The %s block is part of Pro since 4.1.4, as it was before 4.0. Shoppers do not see it now; the rest of the filter keeps working.', 'woo-product-filter' ),
 			),
 		);
 	}
@@ -761,15 +779,10 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 			WooBeWoo_PF_Frame::_()->addStyle( 'woobewoo-pf-move-sidebar', $modPath . 'css/move.sidebar.css' );
 		}
 
-		// 4.0.0: mobile drawer (only when the filter asks for it) and look presets.
-		if ( ! empty( $settings['mobile_drawer'] ) || ! empty( $settings['mobile_drawer_always'] ) || ( isset( $settings['wbw_placement'] ) && 'drawer' === $settings['wbw_placement'] ) ) {
-			WooBeWoo_PF_Frame::_()->addStyle( 'woobewoo-pf-frontend-drawer', $modPath . 'css/frontend.drawer.css' );
-			WooBeWoo_PF_Frame::_()->addScript( 'woobewoo-pf-frontend-drawer', $modPath . 'js/frontend.drawer.js', array(), false, true );
-		}
+		// 4.0.0: look presets. 4.1.4: the phone drawer and the Chips / Swatches looks are Pro again (Pro queues them).
 		$wbwStyle = empty( $settings['wbw_style'] ) ? '' : $settings['wbw_style'];
-		if ( $wbwStyle || false !== strpos( $order, 'f_wbw_style' ) ) {
+		if ( $wbwStyle ) {
 			WooBeWoo_PF_Frame::_()->addStyle( 'woobewoo-pf-frontend-styles', $modPath . 'css/frontend.styles.css' );
-			WooBeWoo_PF_Frame::_()->addScript( 'woobewoo-pf-frontend-styles', $modPath . 'js/frontend.styles.js', array(), false, true );
 		}
 	}
 
