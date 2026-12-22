@@ -84,7 +84,8 @@ $segOn = (int) round( $h['percent'] / 100 * 13 );
 	</section>
 	<?php echo $this->proAgents; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in WooBeWoo_PF_Upgrade_Screen::strip() ?>
 
-	<section class="wbw-card" id="help" aria-label="<?php esc_attr_e( 'Help', 'woo-product-filter' ); ?>">
+	<?php // 4.1.4: on the Help screen, Help and Support come first (the page used to scroll down to them, next to the Pro card). ?>
+	<section class="wbw-card" id="help" aria-label="<?php esc_attr_e( 'Help', 'woo-product-filter' ); ?>"<?php echo 'help' === $this->screen ? ' style="order:-2"' : ''; ?>>
 		<h2 class="wbw-h2"><?php esc_html_e( 'Help', 'woo-product-filter' ); ?></h2>
 		<div class="wbw-rows wbw-rows--flat">
 			<div class="wbw-row"><div class="wbw-row__text"><p class="wbw-row__title"><?php esc_html_e( 'Check my store works with the filter', 'woo-product-filter' ); ?></p><p class="wbw-row__help"><?php esc_html_e( 'Finds your product grid and proves the filter can hook into it.', 'woo-product-filter' ); ?></p></div><button type="button" class="wbw-btn" id="wpfSelfTestRun"><?php esc_html_e( 'Run the check', 'woo-product-filter' ); ?></button></div>
@@ -93,7 +94,7 @@ $segOn = (int) round( $h['percent'] / 100 * 13 );
 		</div>
 	</section>
 
-	<section class="wbw-card wbw-card--ink" aria-label="<?php esc_attr_e( 'Support', 'woo-product-filter' ); ?>">
+	<section class="wbw-card wbw-card--ink" aria-label="<?php esc_attr_e( 'Support', 'woo-product-filter' ); ?>"<?php echo 'help' === $this->screen ? ' style="order:-1"' : ''; ?>>
 		<h2 class="wbw-h2"><?php esc_html_e( 'Support', 'woo-product-filter' ); ?></h2>
 		<p class="wbw-small"><?php esc_html_e( 'Free: the wordpress.org forum, answered within a few days. Pro: first reply within one business day. That promise is public.', 'woo-product-filter' ); ?></p>
 		<div class="wbw-actions">

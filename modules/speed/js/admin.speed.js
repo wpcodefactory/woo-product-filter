@@ -316,12 +316,7 @@
 		}
 	} );
 
-	if ( D.screen === 'help' && window.location.hash !== '#advanced' ) {
-		var helpCard = document.getElementById( 'help' );
-		if ( helpCard ) {
-			helpCard.scrollIntoView( { block: 'start' } );
-		}
-	}
+	// 4.1.4: the Help screen shows Help and Support first (CSS order in the template), so no scroll down to them.
 	if ( D.screen === 'settings' ) {
 		var adv = document.getElementById( 'advanced' );
 		if ( adv ) {
