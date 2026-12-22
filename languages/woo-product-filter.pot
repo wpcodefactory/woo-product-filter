@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Product Filter for WooCommerce by WBW 4.1.3\n"
+"Project-Id-Version: Product Filter for WooCommerce by WBW 4.1.4-rc4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-product-filter\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T13:27:42+00:00\n"
+"POT-Creation-Date: 2026-12-22T13:43:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-product-filter\n"
@@ -50,8 +50,8 @@ msgstr ""
 #: modules/overview/class-woobewoo-pf-overview-controller.php:55
 #: modules/setup/class-woobewoo-pf-setup-controller.php:253
 #: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:291
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:385
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:500
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:391
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:506
 msgid "Done"
 msgstr ""
 
@@ -132,7 +132,7 @@ msgid "Database error detected"
 msgstr ""
 
 #: classes/class-woobewoo-pf-model.php:217
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:337
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:343
 msgid "Invalid ID"
 msgstr ""
 
@@ -259,7 +259,7 @@ msgid "Facets and product filtering for WooCommerce shops."
 msgstr ""
 
 #: modules/abilities/class-woobewoo-pf-abilities.php:184
-#: modules/links/class-woobewoo-pf-links.php:1163
+#: modules/links/class-woobewoo-pf-links.php:1217
 msgid "Too many requests. Try again in a minute."
 msgstr ""
 
@@ -369,9 +369,9 @@ msgid "Copied"
 msgstr ""
 
 #: modules/abilities/class-woobewoo-pf-mcp.php:444
-#: modules/links/class-woobewoo-pf-links.php:1060
+#: modules/links/class-woobewoo-pf-links.php:1114
 #: modules/speed/views/class-woobewoo-pf-speed-view.php:50
-#: modules/speed/views/tpl/speedTab.php:122
+#: modules/speed/views/tpl/speedTab.php:123
 msgid "Copy"
 msgstr ""
 
@@ -581,7 +581,7 @@ msgid "Product brands"
 msgstr ""
 
 #: modules/brands/views/class-woobewoo-pf-brands-view.php:137
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:975
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:981
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1990
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2240
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2432
@@ -749,7 +749,7 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:345
 #: modules/setup/pros-cons.php:19
 #: modules/woofilters/admin-schema.php:92
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:806
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:819
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:29
 msgid "Price"
 msgstr ""
@@ -758,7 +758,7 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:503
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:553
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:356
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:808
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:821
 msgid "Stock"
 msgstr ""
 
@@ -771,8 +771,8 @@ msgstr ""
 #: modules/schema/class-woobewoo-pf-schema.php:378
 #: modules/setup/pros-cons.php:67
 #: modules/woofilters/admin-schema.php:93
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:810
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1662
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:823
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1851
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:89
 msgid "On sale"
 msgstr ""
@@ -784,8 +784,8 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:362
 #: modules/schema/class-woobewoo-pf-schema.php:380
 #: modules/woofilters/admin-schema.php:94
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:812
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1665
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:825
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1854
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:82
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2642
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersFeatured.php:46
@@ -802,7 +802,7 @@ msgstr ""
 #: modules/setup/pros-cons.php:43
 #: modules/woofilters/admin-schema.php:90
 #: modules/woofilters/admin-schema.php:357
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:814
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:827
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:103
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:293
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3027
@@ -814,7 +814,7 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:522
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:368
 #: modules/woofilters/admin-schema.php:91
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:816
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:829
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:45
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAttribute.php:398
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:105
@@ -829,8 +829,8 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:489
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:480
 #: modules/importers/models/class-woobewoo-pf-importer-husky-model.php:748
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:818
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:821
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:831
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:834
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAttribute.php:251
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAuthor.php:89
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersTags.php:143
@@ -840,7 +840,7 @@ msgstr ""
 #: modules/cli/class-woobewoo-pf-cli.php:146
 #: modules/importers/class-woobewoo-pf-importers-controller.php:81
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:575
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:823
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:836
 msgid "Seller"
 msgstr ""
 
@@ -915,8 +915,8 @@ msgstr ""
 #: modules/help/class-woobewoo-pf-help.php:25
 #: modules/help/class-woobewoo-pf-help.php:35
 #: modules/speed/views/tpl/speedTab.php:26
-#: modules/speed/views/tpl/speedTab.php:87
 #: modules/speed/views/tpl/speedTab.php:88
+#: modules/speed/views/tpl/speedTab.php:89
 msgid "Help"
 msgstr ""
 
@@ -1105,8 +1105,8 @@ msgid "Short guides"
 msgstr ""
 
 #: modules/help/views/tpl/helpTab.php:48
-#: modules/speed/views/tpl/speedTab.php:96
 #: modules/speed/views/tpl/speedTab.php:97
+#: modules/speed/views/tpl/speedTab.php:98
 msgid "Support"
 msgstr ""
 
@@ -1778,7 +1778,7 @@ msgid "Its settings are missing (saved before the editor was finished); nothing 
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-berocket-model.php:415
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:109
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:114
 msgid "Apply"
 msgstr ""
 
@@ -1787,8 +1787,8 @@ msgid "our Apply button (auto_update_filter 0, show_filtering_button 1, apply_bu
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-berocket-model.php:419
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2050
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:188
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2239
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:193
 msgid "Clear all"
 msgstr ""
 
@@ -2058,7 +2058,7 @@ msgid "Every page"
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:212
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1955
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2144
 msgid "Product pages"
 msgstr ""
 
@@ -2375,9 +2375,9 @@ msgstr ""
 #: modules/schema/class-woobewoo-pf-schema.php:376
 #: modules/setup/pros-cons.php:73
 #: modules/woofilters/admin-schema.php:89
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1423
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1658
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:941
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1600
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1847
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:946
 msgid "In stock"
 msgstr ""
 
@@ -3106,7 +3106,7 @@ msgstr ""
 #: modules/setup/class-woobewoo-pf-setup-controller.php:85
 #: modules/setup/views/class-woobewoo-pf-setup-view.php:78
 #: modules/speed/views/class-woobewoo-pf-speed-view.php:37
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2062
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2251
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:138
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:210
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:353
@@ -3257,7 +3257,7 @@ msgstr ""
 
 #. translators: %s: filter name
 #: modules/importers/views/class-woobewoo-pf-importers-view.php:73
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:3210
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3214
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:220
 msgid "Edit"
 msgstr ""
@@ -3412,7 +3412,7 @@ msgid "Nothing from this plugin on this site."
 msgstr ""
 
 #: modules/importers/views/tpl/importersTab.php:95
-#: modules/links/class-woobewoo-pf-links.php:1063
+#: modules/links/class-woobewoo-pf-links.php:1117
 msgid "Close"
 msgstr ""
 
@@ -3529,63 +3529,63 @@ msgctxt "url segment"
 msgid "search"
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1025
+#: modules/links/class-woobewoo-pf-links.php:1079
 msgid "Link copied"
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1026
+#: modules/links/class-woobewoo-pf-links.php:1080
 msgid "Could not create the link. Try again."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1027
+#: modules/links/class-woobewoo-pf-links.php:1081
 msgid "Making your link"
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1028
+#: modules/links/class-woobewoo-pf-links.php:1082
 msgid "QR code for this selection"
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1056
+#: modules/links/class-woobewoo-pf-links.php:1110
 msgid "Share"
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1057
+#: modules/links/class-woobewoo-pf-links.php:1111
 msgid "Share this selection"
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1058
+#: modules/links/class-woobewoo-pf-links.php:1112
 msgid "Short link"
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1218
+#: modules/links/class-woobewoo-pf-links.php:1272
 msgid "The link must point to this shop."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1221
+#: modules/links/class-woobewoo-pf-links.php:1275
 msgid "Pick at least one filter before sharing."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1225
+#: modules/links/class-woobewoo-pf-links.php:1279
 msgid "Could not create the link."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1233
-#: modules/links/class-woobewoo-pf-links.php:1241
+#: modules/links/class-woobewoo-pf-links.php:1287
+#: modules/links/class-woobewoo-pf-links.php:1295
 msgid "No such link."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1287
+#: modules/links/class-woobewoo-pf-links.php:1341
 msgid "Pretty filter links are registered"
 msgstr ""
 
 #. translators: %d: count
-#: modules/links/class-woobewoo-pf-links.php:1288
+#: modules/links/class-woobewoo-pf-links.php:1342
 #, php-format
 msgid "%d rewrite rules (shop, categories, tags, brands)."
 msgstr ""
 
 #. translators: %d: count
-#: modules/links/class-woobewoo-pf-links.php:1288
+#: modules/links/class-woobewoo-pf-links.php:1342
 msgid "Save Settings > Permalinks once to refresh the rules."
 msgstr ""
 
@@ -3665,7 +3665,7 @@ msgstr ""
 #: modules/measures/blocks/class-woobewoo-pf-measures-dimensions.php:59
 #: modules/measures/blocks/class-woobewoo-pf-measures-stockqty.php:50
 #: modules/measures/class-woobewoo-pf-measures-range.php:338
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2080
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2269
 msgid "Any"
 msgstr ""
 
@@ -3778,11 +3778,11 @@ msgstr ""
 #: modules/measures/class-woobewoo-pf-measures-range.php:174
 #: modules/measures/class-woobewoo-pf-measures-range.php:298
 #: modules/schema/class-woobewoo-pf-schema.php:367
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1614
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1707
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2068
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:705
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1145
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1803
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1896
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2257
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:710
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1150
 #: modules/woofilters/views/tpl/woofiltersEditAdmin.php:67
 #, php-format
 msgid "%1$s to %2$s"
@@ -3792,8 +3792,8 @@ msgstr ""
 #. translators: %s: price; and 1: lower price, 2: higher price
 #. translators: %s: price
 #: modules/measures/class-woobewoo-pf-measures-range.php:178
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1614
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2077
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1803
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2266
 #, php-format
 msgid "Under %s"
 msgstr ""
@@ -3801,37 +3801,37 @@ msgstr ""
 #. translators: %s: value with its unit ("5 kg")
 #. translators: %s: price
 #: modules/measures/class-woobewoo-pf-measures-range.php:181
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1622
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2079
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1811
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2268
 #, php-format
 msgid "Over %s"
 msgstr ""
 
 #. translators: %s: filter block title, lower case
 #: modules/measures/class-woobewoo-pf-measures-range.php:291
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:698
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1138
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:703
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1143
 #, php-format
 msgid "Minimum %s"
 msgstr ""
 
 #. translators: %s: filter block title, lower case
 #: modules/measures/class-woobewoo-pf-measures-range.php:293
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:700
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1140
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:705
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1145
 #, php-format
 msgid "Maximum %s"
 msgstr ""
 
 #: modules/measures/class-woobewoo-pf-measures-range.php:296
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:703
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1143
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:708
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1148
 msgid "Min"
 msgstr ""
 
 #: modules/measures/class-woobewoo-pf-measures-range.php:299
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:706
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1146
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:711
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1151
 msgid "Max"
 msgstr ""
 
@@ -4006,7 +4006,7 @@ msgstr ""
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1362
 #: modules/setup/views/tpl/setupWizard.php:20
 #: modules/woofilters/admin-schema.php:146
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2049
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2238
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:78
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:40
 msgid "Filters"
@@ -4281,7 +4281,7 @@ msgid "You'll find instant answers to almost any question by searching our docum
 msgstr ""
 
 #: modules/overview/views/tpl/overviewTabContent.php:125
-#: modules/speed/views/tpl/speedTab.php:104
+#: modules/speed/views/tpl/speedTab.php:105
 msgid "Subject"
 msgstr ""
 
@@ -4415,16 +4415,16 @@ msgstr ""
 
 #. translators: %s: price
 #: modules/schema/class-woobewoo-pf-schema.php:370
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1714
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2066
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1903
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2255
 #, php-format
 msgid "from %s"
 msgstr ""
 
 #. translators: %s: price
 #: modules/schema/class-woobewoo-pf-schema.php:373
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1711
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2064
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1900
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2253
 #, php-format
 msgid "up to %s"
 msgstr ""
@@ -4432,10 +4432,10 @@ msgstr ""
 #. translators: %d: stars
 #. translators: %d: number of stars
 #: modules/schema/class-woobewoo-pf-schema.php:383
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1669
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2096
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:993
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1023
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1858
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2285
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:998
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1028
 #, php-format
 msgid "%d stars and up"
 msgstr ""
@@ -4623,8 +4623,8 @@ msgid "Dropdowns in a tight row. Saves space above the products."
 msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1359
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:213
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1034
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:218
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1039
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:901
 #: modules/woofilters/views/tpl/woofiltersEditTabOptions.php:644
 #: modules/woofilters/views/tpl/woofiltersEditTabOptions.php:790
@@ -5088,19 +5088,19 @@ msgstr ""
 msgid "Unknown setting."
 msgstr ""
 
-#: modules/speed/class-woobewoo-pf-speed-controller.php:173
+#: modules/speed/class-woobewoo-pf-speed-controller.php:174
 msgid "Fill in the subject, the message and your email."
 msgstr ""
 
-#: modules/speed/class-woobewoo-pf-speed-controller.php:181
+#: modules/speed/class-woobewoo-pf-speed-controller.php:182
 msgid "Sent. Pro: first reply within one business day. A copy is kept here."
 msgstr ""
 
-#: modules/speed/class-woobewoo-pf-speed-controller.php:183
+#: modules/speed/class-woobewoo-pf-speed-controller.php:184
 msgid "Saved here, but your site could not send email. Paste the diagnostics into a forum post instead."
 msgstr ""
 
-#: modules/speed/class-woobewoo-pf-speed-controller.php:214
+#: modules/speed/class-woobewoo-pf-speed-controller.php:215
 msgid "Saved counts cleared. Shoppers get fresh counts from the next page they open."
 msgstr ""
 
@@ -5142,7 +5142,7 @@ msgstr ""
 
 #. translators: %d: number of controls
 #: modules/speed/class-woobewoo-pf-speed.php:492
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2227
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2416
 msgid "Every control has a label"
 msgstr ""
 
@@ -5432,7 +5432,7 @@ msgstr ""
 
 #. translators: %d: score
 #: modules/speed/views/tpl/speedTab.php:75
-#: modules/speed/views/tpl/speedTab.php:122
+#: modules/speed/views/tpl/speedTab.php:123
 msgid "Not checked yet"
 msgstr ""
 
@@ -5445,106 +5445,106 @@ msgstr ""
 msgid "Create llms.txt"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:90
+#: modules/speed/views/tpl/speedTab.php:91
 msgid "Check my store works with the filter"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:90
+#: modules/speed/views/tpl/speedTab.php:91
 msgid "Finds your product grid and proves the filter can hook into it."
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:90
+#: modules/speed/views/tpl/speedTab.php:91
 msgid "Run the check"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:92
+#: modules/speed/views/tpl/speedTab.php:93
 msgid "Download a diagnostics file"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:92
+#: modules/speed/views/tpl/speedTab.php:93
 msgid "Theme, builders, plugins, filters, index health. No emails or keys. Attach it to a ticket so the first answer is the fix."
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:92
+#: modules/speed/views/tpl/speedTab.php:93
 msgid "Download"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:98
+#: modules/speed/views/tpl/speedTab.php:99
 msgid "Free: the wordpress.org forum, answered within a few days. Pro: first reply within one business day. That promise is public."
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:100
+#: modules/speed/views/tpl/speedTab.php:101
 msgid "Read the docs"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:101
+#: modules/speed/views/tpl/speedTab.php:102
 msgid "Open a ticket"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:105
+#: modules/speed/views/tpl/speedTab.php:106
 msgid "What happens, and what did you expect?"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:106
+#: modules/speed/views/tpl/speedTab.php:107
 msgid "Your email for the reply"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:107
+#: modules/speed/views/tpl/speedTab.php:108
 msgid "Send to"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:108
+#: modules/speed/views/tpl/speedTab.php:109
 msgid "Attach diagnostics"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:108
+#: modules/speed/views/tpl/speedTab.php:109
 msgid "The same file as the download above. No emails or keys inside."
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:109
+#: modules/speed/views/tpl/speedTab.php:110
 msgid "Send the ticket"
 msgstr ""
 
 #. translators: 1: number, 2: time ago
-#: modules/speed/views/tpl/speedTab.php:112
+#: modules/speed/views/tpl/speedTab.php:113
 #, php-format
 msgid "%1$s ticket sent, last one %2$s ago."
 msgid_plural "%1$s tickets sent, last one %2$s ago."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/speed/views/tpl/speedTab.php:116
+#: modules/speed/views/tpl/speedTab.php:117
 msgid "Accessibility"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:117
+#: modules/speed/views/tpl/speedTab.php:118
 msgid "Works with screen readers"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:117
+#: modules/speed/views/tpl/speedTab.php:118
 msgid "Checked per filter"
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:118
+#: modules/speed/views/tpl/speedTab.php:119
 msgid "Each filter is checked for real buttons, labels, 44px targets, focus rings and a live region for the result count."
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:120
+#: modules/speed/views/tpl/speedTab.php:121
 msgid "No filters yet."
 msgstr ""
 
-#: modules/speed/views/tpl/speedTab.php:122
+#: modules/speed/views/tpl/speedTab.php:123
 msgid "Check"
 msgstr ""
 
 #. translators: %d: number
-#: modules/speed/views/tpl/speedTab.php:128
+#: modules/speed/views/tpl/speedTab.php:129
 #, php-format
 msgid "Advanced settings · %d switches from version 3"
 msgstr ""
 
 #. translators: %d: number
-#: modules/speed/views/tpl/speedTab.php:129
+#: modules/speed/views/tpl/speedTab.php:130
 msgid "Everything from the old Settings screen, in plain words. Saved as you change them."
 msgstr ""
 
@@ -5658,12 +5658,12 @@ msgid "No colour"
 msgstr ""
 
 #: modules/swatches/class-woobewoo-pf-swatches.php:633
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2118
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2307
 msgid "Your session expired. Reload the page and try again."
 msgstr ""
 
 #: modules/swatches/class-woobewoo-pf-swatches.php:636
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2121
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2310
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -5897,7 +5897,7 @@ msgid "Show each variation as its own product"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:130
-msgid "A red 42 and a blue 42 become two cards in the grid."
+msgid "Classic engine: a red 42 and a blue 42 become two cards in the grid. 4.0 engine: one card per product, with the photo and price of the variation that matches the picks."
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:131
@@ -6277,8 +6277,8 @@ msgid "The \"Show more\" link says"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:189
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2056
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:338
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2245
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:343
 msgid "Show more"
 msgstr ""
 
@@ -7570,29 +7570,29 @@ msgstr ""
 msgid "Preview is not available (the setup module is off)."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:530
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:543
 msgid "settings cannot be read"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:532
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:545
 msgid "no blocks"
 msgstr ""
 
 #. translators: %s: variation label (for example "size 42")
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1415
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1592
 #, php-format
 msgid "Sold out in %s"
 msgstr ""
 
 #. translators: %s: variation label (for example "size 42")
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1415
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1658
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:942
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1592
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1847
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:947
 msgid "Sold out"
 msgstr ""
 
 #. translators: 1: number of items left in stock, 2: variation label; and %d: number of items left in stock
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1419
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1596
 #, php-format
 msgid "Only %1$d left in %2$s"
 msgid_plural "Only %1$d left in %2$s"
@@ -7600,7 +7600,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items left in stock, 2: variation label; and %d: number of items left in stock
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1419
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1596
 #, php-format
 msgid "Only %d left"
 msgid_plural "Only %d left"
@@ -7608,317 +7608,317 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: variation label (for example "size 42")
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1423
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1600
 #, php-format
 msgid "In stock in %s"
 msgstr ""
 
 #. translators: %s: number of products
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1514
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2042
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1025
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1703
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2231
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1030
 #, php-format
 msgid "%s product"
 msgid_plural "%s products"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1658
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:943
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1847
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:948
 msgid "On backorder"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1939
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2128
 msgid "Previous page"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1939
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2128
 msgid "Previous"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1954
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2143
 msgid "Next page"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1954
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1244
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2143
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1249
 msgid "Next"
 msgstr ""
 
 #. translators: %s: number of products
 #. translators: %s: number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2040
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2229
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:214
 #, php-format
 msgid "%s products"
 msgstr ""
 
 #. translators: %s: number of results
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2044
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2233
 #, php-format
 msgid "Show %s results"
 msgstr ""
 
 #. translators: %s: number of results
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2046
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2235
 #, php-format
 msgid "Show %s result"
 msgstr ""
 
 #. translators: %s: number of products
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2048
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2237
 #, php-format
 msgid "%s products match"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2051
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:187
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1224
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2240
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:192
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1229
 msgid "Close filters"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2052
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:311
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2241
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:316
 msgid "remove"
 msgstr ""
 
 #. translators: %s: list of the remembered filter choices
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2054
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2243
 #, php-format
 msgid "You filtered by %s last time."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2055
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2244
 msgid "Use it again?"
 msgstr ""
 
 #. translators: %s: name of the parent category
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2058
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:902
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2247
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:907
 #, php-format
 msgid "Show the subcategories of %s"
 msgstr ""
 
 #. translators: %s: name of the parent category
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2060
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:902
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2249
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:907
 #, php-format
 msgid "Hide the subcategories of %s"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2061
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2250
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:207
 msgid "Loading…"
 msgstr ""
 
 #. translators: 1: current question number, 2: number of questions
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2070
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2259
 #, php-format
 msgid "Question %1$d of %2$d"
 msgstr ""
 
 #. translators: %s: title of the next question
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2072
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2261
 #, php-format
 msgid "Next: %s"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2073
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:189
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1228
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2262
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:194
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1233
 msgid "Show results"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2074
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1244
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2263
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1249
 msgid "Back"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2075
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1239
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2264
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1244
 msgid "Skip to all products"
 msgstr ""
 
 #. translators: 1: number of items left in stock, 2: term name
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2082
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:419
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2271
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:424
 #, php-format
 msgid "%1$d left in %2$s"
 msgstr ""
 
 #. translators: %s: option label
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2084
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2273
 #, php-format
 msgid "%s, picked"
 msgstr ""
 
 #. translators: %d: step number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2086
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2275
 #, php-format
 msgid "Step %d done"
 msgstr ""
 
 #. translators: %d: step number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2088
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2277
 #, php-format
 msgid "Step %d, current"
 msgstr ""
 
 #. translators: %d: step number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2090
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2279
 #, php-format
 msgid "Step %d"
 msgstr ""
 
 #. translators: 1: number of products matching so far
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2092
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2281
 #, php-format
 msgid "%1$s products so far. Pick one to narrow it down."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2093
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2282
 msgid "and"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2094
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:949
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2283
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:954
 msgid "In stock only"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2097
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2286
 msgid "Nothing left to pick here."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2126
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2315
 msgid "Unknown filter"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2190
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2192
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2379
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2381
 msgid "Uses the 4.0 storefront engine"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2190
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2379
 msgid "This filter runs the legacy engine. Switch it to engine 4 in the builder to get the tested markup."
 msgstr ""
 
 #. translators: %d: number of controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2227
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2416
 #, php-format
 msgid "%d controls have no label."
 msgstr ""
 
 #. translators: %d: number of controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2227
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2416
 #, php-format
 msgid "%d controls checked."
 msgstr ""
 
 #. translators: %d: number of buttons
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2239
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2428
 msgid "Every button has a name"
 msgstr ""
 
 #. translators: %d: number of buttons
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2239
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2428
 #, php-format
 msgid "%d buttons have no name."
 msgstr ""
 
 #. translators: %d: number of buttons
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2239
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2428
 #, php-format
 msgid "%d buttons checked."
 msgstr ""
 
 #. translators: %d: number of groups
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2250
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2439
 msgid "Every group of options has a heading (legend)"
 msgstr ""
 
 #. translators: %d: number of groups
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2250
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2439
 #, php-format
 msgid "%d groups checked."
 msgstr ""
 
 #. translators: %d: number of roles
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2267
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2456
 msgid "Roles carry their state (checked, modal, slider values)"
 msgstr ""
 
 #. translators: %d: number of roles
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2267
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2456
 #, php-format
 msgid "%d roles are incomplete."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2271
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2460
 msgid "A live region announces the product count"
 msgstr ""
 
 #. translators: %d: number of dialogs
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2282
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2471
 msgid "The drawer and the finder are labelled dialogs"
 msgstr ""
 
 #. translators: %d: number of dialogs
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2282
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2471
 #, php-format
 msgid "%d dialogs found."
 msgstr ""
 
 #. translators: %d: number of duplicate ids
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2295
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2484
 msgid "No duplicate ids"
 msgstr ""
 
 #. translators: %d: number of duplicate ids
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2295
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2484
 #, php-format
 msgid "%d duplicate ids."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2310
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2499
 msgid "Pictures have alt text and icons are hidden from screen readers"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2332
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2521
 msgid "Text contrast is at least 4.5:1 for the configured colours"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2337
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2526
 msgid "Keyboard focus is visible (3px ring)"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2338
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2527
 msgid "Tap targets are at least 44px"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2339
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2528
 msgid "Motion is reduced when the shopper asks for it"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2340
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2529
 msgid "The stylesheet has no !important rules"
 msgstr ""
 
 #. translators: %d: number of swatch controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2346
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2535
 msgid "Swatches and squares are keyboard operable controls"
 msgstr ""
 
 #. translators: %d: number of swatch controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2346
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2535
 #, php-format
 msgid "%d swatch controls checked."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2355
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2544
 msgid "Price sliders expose their values to screen readers"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2417
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2606
 msgid "Filter tested to WCAG 2.2 AA"
 msgstr ""
 
@@ -7926,56 +7926,63 @@ msgstr ""
 msgid "Duplicate filter"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:315
+#. translators: %d: number of versions
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:302
+#: modules/woofilters/views/tpl/woofiltersEditAdmin.php:83
+#, php-format
+msgid "History (%d)"
+msgstr ""
+
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:321
 msgid "Invalid data"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:354
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:360
 msgid "Restored."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:408
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:414
 msgid "Filter not found"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:420
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:426
 msgid "Switched off"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:420
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:426
 msgid "Switched on"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:444
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:450
 msgid "Pick at least one filter to export."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:470
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:476
 msgid "No filter with these ids."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:1023
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:1029
 msgid "Unknown list."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:3203
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3207
 msgid "Add New Filter"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:3218
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3222
 msgid "Show All Filters"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:3516
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:303
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3520
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:308
 msgid "Picked"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:5416
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:5420
 msgid "Select..."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:5607
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:5611
 msgid "No products were found matching your selection."
 msgstr ""
 
@@ -8213,108 +8220,108 @@ msgstr ""
 msgid "On Sale"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:101
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:106
 msgid "Find it step by step"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:186
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:191
 msgid "All filters"
 msgstr ""
 
 #. translators: %s: number of products
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:191
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:196
 #, php-format
 msgid "Show %s products"
 msgstr ""
 
 #. translators: %s: filter title or site name
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:201
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1237
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:206
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1242
 #, php-format
 msgid "%s finder"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:212
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:217
 msgid "Show less"
 msgstr ""
 
 #. translators: 1: the "Show more" label, 2: number of hidden values
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:215
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:220
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:223
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:228
 msgid "How much do you want to spend?"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:225
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:230
 msgid "Only show what is in stock?"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:227
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:232
 msgid "How well rated should it be?"
 msgstr ""
 
 #. translators: %s: filter block title, lower case (for example "size")
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:235
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:240
 #, php-format
 msgid "Which %s?"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:296
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1226
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:301
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1231
 msgid "Use your last filters again"
 msgstr ""
 
 #. translators: %s: filter block title
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:390
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:395
 #, php-format
 msgid "Show or hide %s"
 msgstr ""
 
 #. translators: %s: filter block title
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:811
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:816
 #, php-format
 msgid "Search %s"
 msgstr ""
 
 #. translators: %s: filter block title
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:811
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:816
 msgid "Search…"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:974
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:979
 msgid "On sale only"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:974
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:979
 msgid "Featured only"
 msgstr ""
 
 #. translators: %d: number of stars
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:993
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1023
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:998
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1028
 msgid "5 stars"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1093
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1098
 msgid "Search products"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1240
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1245
 msgid "Finder steps"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1241
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1246
 msgid "Your answers"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1243
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1248
 msgid "Answers"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1245
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1250
 msgid "Free in 4.0. Year, make and model with \"my garage\" is Pro."
 msgstr ""
 
@@ -9012,12 +9019,6 @@ msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersEditAdmin.php:77
 msgid "Back to filters"
-msgstr ""
-
-#. translators: %d: number of versions
-#: modules/woofilters/views/tpl/woofiltersEditAdmin.php:83
-#, php-format
-msgid "History (%d)"
 msgstr ""
 
 #. translators: %d: number of versions

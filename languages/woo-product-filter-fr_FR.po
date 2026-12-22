@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Product Filter by WooBeWoo - Development (trunk) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2023-04-22 07:49+0000\n"
+"PO-Revision-Date: 2026-12-22 12:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -6137,3 +6137,374 @@ msgstr "Bouton d’action"
 #: ../woofilter-pro/woofilterpro/views/tpl/partEditTabOptionsContentPro.php:193
 msgid "Сlear other filters"
 msgstr "Effacer les autres filtres"
+
+#. 4.1.4: 4.0 storefront
+msgid "Stock"
+msgstr "Stock"
+
+#. 4.1.4: 4.0 storefront
+msgid "Seller"
+msgstr "Vendeur"
+
+#. 4.1.4: 4.0 storefront
+msgid "Apply"
+msgstr "Appliquer"
+
+#. 4.1.4: 4.0 storefront
+msgid "Clear all"
+msgstr "Tout effacer"
+
+#. 4.1.4: 4.0 storefront
+msgid "Product pages"
+msgstr "Pages de produits"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: variation label (for example "size 42")
+msgid "In stock"
+msgstr "En stock"
+
+#. 4.1.4: 4.0 storefront
+msgid "Something went wrong. Try again."
+msgstr "Une erreur s'est produite. Veuillez réessayer."
+
+#. 4.1.4: 4.0 storefront
+msgid "Any"
+msgstr "Tous"
+
+#. 4.1.4: 4.0 storefront
+#. translators: 1: lower value, 2: higher value with its unit ("2 to 5 kg")
+#. translators: 1: minimum value, 2: maximum value
+#. translators: 1: min price 2: max price
+#. translators: %s: price; and 1: lower price, 2: higher price
+#. translators: 1: lower price, 2: higher price
+#. translators: 1: lower value, 2: higher value
+#. translators: 1: lowest price 2: highest price
+msgid "%1$s to %2$s"
+msgstr "%1$s à %2$s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: value with its unit ("2 kg")
+#. translators: %s: price; and 1: lower price, 2: higher price
+#. translators: %s: price
+msgid "Under %s"
+msgstr "Moins de %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: value with its unit ("5 kg")
+#. translators: %s: price
+msgid "Over %s"
+msgstr "Plus de %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: filter block title, lower case
+msgid "Minimum %s"
+msgstr "Minimum %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: filter block title, lower case
+msgid "Maximum %s"
+msgstr "Maximum %s"
+
+#. 4.1.4: 4.0 storefront
+msgid "Min"
+msgstr "Min"
+
+#. 4.1.4: 4.0 storefront
+msgid "Max"
+msgstr "Max"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: price
+msgid "from %s"
+msgstr "à partir de %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: price
+msgid "up to %s"
+msgstr "jusqu'à %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %d: stars
+#. translators: %d: number of stars
+msgid "%d stars and up"
+msgstr "%d étoiles et plus"
+
+#. 4.1.4: 4.0 storefront
+msgid "Your session expired. Reload the page and try again."
+msgstr "Votre session a expiré. Rechargez la page et réessayez."
+
+#. 4.1.4: 4.0 storefront
+msgid "You do not have permission to do this."
+msgstr "Vous n'avez pas l'autorisation de faire cela."
+
+#. 4.1.4: 4.0 storefront
+msgid "Show more"
+msgstr "Afficher plus"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: variation label (for example "size 42")
+msgid "Sold out in %s"
+msgstr "Épuisé en %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: variation label (for example "size 42")
+msgid "Sold out"
+msgstr "Épuisé"
+
+#. 4.1.4: 4.0 storefront
+#. translators: 1: number of items left in stock, 2: variation label; and %d: number of items left in stock
+msgid "Only %1$d left in %2$s"
+msgid_plural "Only %1$d left in %2$s"
+msgstr[0] "Plus que %1$d en %2$s"
+msgstr[1] "Plus que %1$d en %2$s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: 1: number of items left in stock, 2: variation label; and %d: number of items left in stock
+msgid "Only %d left"
+msgid_plural "Only %d left"
+msgstr[0] "Plus que %d"
+msgstr[1] "Plus que %d"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: variation label (for example "size 42")
+msgid "In stock in %s"
+msgstr "En stock en %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: number of products
+msgid "%s product"
+msgid_plural "%s products"
+msgstr[0] "%s produit"
+msgstr[1] "%s produits"
+
+#. 4.1.4: 4.0 storefront
+msgid "On backorder"
+msgstr "En réapprovisionnement"
+
+#. 4.1.4: 4.0 storefront
+msgid "Previous page"
+msgstr "Page précédente"
+
+#. 4.1.4: 4.0 storefront
+msgid "Previous"
+msgstr "Précédent"
+
+#. 4.1.4: 4.0 storefront
+msgid "Next page"
+msgstr "Page suivante"
+
+#. 4.1.4: 4.0 storefront
+msgid "Next"
+msgstr "Suivant"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: number of products
+#. translators: %s: number
+msgid "%s products"
+msgstr "%s produits"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: number of results
+msgid "Show %s results"
+msgstr "Afficher %s résultats"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: number of results
+msgid "Show %s result"
+msgstr "Afficher %s résultat"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: number of products
+msgid "%s products match"
+msgstr "%s produits correspondent"
+
+#. 4.1.4: 4.0 storefront
+msgid "Close filters"
+msgstr "Fermer les filtres"
+
+#. 4.1.4: 4.0 storefront
+msgid "remove"
+msgstr "retirer"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: list of the remembered filter choices
+msgid "You filtered by %s last time."
+msgstr "La dernière fois, vous avez filtré par %s."
+
+#. 4.1.4: 4.0 storefront
+msgid "Use it again?"
+msgstr "Le réutiliser ?"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: name of the parent category
+msgid "Show the subcategories of %s"
+msgstr "Afficher les sous-catégories de %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: name of the parent category
+msgid "Hide the subcategories of %s"
+msgstr "Masquer les sous-catégories de %s"
+
+#. 4.1.4: 4.0 storefront
+msgid "Loading…"
+msgstr "Chargement…"
+
+#. 4.1.4: 4.0 storefront
+#. translators: 1: current question number, 2: number of questions
+msgid "Question %1$d of %2$d"
+msgstr "Question %1$d sur %2$d"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: title of the next question
+msgid "Next: %s"
+msgstr "Suivant : %s"
+
+#. 4.1.4: 4.0 storefront
+msgid "Show results"
+msgstr "Afficher les résultats"
+
+#. 4.1.4: 4.0 storefront
+msgid "Back"
+msgstr "Retour"
+
+#. 4.1.4: 4.0 storefront
+msgid "Skip to all products"
+msgstr "Voir tous les produits"
+
+#. 4.1.4: 4.0 storefront
+#. translators: 1: number of items left in stock, 2: term name
+msgid "%1$d left in %2$s"
+msgstr "Plus que %1$d en %2$s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: option label
+msgid "%s, picked"
+msgstr "%s, sélectionné"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %d: step number
+msgid "Step %d done"
+msgstr "Étape %d terminée"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %d: step number
+msgid "Step %d, current"
+msgstr "Étape %d, en cours"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %d: step number
+msgid "Step %d"
+msgstr "Étape %d"
+
+#. 4.1.4: 4.0 storefront
+#. translators: 1: number of products matching so far
+msgid "%1$s products so far. Pick one to narrow it down."
+msgstr "%1$s produits pour l'instant. Choisissez une option pour affiner."
+
+#. 4.1.4: 4.0 storefront
+msgid "and"
+msgstr "et"
+
+#. 4.1.4: 4.0 storefront
+msgid "In stock only"
+msgstr "En stock uniquement"
+
+#. 4.1.4: 4.0 storefront
+msgid "Nothing left to pick here."
+msgstr "Plus rien à choisir ici."
+
+#. 4.1.4: 4.0 storefront
+msgid "Picked"
+msgstr "Sélectionné"
+
+#. 4.1.4: 4.0 storefront
+msgid "Find it step by step"
+msgstr "Trouver étape par étape"
+
+#. 4.1.4: 4.0 storefront
+msgid "All filters"
+msgstr "Tous les filtres"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: number of products
+msgid "Show %s products"
+msgstr "Afficher %s produits"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: filter title or site name
+msgid "%s finder"
+msgstr "Assistant : %s"
+
+#. 4.1.4: 4.0 storefront
+msgid "Show less"
+msgstr "Afficher moins"
+
+#. 4.1.4: 4.0 storefront
+#. translators: 1: the "Show more" label, 2: number of hidden values
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#. 4.1.4: 4.0 storefront
+msgid "How much do you want to spend?"
+msgstr "Quel est votre budget ?"
+
+#. 4.1.4: 4.0 storefront
+msgid "Only show what is in stock?"
+msgstr "Afficher uniquement les produits en stock ?"
+
+#. 4.1.4: 4.0 storefront
+msgid "How well rated should it be?"
+msgstr "Quelle note minimale ?"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: filter block title, lower case (for example "size")
+msgid "Which %s?"
+msgstr "%s ?"
+
+#. 4.1.4: 4.0 storefront
+msgid "Use your last filters again"
+msgstr "Réutiliser vos derniers filtres"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: filter block title
+msgid "Show or hide %s"
+msgstr "Afficher ou masquer %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: filter block title
+msgid "Search %s"
+msgstr "Rechercher dans %s"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %s: filter block title
+msgid "Search…"
+msgstr "Rechercher…"
+
+#. 4.1.4: 4.0 storefront
+msgid "On sale only"
+msgstr "En promotion uniquement"
+
+#. 4.1.4: 4.0 storefront
+msgid "Featured only"
+msgstr "Mis en avant uniquement"
+
+#. 4.1.4: 4.0 storefront
+#. translators: %d: number of stars
+msgid "5 stars"
+msgstr "5 étoiles"
+
+#. 4.1.4: 4.0 storefront
+msgid "Search products"
+msgstr "Rechercher des produits"
+
+#. 4.1.4: 4.0 storefront
+msgid "Finder steps"
+msgstr "Étapes de l'assistant"
+
+#. 4.1.4: 4.0 storefront
+msgid "Your answers"
+msgstr "Vos réponses"
+
+#. 4.1.4: 4.0 storefront
+msgid "Answers"
+msgstr "Réponses"
