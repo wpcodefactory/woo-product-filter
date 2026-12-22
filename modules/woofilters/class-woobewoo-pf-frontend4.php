@@ -2185,6 +2185,28 @@ class WooBeWoo_PF_Frontend4 {
 		self::$rootTokens = array();
 	}
 
+	/**
+	 * 4.1.4 (Zendesk 40291): a phone drawer with its own phone width keeps its form hidden on phones until the script
+	 * has moved it into the drawer (filter.css covers the default 768 px), so the filter does not draw open and jump
+	 * away on load. Numbers only reach the rule (absint), and the selector holds the filter's numeric id.
+	 */
+	protected static function drawer_breakpoint_css() {
+		$css = '';
+		foreach ( self::filters() as $f ) {
+			if ( ! self::is_engine4( $f['id'], $f['settings'] ) || ! self::setting( $f['settings'], 'mobile_drawer' ) || self::setting( $f['settings'], 'mobile_drawer_always' ) ) {
+				continue;
+			}
+			$bp = absint( self::setting( $f['settings'], 'mobile_breakpoint' ) );
+			if ( $bp < 2 || 768 === $bp ) {
+				continue;
+			}
+			$css .= '@media (max-width: ' . ( $bp - 1 ) . 'px){.wpf4--drawer[data-filter="' . absint( $f['id'] ) . '"]:not(.wpf4--drawer-moved) > .wpf4__form{display:none}}';
+		}
+		if ( '' !== $css ) {
+			wp_add_inline_style( 'woobewoo-pf-frontend-4', $css );
+		}
+	}
+
 	public static function enqueue( $filter ) {
 		if ( self::$assetsDone ) {
 			return;
@@ -2193,6 +2215,7 @@ class WooBeWoo_PF_Frontend4 {
 		$path = WPF_MODULES_PATH . 'woofilters/';
 		$ver  = defined( 'WPF_VERSION' ) ? WPF_VERSION : self::VERSION;
 		wp_enqueue_style( 'woobewoo-pf-frontend-4', $path . 'css/frontend-4/filter.css', array(), $ver );
+		self::drawer_breakpoint_css();
 		$deps = array();
 		foreach ( array( 'slider', 'swatches', 'drawer', 'finder', 'bar' ) as $m ) {
 			wp_enqueue_script( 'woobewoo-pf-frontend-4-' . $m, $path . 'js/frontend-4/' . $m . '.js', array(), $ver, true );

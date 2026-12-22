@@ -1417,6 +1417,16 @@
 .wpf4--drawer-moved > .wpf4__form {
 	display: none;
 }
+/* 4.1.4: no flash on load. A phone drawer's form stays hidden until the script has moved it into the drawer
+   (default phone width, or the drawer on every screen size); the script's own breakpoint check takes over then. */
+@media (max-width: 767px) {
+	.wpf4--drawer-768:not(.wpf4--drawer-moved) > .wpf4__form {
+		display: none;
+	}
+}
+.wpf4--drawer-always:not(.wpf4--drawer-moved) > .wpf4__form {
+	display: none;
+}
 .wpf4-drawer__body .wpf4__form {
 	display: flex;
 }

@@ -33,6 +33,10 @@
 		var bp = parseInt(this.cfg.breakpoint, 10) || 768;
 		this.mq = window.matchMedia('(max-width: ' + (bp - 1) + 'px)');
 		this.bind();
+		// 4.1.4 (Zendesk 40291): the button is for phones only. update() only touches it when the layout changes, and
+		// the server's hidden attribute can be lost (a filter in the classic WordPress widget goes through wp_kses), so
+		// on a wide screen the fixed "Filters" pill stayed on screen.
+		this.btn.hidden = !this.isPhone();
 		this.update();
 		this.updateCount();
 		this.placeButton();
@@ -233,6 +237,7 @@
 		if (this.open) { return; }
 		this.open = true;
 		this.lastFocus = document.activeElement;
+		this.openedWith = JSON.stringify(this.filter.collect()); // 4.1.4: see "Show results"
 		this.lift(); // 4.1.4
 		this.sheet.hidden = false;
 		this.scrim.hidden = false;
@@ -307,7 +312,14 @@
 		this.bindSwipe(); // 4.1.4
 		if (this.show) {
 			this.show.addEventListener('click', function () {
+				// 4.1.4 (Zendesk 40291): with "Apply as soon as shoppers pick" off the sheet has no Apply button, so
+				// "Show results" applies what was picked in it (before, it only closed the sheet and nothing changed).
+				var apply = !self.filter.config.autoUpdate && JSON.stringify(self.filter.collect()) !== self.openedWith;
 				self.close();
+				if (apply) {
+					self.filter.page = 1;
+					self.filter.request('submit');
+				}
 				self.filter.scrollToProducts();
 			});
 		}

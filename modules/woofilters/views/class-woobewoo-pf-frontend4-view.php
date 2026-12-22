@@ -67,6 +67,12 @@ class WooBeWoo_PF_Frontend4_View {
 		$classes        = array( 'wpf4', 'wpf4--' . $style );
 		if ( $drawer ) {
 			$classes[] = 'wpf4--drawer';
+			// 4.1.4 (Zendesk 40291): with the default phone width the form is hidden by CSS on phones before the script
+			// moves it into the drawer, so the whole filter no longer draws open and then jumps away on load (another
+			// phone width: WooBeWoo_PF_Frontend4::drawer_breakpoint_css()).
+			if ( in_array( (int) WooBeWoo_PF_Frontend4::setting( $this->settings, 'mobile_breakpoint' ), array( 0, 768 ), true ) ) {
+				$classes[] = 'wpf4--drawer-768';
+			}
 		}
 		if ( WooBeWoo_PF_Frontend4::setting( $this->settings, 'mobile_drawer_always' ) ) {
 			$classes[] = 'wpf4--drawer-always';
