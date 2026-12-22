@@ -133,8 +133,12 @@ class WooBeWoo_PF_Query {
 				$q->add_legacy( 'tag', self::ids_or_slugs_to_slugs( $raw, 'product_tag' ), self::position( $m, 1 ), null, $raw );
 				continue;
 			}
-			if ( preg_match( '/^(pr_)?wpf_filter_(pwb|brand|product_brand)(?:_(\d+))?$/', $key, $m ) ) {
-				$q->add_legacy( 'brand', self::ids_or_slugs_to_slugs( $raw, taxonomy_exists( 'product_brand' ) ? 'product_brand' : 'pwb-brand' ), self::position( $m, 3 ), null, $raw );
+			// 4.1.4 (Zendesk 40291): Perfect Brands keys (wpf_filter_pwb_<n>, wpf_filter_pwb_list_<n>) hold pwb-brand term
+			// ids; they were looked up in WooCommerce's own product_brand whenever that exists (WooCommerce 9.6+), so
+			// they matched nothing, and "_list" was not read at all.
+			if ( preg_match( '/^(pr_)?wpf_filter_(pwb|brand|product_brand)(_list)?(?:_(\d+))?$/', $key, $m ) ) {
+				$tax = ( 'pwb' === $m[2] && taxonomy_exists( 'pwb-brand' ) ) || ! taxonomy_exists( 'product_brand' ) ? 'pwb-brand' : 'product_brand';
+				$q->add_legacy( 'brand', self::ids_or_slugs_to_slugs( $raw, $tax ), self::position( $m, 4 ), null, $raw );
 				continue;
 			}
 			if ( preg_match( '/^(pr_)?wpf_filter_([a-z0-9_-]+?)(?:_(\d+))?$/', $key, $m ) ) {

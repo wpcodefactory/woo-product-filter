@@ -730,7 +730,8 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 			} elseif ( 0 === strpos( $key, 'product_tag' ) ) {
 				$params['tag'] = $this->termSlugs( 'product_tag', $list );
 			} elseif ( $brandTax && ( 0 === strpos( $key, 'product_brand' ) || 0 === strpos( $key, 'wpf_filter_brand' ) || 0 === strpos( $key, 'wpf_filter_pwb' ) ) ) {
-				$params['brand'] = $this->termSlugs( $brandTax, $list );
+				// 4.1.4: Perfect Brands keys hold pwb-brand ids, also when WooCommerce's own product_brand exists.
+				$params['brand'] = $this->termSlugs( 0 === strpos( $key, 'wpf_filter_pwb' ) && taxonomy_exists( 'pwb-brand' ) ? 'pwb-brand' : $brandTax, $list );
 			} elseif ( 'wpf_min_price' === $key || 'wpf_max_price' === $key ) {
 				$cur = isset( $params['price'] ) ? explode( '-', $params['price'] ) : array( '', '' );
 				if ( 'wpf_min_price' === $key ) {
@@ -890,12 +891,6 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 		if ( empty( $get ) || isset( $get['wpf_skip'] ) || isset( $get['wpf_preview'] ) || isset( $get['wpf_fid'] ) || isset( $get['wpf_reload'] ) || isset( $get['add-to-cart'] ) ) {
 			return;
 		}
-		// 4.1.4: a product search results page (WooCommerce shows it as the shop) keeps its query string: the pretty
-		// form has no place for the search term, so the redirect sent a reloaded or shared filtered search to the
-		// category or shop page without it.
-		if ( isset( $get['s'] ) ) {
-			return;
-		}
 		$wf = WooBeWoo_PF_Frame::_()->getModule( 'woofilters' );
 		if ( ! $wf || ! $wf->existsWpfParams( $get ) ) {
 			return;
@@ -907,6 +902,14 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 		}
 		$params = $this->canonicalFromQuery( $get );
 		if ( empty( $params ) ) {
+			return;
+		}
+		// 4.1.4: a product search results page (WooCommerce shows it as the shop) keeps its query string: the pretty
+		// form has no place for the search term, so the redirect sent a reloaded or shared filtered search to the
+		// category or shop page without it. Old 3.x keys there still become the 4.0 ones, in the query string
+		// (Zendesk 40291: ?s=kite&wpf_filter_pwb_list_1=44 => ?s=kite&wpf_brand=f-one).
+		if ( isset( $get['s'] ) ) {
+			$this->redirectSearchQuery( $get, $params );
 			return;
 		}
 		$base = $this->currentBase();
@@ -929,6 +932,49 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 			return;
 		}
 		wp_safe_redirect( $url, 301, 'Product Filter clean links' );
+		exit;
+	}
+
+	/**
+	 * 4.1.4: on a product search results page, 3.x filter keys => the 4.0 ones (wpf_<key>) in the query string; the
+	 * search term, sorting, page and foreign args stay as they are. Nothing happens without a 3.x key.
+	 *
+	 * @since 4.1.4
+	 *
+	 * @param array $get    Request query args (unslashed).
+	 * @param array $params canonicalFromQuery() of them.
+	 */
+	protected function redirectSearchQuery( $get, $params ) {
+		$legacy = false;
+		$args   = array();
+		foreach ( $get as $k => $v ) {
+			if ( ! is_scalar( $v ) ) {
+				return;
+			}
+			if ( preg_match( '/^(pr_|product_tag|product_brand|filter_cat|wpf_filter_|wpf_min_price$|wpf_max_price$)/', $k ) ) {
+				$legacy = true;
+				continue;
+			}
+			if ( 0 !== strpos( $k, 'wpf_' ) ) {
+				$args[ $k ] = (string) $v;
+			}
+		}
+		if ( ! $legacy ) {
+			return;
+		}
+		foreach ( $params as $k => $v ) {
+			if ( ( 'sort' === $k && isset( $args['orderby'] ) ) || ( 'page' === $k && ( isset( $args['paged'] ) || isset( $args['product-page'] ) ) ) ) {
+				continue;
+			}
+			$args[ 'wpf_' . $k ] = is_array( $v ) ? implode( ',', $v ) : (string) $v;
+		}
+		$home = wp_parse_url( home_url() );
+		if ( empty( $home['host'] ) ) {
+			return;
+		}
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '/';
+		$url  = ( isset( $home['scheme'] ) ? $home['scheme'] : 'https' ) . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' ) . $path;
+		wp_safe_redirect( add_query_arg( array_map( 'rawurlencode', $args ), $url ), 301, 'Product Filter clean links' );
 		exit;
 	}
 

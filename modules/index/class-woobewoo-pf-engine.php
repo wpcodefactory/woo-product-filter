@@ -37,7 +37,7 @@ class WooBeWoo_PF_Engine {
 	const CACHE_GROUP = 'wpf4';
 	const CACHE_TTL   = 12 * HOUR_IN_SECONDS;
 	// 4.1.4: raised when the engine's answers change for the same index (new matching rules), so cached ones go.
-	const CODE_REV    = 3; // 3: search results pages count "Search results only" products, not "Shop only" ones
+	const CODE_REV    = 4; // 3: search results pages count "Search results only" products, not "Shop only" ones; 4: the search page term matches every word, not the phrase (40291)
 
 	/** @var WooBeWoo_PF_Query */
 	public $query;
@@ -533,8 +533,8 @@ class WooBeWoo_PF_Engine {
 	}
 
 	/**
-	 * The search page term (`s`) and a search box without a Search by text block: name and both descriptions, the
-	 * whole text as one phrase.
+	 * The search page term (`s`) and a search box without a Search by text block: name and both descriptions, every
+	 * word the way WordPress's own search reads the term (search_terms()).
 	 *
 	 * @version 4.1.4
 	 */
@@ -546,7 +546,79 @@ class WooBeWoo_PF_Engine {
 		if ( '' === $text ) {
 			return '1 = 1';
 		}
-		return $this->text_ids_cond( $text, array( $text ), 'phrase', self::text_options( array( 'title' => true, 'excerpt' => true, 'content' => true ) ) );
+		// 4.1.4 (Zendesk 40291): every word, in any order, like the search results WordPress lists on the same page.
+		// Before, the whole text was one phrase, so "stealth harness" found 0 products (and the blocks no choices)
+		// while WordPress listed the 11 "Mystic Stealth Kite Harness"-like products.
+		$not   = array();
+		$words = self::search_terms( $text, $not );
+		$o     = self::text_options( array( 'title' => true, 'excerpt' => true, 'content' => true ) );
+		$c     = array();
+		if ( count( $words ) > 1 ) {
+			$c[] = $this->text_ids_cond( implode( ' ', $words ), $words, 'and', $o );
+		} elseif ( $words ) {
+			$c[] = $this->text_ids_cond( $words[0], $words, 'phrase', $o );
+		}
+		foreach ( $not as $w ) {
+			$c[] = 'NOT (' . $this->text_ids_cond( $w, array( $w ), 'phrase', $o ) . ')';
+		}
+		return $c ? '(' . implode( ' AND ', $c ) . ')' : '1 = 1';
+	}
+
+	/**
+	 * 4.1.4: the words of a search term as WP_Query::parse_search() and parse_search_terms() read them: a quoted part
+	 * is one phrase, single letters, a lone "-" and search stopwords are dropped, an exclusion ("-word") goes to $not
+	 * (products with it are left out), and a term of only dropped words or of more than 9 terms is searched whole.
+	 *
+	 * @since 4.1.4
+	 *
+	 * @param string $text Search term, white space collapsed.
+	 * @param array  $not  Filled with the excluded words.
+	 * @return string[] Words every product must have (empty when only exclusions are left).
+	 */
+	public static function search_terms( $text, &$not = null ) {
+		$not  = array();
+		$text = str_replace( array( "\r", "\n" ), '', (string) $text );
+		if ( ! preg_match_all( '/".*?("|$)|((?<=[\t ",+])|^)[^\t ",+]+/', $text, $m ) ) {
+			return array( $text );
+		}
+		static $stop = null;
+		if ( null === $stop ) {
+			// Core's list and filter (WP_Query::get_search_stopwords(), which is protected).
+			$stop = array();
+			foreach ( explode( ',', _x( 'about,an,are,as,at,be,by,com,for,from,how,in,is,it,of,on,or,that,the,this,to,was,what,when,where,who,will,with,www', 'Comma-separated list of search stopwords in your language' ) ) as $w ) { // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- core's own string, translated by WordPress
+				$w = trim( $w, "\r\n\t " );
+				if ( '' !== $w ) {
+					$stop[] = $w;
+				}
+			}
+			$stop = (array) apply_filters( 'wp_search_stopwords', $stop ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, read so the words match WordPress's search
+		}
+		$lower  = function_exists( 'mb_strtolower' ) ? 'mb_strtolower' : 'strtolower';
+		$prefix = (string) apply_filters( 'wp_query_search_exclusion_prefix', '-' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook
+		$words  = array();
+		foreach ( $m[0] as $term ) {
+			$term = preg_match( '/^".+"$/', $term ) ? trim( $term, "\"'" ) : trim( $term, "\"' " );
+			if ( '' === $term || ( 1 === strlen( $term ) && preg_match( '/^[a-z\-]$/i', $term ) ) ) {
+				continue;
+			}
+			if ( in_array( call_user_func( $lower, $term ), $stop, true ) ) {
+				continue;
+			}
+			if ( '' !== $prefix && 0 === strpos( $term, $prefix ) ) {
+				$term = (string) substr( $term, strlen( $prefix ) );
+				if ( '' !== $term ) {
+					$not[] = $term;
+				}
+				continue;
+			}
+			$words[] = $term;
+		}
+		if ( ( ! $words && ! $not ) || count( $words ) + count( $not ) > 9 ) {
+			$not = array();
+			return array( $text );
+		}
+		$not = array_values( array_unique( $not ) );
+		return array_values( array_unique( $words ) );
 	}
 
 	/**
