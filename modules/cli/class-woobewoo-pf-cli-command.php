@@ -52,7 +52,7 @@ class WooBeWoo_PF_Cli_Command extends WP_CLI_Command {
 	 * ## OPTIONS
 	 *
 	 * <action>
-	 * : list | get <id> | create --title= --blocks= | update <id> --set key=value | delete <id> | export <id> --file= | import --file=
+	 * : list | get <id> | create --title= --blocks= | update <id> --set=key=value | delete <id> | export <id> --file= | import --file=
 	 *
 	 * [<id>]
 	 * : Filter id (get, update, delete, export).
@@ -76,7 +76,7 @@ class WooBeWoo_PF_Cli_Command extends WP_CLI_Command {
 	 *
 	 *     wp wpf filter list
 	 *     wp wpf filter create --title="Shop" --blocks=category,size,color,price
-	 *     wp wpf filter update 3 --set display_on_page=shop,enable_ajax=1
+	 *     wp wpf filter update 3 --set=display_on_page=shop,enable_ajax=1
 	 *     wp wpf filter export 3 --file=filter-3.json
 	 *     wp wpf filter import --file=filter-3.json
 	 *
@@ -149,7 +149,7 @@ class WooBeWoo_PF_Cli_Command extends WP_CLI_Command {
 				}
 				$pairs = isset( $assoc['set'] ) ? $this->parsePairs( $assoc['set'] ) : array();
 				if ( empty( $pairs ) && empty( $assoc['title'] ) && empty( $assoc['blocks'] ) ) {
-					WP_CLI::error( 'Nothing to change. Use --set key=value, --title or --blocks.' );
+					WP_CLI::error( 'Nothing to change. Use --set=key=value, --title or --blocks.' );
 				}
 				$settings = woobewoo_pf_decode_settings( $row['setting_data'] );
 				$settings = isset( $settings['settings'] ) ? $settings['settings'] : array();

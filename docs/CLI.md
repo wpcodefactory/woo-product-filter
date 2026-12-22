@@ -28,7 +28,7 @@ JSON form, one object per block:
 
 `display` is one of `checkbox`, `radio`, `dropdown`, `mul_dropdown`, `slider` (Pro adds `buttons`, `colors`, `text`). `settings` takes any `f_*` block setting.
 
-`--set` is a comma list of `key=value` main settings, for example `display_on_page=shop,enable_ajax=1,show_filtering_button=1`. `display_on_page=none` keeps a filter as a draft.
+`--set` is a comma list of `key=value` main settings, written with an equals sign after `--set`, for example `--set=display_on_page=shop,enable_ajax=1,show_filtering_button=1` (with a space instead, `--set display_on_page=shop`, WP-CLI stops with "Too many positional arguments"). `display_on_page=none` keeps a filter as a draft.
 
 Export writes `{ "plugin", "version", "exported", "filters": [ { "title", "settings" } ] }`; import reads the same file (several filters allowed) and creates new rows through the model (no SQL from the file is executed; only known setting shapes are kept).
 
@@ -36,7 +36,7 @@ Examples:
 
 ```
 wp wpf filter create --title="Shop" --blocks=category,size,color,price,stock,onsale,rating,sortby
-wp wpf filter update 3 --set display_on_page=shop,enable_ajax=1
+wp wpf filter update 3 --set=display_on_page=shop,enable_ajax=1
 wp wpf filter export 3 --file=shop-filter.json
 wp wpf filter import --file=shop-filter.json
 ```

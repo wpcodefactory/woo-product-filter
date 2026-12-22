@@ -3,7 +3,7 @@
  * Product Filter by WBW - WooBeWoo_PF_Cli Class
  *
  * WP-CLI commands:
- *   wp wpf filter list|get <id>|create --title= --blocks= |update <id> --set key=value|delete <id>|export <id> --file=|import --file=
+ *   wp wpf filter list|get <id>|create --title= --blocks= |update <id> --set=key=value|delete <id>|export <id> --file=|import --file=
  *   wp wpf index rebuild|status
  *   wp wpf cache clear
  *   wp wpf diagnostics
