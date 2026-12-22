@@ -993,6 +993,8 @@ class WooBeWoo_PF_Frontend4 {
 			'all_products'           => ! empty( $ctx['all_products'] ),
 			'variations_as_products' => (bool) self::setting( $filter['settings'], 'variations_as_products' ),
 			'default_sort'           => self::default_sort( $filter['settings'], $blocks ), // 4.1.0
+			// 4.1.4: out of stock products last under every sort; PRO answers from its Sort by block setting.
+			'stock_first'            => (bool) apply_filters( 'woobewoo_pf_engine_stock_first', false, $filter['settings'], $blocks ),
 		);
 		// 4.1.4: a search plugin may answer the search page term with product ids (woobewoo_pf_search_page_ids, e.g.
 		// FiboSearch through WooBeWoo_PF_Fibosearch): they become the base set and the engine's own LIKE on the term
@@ -1268,6 +1270,8 @@ class WooBeWoo_PF_Frontend4 {
 				$q->set( 'posts_per_page', WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ) * $query->page );
 				$q->set( 'paged', 1 );
 			}
+			// 4.1.4: "Products in stock come first" also on the page as WooCommerce lists it (nothing picked yet).
+			self::stock_first_on( $q, $eng );
 			return;
 		}
 		$ids = $eng->all_ids( $query->sort );
@@ -1286,6 +1290,9 @@ class WooBeWoo_PF_Frontend4 {
 		$q->set( 'orderby', 'post__in' );
 		$q->set( 'order', 'ASC' );
 		$q->set( 'wpf4', 1 );
+		// 4.1.4: WooCommerce's own sort clauses (price, popularity, rating) replace the post__in order on a sorted
+		// page, so "Products in stock come first" goes in front of whatever ORDER BY the query ends with.
+		self::stock_first_on( $q, $eng );
 		if ( ! empty( $ctx['all_products'] ) && $ctx['taxonomy'] && $query->has_filters() ) {
 			self::drop_archive_term( $q, $ctx['taxonomy'] );
 		}
@@ -1313,6 +1320,42 @@ class WooBeWoo_PF_Frontend4 {
 			}
 			$q->set( 'meta_query', $meta );
 		}
+	}
+
+	/**
+	 * 4.1.4: the WooCommerce product query that gets "Products in stock come first" while nothing is picked.
+	 *
+	 * @var WP_Query|null
+	 */
+	private static $stockFirstQuery = null;
+
+	/**
+	 * 4.1.4: marks the main product query for stock_first_clauses() when the filter's engine has stock_first.
+	 */
+	private static function stock_first_on( $q, $eng ) {
+		if ( empty( $eng->ctx['stock_first'] ) ) {
+			return;
+		}
+		self::$stockFirstQuery = $q;
+		if ( ! has_filter( 'posts_clauses', array( __CLASS__, 'stock_first_clauses' ) ) ) {
+			add_filter( 'posts_clauses', array( __CLASS__, 'stock_first_clauses' ), 999999, 2 );
+		}
+	}
+
+	/**
+	 * posts_clauses (4.1.4): out of stock products last on the main product query marked in onProductQuery(), in
+	 * front of the query's own order (stock from WooCommerce's product lookup table; on backorder counts as in stock).
+	 */
+	public static function stock_first_clauses( $clauses, $q ) {
+		if ( null === self::$stockFirstQuery || $q !== self::$stockFirstQuery ) {
+			return $clauses;
+		}
+		global $wpdb;
+		$lookup              = isset( $wpdb->wc_product_meta_lookup ) ? $wpdb->wc_product_meta_lookup : $wpdb->prefix . 'wc_product_meta_lookup';
+		$clauses['join']    .= " LEFT JOIN {$lookup} wpf4_sf ON wpf4_sf.product_id = {$wpdb->posts}.ID";
+		$order               = trim( (string) $clauses['orderby'] );
+		$clauses['orderby'] = "(wpf4_sf.stock_status = 'outofstock') ASC" . ( '' !== $order ? ', ' . $order : '' );
+		return $clauses;
 	}
 
 	/**

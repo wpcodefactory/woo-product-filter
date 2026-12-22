@@ -439,6 +439,12 @@ return array(
 		'default' => 'default',
 		'label'   => 'Sort by block: the starting sort (a WooBeWoo_PF_Query::SORTS name).',
 	),
+	'f_first_instock'            => array(
+		'scope'   => 'block',
+		'type'    => 'bool',
+		'default' => false,
+		'label'   => 'Sort by block: out of stock products last under every sort (4.1.4; applied through woobewoo_pf_engine_stock_first).',
+	),
 	'f_status_names'             => array(
 		'scope'   => 'block',
 		'type'    => 'bool',

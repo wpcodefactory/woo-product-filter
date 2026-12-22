@@ -85,6 +85,7 @@ class WooBeWoo_PF_Engine {
 				'all_products'           => false,
 				'variations_as_products' => false,
 				'default_sort'           => '', // 4.1.0: the sort when the link names none (a Sort by block's preset, sort_by_title)
+				'stock_first'            => false, // 4.1.4: out of stock products last under every sort (woobewoo_pf_engine_stock_first)
 				'include'                => array(),
 				'exclude'                => array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- engine argument, resolved against the index tables, not a WP_Query parameter
 				'currency'               => WooBeWoo_PF_Index::active_currency(),
@@ -1395,9 +1396,26 @@ class WooBeWoo_PF_Engine {
 	/**
 	 * order_sql.
 	 *
-	 * @version 4.1.3
+	 * 4.1.4: with ctx stock_first (a Sort by block's "Products in stock come first", set through the
+	 * woobewoo_pf_engine_stock_first filter) every sort, the default and a custom one included, puts out of stock
+	 * products last. On backorder counts as in stock, as everywhere in the 4.0 engine.
+	 *
+	 * @version 4.1.4
 	 */
 	private function order_sql( $sort ) {
+		$order = $this->order_sql_base( $sort );
+		if ( ! empty( $this->ctx['stock_first'] ) ) {
+			$order = "(p.stock_status = 'outofstock') ASC, " . $order;
+		}
+		return $order;
+	}
+
+	/**
+	 * order_sql_base: the ORDER BY of a sort key alone.
+	 *
+	 * @version 4.1.3
+	 */
+	private function order_sql_base( $sort ) {
 		$sort = $sort ? $sort : 'default';
 		switch ( $sort ) {
 			case 'popularity':
@@ -1434,7 +1452,7 @@ class WooBeWoo_PF_Engine {
 		$set   = $this->set_ids();
 		$order = $this->order_sql( $sort );
 		$force = '';
-		if ( $limit > 0 && is_array( $set ) && count( $set ) > 5000 && ! $this->on_search() ) {
+		if ( $limit > 0 && is_array( $set ) && count( $set ) > 5000 && ! $this->on_search() && empty( $this->ctx['stock_first'] ) ) {
 			// A wide set: walk the sort index in order and stop at the page instead of sorting the whole id list (the
 			// sort keys start with `published`, so not on a search results page, 4.1.4).
 			$sort = $sort ? $sort : 'default';
