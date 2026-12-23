@@ -1129,7 +1129,16 @@
 		limit = parseInt(limit, 10) || 0;
 		var box = block.querySelector('[data-wpf4-options]:not([data-mobile])') || block;
 		var usable = 0, picked = false;
-		box.querySelectorAll('input[data-wpf4-control], select[data-wpf4-control] option').forEach(function (c) {
+		// 4.1.4: an attribute slider has no tick boxes: it counts the values on its track (Slider.setTerms()). Before,
+		// it counted 0 and the block was hidden after every change.
+		var sl = null;
+		this.sliders.forEach(function (s) { if (!sl && s.terms && box.contains(s.el)) { sl = s; } });
+		if (sl) {
+			if (sl.usable === undefined) { return; }
+			usable = sl.usable;
+			picked = sl.picked;
+		}
+		box.querySelectorAll(sl ? 'input[data-wpf4-control]:not([data-range="1"])' : 'input[data-wpf4-control], select[data-wpf4-control] option').forEach(function (c) {
 			if (c.value === '' || c.dataset.range === '1') { return; }
 			var on = c.tagName === 'OPTION' ? c.selected : c.checked;
 			if (on) { picked = true; }
@@ -1172,6 +1181,9 @@
 					if (opt.dataset.label) { opt.textContent = opt.dataset.label + (opt.dataset.count !== undefined ? ' (' + n + ')' : ''); }
 					opt.dataset.count = n;
 				});
+				// 4.1.4: an attribute slider narrows its track to the values the products now have (before fewCheck(),
+				// which counts them).
+				self.sliders.forEach(function (s) { if (s.key === key && s.all) { s.setTerms(f.counts); } });
 				self.fewCheck(block);
 			}
 			if (f.kind === 'price' || f.kind === 'meta') {

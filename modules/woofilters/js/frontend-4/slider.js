@@ -42,6 +42,9 @@
 		// 4.1.0: a terms slider (attribute values) runs over the values in number order; data-terms = [{v, s, l}].
 		this.terms = null;
 		if (el.dataset.terms) { try { this.terms = JSON.parse(el.dataset.terms); } catch (e) { this.terms = null; } }
+		// 4.1.4: every value of the attribute (data-all); the track holds the ones the page has, see setTerms().
+		this.all = null;
+		if (this.terms && el.dataset.all) { try { this.all = JSON.parse(el.dataset.all); } catch (e) { this.all = null; } }
 		this.rMin = el.querySelector('[data-role="min"]');
 		this.rMax = el.querySelector('[data-role="max"]');
 		this.fill = el.querySelector('.wpf4__sliderFill');
@@ -70,6 +73,30 @@
 		var lo = -1, hi = -1;
 		this.terms.forEach(function (t, i) { if (slugs.indexOf(t.s) >= 0) { if (lo < 0) { lo = i; } hi = i; } });
 		if (lo < 0) { this.set(this.min, this.max, silent); } else { this.set(lo, hi, silent); }
+	};
+	/*
+	 * 4.1.4: after a live update the track holds the values the products now have (counts above 0) plus the picked ones,
+	 * as the server draws it; the handles stay on the picked values, or take the whole new track when nothing is picked.
+	 */
+	Slider.prototype.setTerms = function (counts) {
+		if (!this.all || !this.terms || !counts) { return; }
+		var picked = this.isDefault() ? [] : this.slugs();
+		var next = this.all.filter(function (t) { return (counts[t.s] || 0) > 0 || picked.indexOf(t.s) >= 0; });
+		// For the block's "hide when few" check (Filter.fewCheck()): the values the products have, picked ones included.
+		this.usable = next.length;
+		this.picked = picked.length > 0;
+		if (!next.length) { return; }
+		var cur = this.terms;
+		if (next.length === cur.length && next.every(function (t, i) { return t.s === cur[i].s; })) { return; }
+		this.terms = next;
+		this.min = 0;
+		this.max = next.length - 1;
+		[this.rMin, this.rMax].forEach(function (i) { i.min = 0; i.max = this.max; }, this);
+		[this.nMin, this.nMax].forEach(function (i) { if (i) { i.min = next[0].v; i.max = next[next.length - 1].v; } });
+		this.el.dataset.max = this.max;
+		this.el.dataset.terms = JSON.stringify(next);
+		if (this.bounds.length === 2) { this.bounds[0].textContent = next[0].l; this.bounds[1].textContent = next[next.length - 1].l; }
+		if (picked.length) { this.setSlugs(picked, true); } else { this.set(0, this.max, true); }
 	};
 	Slider.prototype.indexFor = function (num, which) {
 		var i, n = this.terms.length;

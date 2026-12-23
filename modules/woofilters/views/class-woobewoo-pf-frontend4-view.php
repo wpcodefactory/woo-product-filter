@@ -614,8 +614,30 @@ class WooBeWoo_PF_Frontend4_View {
 			return $x['v'] <=> $y['v'];
 		} );
 		$terms  = array_values( $terms );
-		$n      = count( $terms );
 		$picked = isset( $this->query->terms[ $b['key'] ] ) ? (array) $this->query->terms[ $b['key'] ] : array();
+		// 4.1.4: the handles run over the values the products of the page have (the category and the other picks), as
+		// the price slider and the 3.x slider did; the picked values always stay. Before, every value of the attribute
+		// in the shop was on the track ("Height 2 to 45446 cm" on every category). "Keep the full range while
+		// filtering" (f_show_all_slider_attributes) keeps all of them, as in 3.x. data-all carries the full list so the
+		// live update can narrow the track again with the new counts.
+		$counts = isset( $this->facets[ $b['key'] ]['counts'] ) && is_array( $this->facets[ $b['key'] ]['counts'] ) ? $this->facets[ $b['key'] ]['counts'] : null;
+		$all    = '';
+		if ( null !== $counts && ! WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_show_all_slider_attributes' ) ) {
+			$inPage = array_values( array_filter( $terms, function ( $t ) use ( $counts, $picked ) {
+				return ! empty( $counts[ $t['s'] ] ) || in_array( $t['s'], $picked, true );
+			} ) );
+			$all = wp_json_encode( $terms );
+			// "Hide this block when it has one choice" / "Hide empty choices" count the values on the page, as a list.
+			$this->few[ $b['key'] ] = array(
+				'usable' => count( $inPage ),
+				'picked' => (bool) array_intersect( $picked, wp_list_pluck( $terms, 's' ) ),
+			);
+			// No value on the page: the whole track stays (and the block is hidden with "Hide empty choices").
+			if ( $inPage ) {
+				$terms = $inPage;
+			}
+		}
+		$n      = count( $terms );
 		$lo     = 0;
 		$hi     = $n - 1;
 		if ( $picked ) {
@@ -634,11 +656,12 @@ class WooBeWoo_PF_Frontend4_View {
 		$dis   = $mobile ? ' disabled' : '';
 		$idMin = $this->fid( 'wpf_' . $key . '_min', $mobile );
 		$idMax = $this->fid( 'wpf_' . $key . '_max', $mobile );
-		$pMin  = $lo / ( $n - 1 ) * 100;
-		$pMax  = $hi / ( $n - 1 ) * 100;
+		// One value left on the page: both handles on it.
+		$pMin  = $n > 1 ? $lo / ( $n - 1 ) * 100 : 0;
+		$pMax  = $n > 1 ? $hi / ( $n - 1 ) * 100 : 100;
 		$vMin  = WooBeWoo_PF_Query::trim_number( $terms[0]['v'] );
 		$vMax  = WooBeWoo_PF_Query::trim_number( $terms[ $n - 1 ]['v'] );
-		$h  = '<div class="wpf4__slider wpf4__slider--terms" data-wpf4-slider data-key="' . esc_attr( $key ) . '" data-min="0" data-max="' . (int) ( $n - 1 ) . '" data-step="1" data-price="0" data-terms="' . esc_attr( wp_json_encode( $terms ) ) . '">';
+		$h  = '<div class="wpf4__slider wpf4__slider--terms" data-wpf4-slider data-key="' . esc_attr( $key ) . '" data-min="0" data-max="' . (int) ( $n - 1 ) . '" data-step="1" data-price="0" data-terms="' . esc_attr( wp_json_encode( $terms ) ) . '"' . ( '' !== $all ? ' data-all="' . esc_attr( $all ) . '"' : '' ) . '>';
 		$h .= '<div class="wpf4__sliderTrack" aria-hidden="true"><div class="wpf4__sliderFill" style="left:' . esc_attr( round( $pMin, 2 ) ) . '%;right:' . esc_attr( round( 100 - $pMax, 2 ) ) . '%"></div></div>';
 		/* translators: %s: filter block title, lower case */
 		$h .= '<input type="range" class="wpf4__range wpf4__range--min" id="' . esc_attr( $idMin ) . '-r" min="0" max="' . (int) ( $n - 1 ) . '" step="1" value="' . (int) $lo . '" aria-label="' . esc_attr( sprintf( __( 'Minimum %s', 'woo-product-filter' ), mb_strtolower( $b['title'] ) ) ) . '" aria-valuetext="' . esc_attr( $terms[ $lo ]['l'] ) . '"' . $dis . ' data-role="min">';
