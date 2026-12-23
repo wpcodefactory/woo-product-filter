@@ -770,12 +770,31 @@
 		}
 		return '<div class="wbw-row--engine-off"' + tip + '>' + note + h + '</div>';
 	}
+	/* 4.1.4: `show_if` {key, is, default}: a control for one value of another setting (the Colors type's column and row layouts). */
+	function showIfFits( c, obj ) {
+		if ( ! c.show_if || ! c.show_if.key ) {
+			return true;
+		}
+		var v = getPath( obj, c.show_if.key );
+		if ( typeof v === 'undefined' || v === null || v === '' ) {
+			v = typeof c.show_if.default !== 'undefined' ? c.show_if.default : '';
+		}
+		return String( v ) === String( c.show_if.is );
+	}
+	function showIfKey( key ) {
+		return S.controls.some( function ( c ) {
+			return c.show_if && c.show_if.key === key;
+		} );
+	}
 	function controlHtmlInner( c, scope, obj, uid ) {
 		var value = getPath( obj, c.key ), attrs = 'data-scope="' + scope + '" data-key="' + esc( c.key ) + '" data-cid="' + esc( c.id ) + '"';
 		if ( typeof value === 'undefined' || value === null ) {
 			value = typeof c.default !== 'undefined' ? c.default : '';
 		}
 		if ( c.show_when && ! isOn( getPath( obj, c.show_when ) ) ) {
+			return '';
+		}
+		if ( ! showIfFits( c, obj ) ) {
 			return '';
 		}
 		switch ( c.type ) {
@@ -1242,6 +1261,8 @@
 				renderBlockPanel( b );
 			} else if ( el.getAttribute( 'data-key' ) === 'frontend_engine' ) {
 				render(); // the engine decides which controls work
+			} else if ( showIfKey( el.getAttribute( 'data-key' ) ) ) {
+				render(); // e.g. the Colors layout shows its own spacing and columns
 			} else if ( el.getAttribute( 'data-scope' ) === 'block' ) {
 				renderLeft(); // the spec line and the "Added" state of the cards follow the block's settings
 			}
