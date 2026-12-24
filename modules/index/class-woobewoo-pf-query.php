@@ -118,7 +118,8 @@ class WooBeWoo_PF_Query {
 			// 4.0.1: no square brackets in visitor values, so text printed back by the filter (chips, search box, data
 			// attributes) is never read as a shortcode when a block's output goes through the_content. Entity encoding
 			// would not hold: core's unescape_invalid_shortcodes() and wp_kses() turn entities back into "[".
-			$raw = trim( str_replace( array( '[', ']' ), '', (string) $raw ) );
+			// 4.1.4: in any form, character references included (no_brackets()).
+			$raw = trim( self::no_brackets( $raw ) );
 			if ( '' === $raw ) {
 				continue;
 			}
@@ -437,7 +438,7 @@ class WooBeWoo_PF_Query {
 		}
 		$path = preg_replace( '#/page/\d+/?$#', '/', $path );
 		// 4.0.1: the address is printed in markup WordPress may run a second shortcode pass over, so no brackets.
-		$path = str_replace( array( '[', ']' ), '', $path );
+		$path = self::no_brackets( $path );
 		$qs   = (string) wp_parse_url( $uri, PHP_URL_QUERY );
 		$keep = array();
 		if ( '' !== $qs ) {
@@ -502,6 +503,28 @@ class WooBeWoo_PF_Query {
 	 */
 	public static function clean_text( $raw ) {
 		return self::squash_space( sanitize_text_field( (string) $raw ) );
+	}
+
+	/**
+	 * 4.1.4: a visitor value with no square bracket in any form, for text the filter prints back (search box, chips,
+	 * data attributes, the page address) into markup that WordPress may run do_shortcode() over again. Character
+	 * references are decoded first, so "&#91;", "&#091;", "&#x5B;" or "&lsqb;" cannot come back as "[" in wp_kses()
+	 * or in core's unescape_invalid_shortcodes() (Patchstack, Dec 2026: before, only the literal "[" and "]" were
+	 * removed). Up to five rounds ("&amp;#91;" too); a bracket reference still left after them is removed as well.
+	 *
+	 * @since 4.1.4
+	 */
+	public static function no_brackets( $raw ) {
+		$s = (string) $raw;
+		for ( $i = 0; $i < 5 && false !== strpos( $s, '&' ); $i++ ) {
+			$d = html_entity_decode( $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			if ( $d === $s ) {
+				break;
+			}
+			$s = $d;
+		}
+		$s = (string) preg_replace( '/&(?:#0*(?:91|93)|#x0*5[bd]|lsqb|rsqb|lbrack|rbrack);?/i', '', $s );
+		return str_replace( array( '[', ']' ), '', $s );
 	}
 
 	/**

@@ -916,7 +916,7 @@ class WooBeWoo_PF_Frontend4 {
 		// 4.0.1: the search text, title and base are printed in markup WordPress may run a second shortcode pass
 		// over (block templates, the_content), so no brackets, as in WooBeWoo_PF_Query::from_params().
 		foreach ( array( 'search', 'title', 'base' ) as $key ) {
-			$ctx[ $key ] = str_replace( array( '[', ']' ), '', (string) $ctx[ $key ] );
+			$ctx[ $key ] = WooBeWoo_PF_Query::no_brackets( $ctx[ $key ] ); // 4.1.4: character references too
 		}
 		return apply_filters( 'woobewoo_pf_frontend4_context', $ctx, $settings );
 	}
@@ -936,7 +936,7 @@ class WooBeWoo_PF_Frontend4 {
 		if ( ( ! is_string( $s ) || '' === $s ) && method_exists( $q, 'is_search' ) && $q->is_search() && isset( $q->query ) && is_array( $q->query ) && isset( $q->query['s'] ) ) {
 			$s = $q->query['s'];
 		}
-		return is_scalar( $s ) ? WooBeWoo_PF_Query::clean_text( str_replace( array( '[', ']' ), '', (string) $s ) ) : '';
+		return is_scalar( $s ) ? WooBeWoo_PF_Query::clean_text( WooBeWoo_PF_Query::no_brackets( $s ) ) : '';
 	}
 
 	/**
@@ -975,7 +975,7 @@ class WooBeWoo_PF_Frontend4 {
 			}
 		}
 		foreach ( array( 'search', 'title', 'base' ) as $key ) {
-			$ctx[ $key ] = str_replace( array( '[', ']' ), '', (string) $ctx[ $key ] );
+			$ctx[ $key ] = WooBeWoo_PF_Query::no_brackets( $ctx[ $key ] ); // 4.1.4: character references too
 		}
 		return $ctx;
 	}

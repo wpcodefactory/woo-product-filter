@@ -19,12 +19,13 @@ class WooBeWoo_PF_Woofilters_Widget_View extends WooBeWoo_PF_View {
 	public function displayWidget( $instance, $args ) {
 		if ( isset( $instance['id'] ) && $instance['id'] ) {
 			// now disabled rule: if is_shop() or is_product_category() or is_product_tag() or is_customize_preview()
-			$widget = WooBeWoo_PF_Html::withoutShortcodeBrackets( do_shortcode( '[' . WPF_SHORTCODE . ' id=' . absint( $instance['id'] ) . ' mode="widget"]' ) ); // 4.0.3: see the shortcode handler
+			$widget = do_shortcode( '[' . WPF_SHORTCODE . ' id=' . absint( $instance['id'] ) . ' mode="widget"]' ); // 4.0.3: see the shortcode handler
 			if ( '' !== $widget ) {
 				if ( isset( $args['before_widget'] ) && isset( $args['after_widget'] ) ) {
 					$widget = $args['before_widget'] . $widget . $args['after_widget'];
 				}
-				WooBeWoo_PF_Html::echoEscapedHtml( $widget );
+				// 4.1.4: wp_kses() first, the brackets as entities last (as the Elementor widget).
+				echo WooBeWoo_PF_Html::withoutShortcodeBrackets( WooBeWoo_PF_Html::escapedHtml( $widget ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() with the plugin's allowed tags, then brackets as entities.
 			}
 		}
 	}

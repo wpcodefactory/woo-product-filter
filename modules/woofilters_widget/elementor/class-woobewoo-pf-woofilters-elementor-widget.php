@@ -251,9 +251,9 @@ class WooBeWoo_PF_Woofilters_Elementor_Widget extends Widget_Base {
 			<?php
 			if ( $filter_id ) {
 				// 4.0.3: Elementor's page HTML goes through do_shortcode() once more (the_content), so no bracket leaves here.
-				WooBeWoo_PF_Html::echoEscapedHtml(
-					WooBeWoo_PF_Html::withoutShortcodeBrackets( do_shortcode( '[wpf-filters id="' . $filter_id . '"]' ) )
-				);
+				// 4.1.4: wp_kses() first, the brackets last: wp_kses() could turn an entity back into a bracket (or into
+				// "&#91;", which do_shortcode() decodes) after the brackets were written as entities (Patchstack, Dec 2026).
+				echo WooBeWoo_PF_Html::withoutShortcodeBrackets( WooBeWoo_PF_Html::escapedHtml( do_shortcode( '[wpf-filters id="' . $filter_id . '"]' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() with the plugin's allowed tags, then brackets as entities.
 			}
 			?>
 		</div>
@@ -272,9 +272,8 @@ class WooBeWoo_PF_Woofilters_Elementor_Widget extends Widget_Base {
 			return;
 		}
 
-		WooBeWoo_PF_Html::echoEscapedHtml(
-			WooBeWoo_PF_Html::withoutShortcodeBrackets( do_shortcode( '[wpf-filters id="' . $filter_id . '"]' ) )
-		);
+		// 4.1.4: as render(): wp_kses() first, the brackets last.
+		echo WooBeWoo_PF_Html::withoutShortcodeBrackets( WooBeWoo_PF_Html::escapedHtml( do_shortcode( '[wpf-filters id="' . $filter_id . '"]' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() with the plugin's allowed tags, then brackets as entities.
 	}
 
 	protected function content_template() {}

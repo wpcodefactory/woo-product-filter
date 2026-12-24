@@ -259,18 +259,23 @@ class WooBeWoo_PF_Html {
 	 */
 	public static function withoutShortcodeBrackets( $html ) {
 		$html = (string) $html;
-		if ( false === strpos( $html, '[' ) && false === strpos( $html, ']' ) ) {
+		if ( false === strpos( $html, '[' ) && false === strpos( $html, ']' ) && false === strpos( $html, '&#' ) ) {
 			return $html;
 		}
-		$ent   = array( '[' => '&#x5B;', ']' => '&#x5D;' );
+		$ent = array( '[' => '&#x5B;', ']' => '&#x5D;' );
+		// 4.1.4: the decimal references too, zero-padded ones included ("&#091;", which wp_kses() turns into "&#91;"),
+		// written as the hex pair: unescape_invalid_shortcodes() would turn them into brackets (Patchstack, Dec 2026).
+		$swap  = function ( $s ) use ( $ent ) {
+			return strtr( (string) preg_replace( array( '/&#0*91;/', '/&#0*93;/' ), array( '&#x5B;', '&#x5D;' ), $s ), $ent );
+		};
 		$parts = preg_split( '#(<(script|style)\b[^>]*>.*?</\2\s*>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
 		if ( ! is_array( $parts ) ) { // a PCRE limit on a very long markup: nothing skipped, everything neutralized
-			return strtr( $html, $ent );
+			return $swap( $html );
 		}
 		$out   = '';
 		$count = count( $parts );
 		for ( $i = 0; $i < $count; $i += 3 ) {
-			$out .= strtr( $parts[ $i ], $ent );
+			$out .= $swap( $parts[ $i ] );
 			if ( isset( $parts[ $i + 1 ] ) ) {
 				$out .= $parts[ $i + 1 ];
 			}
