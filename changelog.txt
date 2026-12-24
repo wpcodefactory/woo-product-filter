@@ -1,5 +1,31 @@
 == Changelog ==
 
+= 4.1.4 - 24/12/2026 =
+* New - 4.0 engine: "Products in stock come first" (PRO Sort by block) now works with the 4.0 engine, under every sort.
+* New - 4.0 engine: on FiboSearch's search results page, the filter lists and counts FiboSearch's results, as the classic engine does.
+* New - Stores whose filters used the looks and tools that moved back to Pro see a notice on the plugin's screens where they can claim a free license that turns them back on.
+* Fix - 4.0 engine: an attribute shown as a slider runs over the values of the products on the page (category and other filters) and narrows after each change; "Keep the full range while filtering" works on 4.0. A slider block no longer disappears after a change when "Hide empty choices" is on.
+* Fix - 4.0 engine: on the search results page, a search with two or more words matches every word, as WordPress does, so the filter's choices and counts agree with the results.
+* Fix - 4.0 engine: search results pages list products set to "Search results only" and leave out "Shop only" ones, as WooCommerce does.
+* Fix - 4.0 engine: on the Advanced Woo Search results page, a filtered page that is reloaded, shared or reached with Back keeps the filter.
+* Fix - Clean links: a filtered search results page keeps its search term after a reload or in a shared link.
+* Fix - 4.0 engine: old Perfect Brands links filter by brand again, also on search results pages.
+* Fix - 4.0 engine: the text search block is much faster on large catalogs, and it searches once 3 characters are typed (Enter searches any length).
+* Fix - 4.0 engine: with two or more picks, variable products that have no published variation are no longer left out.
+* Fix - 4.0 engine: an Elementor WooCommerce Products widget keeps its grid layout after a pick.
+* Fix - 4.0 engine: filtering works on sites whose firewall blocks JSON in the page address (for example 5G rules).
+* Fix - Help screen: opens on Help and Support instead of scrolling down the page.
+* Fix - Help form: the message keeps its line breaks.
+* Fix - Builder: the History count shows the real number of saved versions.
+* Fix - WP-CLI: the docs and the command help show --set=key=value, the form that works.
+* Fix - Security - Hardening. Reported through Patchstack.
+* Tweak - The looks and shopper tools that were Pro in 3.x are in Pro again: swatches, chips and squares, the toggle look, picked values as chips, the phone drawer, the WooCommerce Brands block, the collapsible category tree, the step by step finder, one block open at a time, variations as products, the loader icon picker, the starting sort, products per page, category and brand pictures, and the multiple dropdown and dropdown search on Category. Without Pro the filter keeps working with the plain look.
+* Tweak - French translation for the 4.0 storefront (drawer, filter bar, stock and pagination texts).
+* Tweak - Builder: the help for "Show each variation as its own product" explains what each engine shows.
+* Tweak - Builder: code fields use a monospace font.
+* Tweak - Developer docs: custom CSS and JS on 4.0 filters, and the 4.0 JavaScript API (filter.set(), clearAll()) with its events.
+* Tweak - Fresh translation template.
+
 = 4.1.3 - 21/12/2026 =
 * New - Classic mode: one setting keeps the classic 3.x engine for the whole site, with normal updates. Turning it on puts back, as it was, every filter that was switched to 4.0. It is on by default for sites that had filters before 4.x and still run all of them on the classic engine. Both engines stay: the classic engine no longer has an end date.
 * New - 4.0 engine: product tag blocks can show as swatches, with a color or picture per tag under Products > Tags.
