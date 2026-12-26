@@ -372,6 +372,9 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 			'done'      => array(),
 			'skipped'   => array(),
 		);
+		// 4.2.0: the undo record is saved before the first edit and again after each one, so a switch cut short (a
+		// timeout, a fatal error in another plugin) can still be undone as far as it got.
+		$this->checkpoint( $snap );
 
 		// Widgets: the first of their widgets in an area becomes ours, the others move to "Inactive widgets". A sibling set
 		// whose rival widget an earlier live switch already replaced gets a second widget of ours right after that one.
@@ -449,6 +452,7 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 			}
 			update_option( 'widget_' . self::OUR_WIDGET, $ours );
 			update_option( 'sidebars_widgets', $sidebars );
+			$this->checkpoint( $snap );
 		}
 
 		// Posts, pages, templates and Elementor data.
@@ -486,6 +490,7 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 						\Elementor\Plugin::$instance->files_manager->clear_cache();
 					}
 					$snap['done'][] = $k;
+					$this->checkpoint( $snap );
 				}
 				continue;
 			}
@@ -504,6 +509,7 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 				$snap['posts'][ $postId ] = array( 'content' => $old, 'contentNew' => $content );
 				wp_update_post( wp_slash( array( 'ID' => $postId, 'post_content' => $content ) ) );
 				$snap['done'][] = $k;
+				$this->checkpoint( $snap );
 			}
 		}
 
@@ -531,6 +537,7 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 			$snap['done'][]        = 'ourAuto';
 		}
 		$this->setFilterMain( $filterId, $main );
+		$this->checkpoint( $snap );
 
 		if ( $deactivate ) {
 			if ( ! function_exists( 'deactivate_plugins' ) ) {
@@ -545,10 +552,24 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 		}
 
 		$this->markLive( $mapper->slug(), true );
+		$this->checkpoint( $snap );
+		return $snap;
+	}
+
+	/**
+	 * 4.2.0: saves the undo record of a switch in progress: replaces its entry in the log, or puts it first.
+	 */
+	private function checkpoint( $snap ) {
 		$log = $this->log();
+		foreach ( $log as $i => $s ) {
+			if ( is_array( $s ) && isset( $s['id'] ) && $s['id'] === $snap['id'] ) {
+				$log[ $i ] = $snap;
+				update_option( self::OPT_LOG, $log, false );
+				return;
+			}
+		}
 		array_unshift( $log, $snap );
 		update_option( self::OPT_LOG, array_slice( $log, 0, self::MAX_LOG ), false );
-		return $snap;
 	}
 
 	/**
