@@ -151,7 +151,16 @@ class WooBeWoo_PF_Setup extends WooBeWoo_PF_Module {
 	}
 
 	public function hideOthersInPreview( $mode ) {
-		return ( $this->_previewDraft && ! $this->_renderingDraft ) ? 0 : $mode;
+		if ( ! $this->_previewDraft ) {
+			return $mode;
+		}
+		if ( ! $this->_renderingDraft ) {
+			return 0;
+		}
+		// 4.2.0: the draft shows in its preview even where its "Show on" rule hides it (a classic filter for some
+		// categories, previewed on the shop page). It was injected later instead, without the classic scripts, and
+		// its slider and multiselect blocks failed (`ionRangeSlider is not a function`).
+		return $mode ? $mode : ( function_exists( 'is_product_category' ) && is_product_category() ? 1 : 2 );
 	}
 
 	public function previewHead() {

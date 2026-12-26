@@ -248,6 +248,9 @@
 			if ( wrapEl && placeOf( wrapEl ) !== placeOf( freshWrap ) ) {
 				return false; // The placement changed: the page layout must be rebuilt.
 			}
+			if ( freshDraft.querySelector( '.wpfMainWrapper' ) || current.querySelector( '.wpfMainWrapper' ) ) {
+				return false; // 4.2.0: a classic engine filter starts at page load only (its scripts run once): reload.
+			}
 			var keys = blockKeys( current );
 			current.parentNode.replaceChild( freshDraft, current );
 			trust( d, freshDraft );
@@ -369,6 +372,10 @@
 			tmp.innerHTML = html;
 			var fresh = tmp.firstElementChild;
 			if ( ! fresh ) {
+				return false;
+			}
+			// 4.2.0: classic engine HTML needs the classic scripts of a page load; this page has none of them.
+			if ( fresh.querySelector( '.wpfMainWrapper' ) && typeof d.defaultView.wpfIsDomish !== 'function' ) {
 				return false;
 			}
 			if ( css && ! d.getElementById( 'woobewoo-pf-frontend-4-css' ) ) {
