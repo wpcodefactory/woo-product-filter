@@ -80,8 +80,31 @@
 	 */
 	W.trusted = function (root) {
 		var tok = Element.prototype.getAttribute.call(root, 'data-wpf4-root'), list = window.wpf4Roots;
-		return !!tok && Array.isArray(list) && list.indexOf(tok) >= 0;
+		if (!tok) { return false; }
+		if (!(Array.isArray(list) && list.indexOf(tok) >= 0)) {
+			readRootBlocks();
+			list = window.wpf4Roots;
+		}
+		return Array.isArray(list) && list.indexOf(tok) >= 0;
 	};
+	/**
+	 * 4.2.0 (Zendesk 40486): the page lists its tokens a second time in a data block, <script type="application/json"
+	 * class="wpf4-roots">. Script optimizers that delay or defer inline JavaScript (WP Rocket and the like) can run
+	 * this file before the inline line that sets wpf4Roots; they leave a data block in place, and page content cannot
+	 * create a script element of any type.
+	 */
+	function readRootBlocks() {
+		try {
+			Array.prototype.forEach.call(Document.prototype.querySelectorAll.call(document, 'script.wpf4-roots[type="application/json"]'), function (s) {
+				var arr = JSON.parse(String(s.textContent));
+				if (!Array.isArray(arr)) { return; }
+				if (!Array.isArray(window.wpf4Roots)) { window.wpf4Roots = []; }
+				arr.forEach(function (t) {
+					if (typeof t === 'string' && window.wpf4Roots.indexOf(t) < 0) { window.wpf4Roots.push(t); }
+				});
+			});
+		} catch (e) { /* no block we can read: nothing more to trust */ }
+	}
 	W.t = function (key, a, b) {
 		var s = I18N[key] || EXTRA[key] || key;
 		return s.replace(/%1\$[sd]/g, function () { return a; }).replace(/%2\$[sd]/g, function () { return b; }).replace(/%[sd]/, function () { return a; });

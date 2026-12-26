@@ -2221,6 +2221,11 @@ class WooBeWoo_PF_Frontend4 {
 		if ( ! self::$rootTokens ) {
 			return;
 		}
+		// 4.2.0 (Zendesk 40486): the same tokens as a data block. Script optimizers that delay or defer inline
+		// JavaScript (WP Rocket "Delay JavaScript execution" and the like) held the line below back while the filter
+		// script ran, so every filter on the page was switched off as unlisted. A data block is not JavaScript:
+		// they leave it in place, and page content cannot create a script element of any type. Tokens are [A-Za-z0-9].
+		echo '<script type="application/json" class="wpf4-roots">' . wp_json_encode( array_values( self::$rootTokens ) ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON list of our own random tokens.
 		$js = 'var wpf4Roots = (Array.isArray(window.wpf4Roots) ? window.wpf4Roots : []).concat(' . wp_json_encode( array_values( self::$rootTokens ) ) . ');';
 		if ( wp_script_is( 'woobewoo-pf-frontend-4', 'enqueued' ) && ! wp_script_is( 'woobewoo-pf-frontend-4', 'done' ) ) {
 			wp_add_inline_script( 'woobewoo-pf-frontend-4', $js, 'before' );

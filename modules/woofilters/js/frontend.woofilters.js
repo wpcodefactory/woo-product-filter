@@ -18,16 +18,41 @@ function wpfIsDomish(v) {
 function wpfIsAdminPage() {
 	return !!window.wpfAdminPage && !wpfIsDomish(window.wpfAdminPage);
 }
+/**
+ * 4.2.0 (Zendesk 40486): the page lists its tokens a second time in a data block, <script type="application/json"
+ * class="wpf4-roots">. Script optimizers that delay or defer inline JavaScript (WP Rocket and the like) ran this
+ * file before the inline line that sets wpf4Roots, and every filter was switched off. They leave a data block in
+ * place, and page content cannot create a script element of any type.
+ */
+function wpfReadRootBlocks(doc) {
+	try {
+		Array.prototype.forEach.call(Document.prototype.querySelectorAll.call(doc, 'script.wpf4-roots[type="application/json"]'), function (s) {
+			var arr = JSON.parse(String(s.textContent));
+			if (!Array.isArray(arr)) { return; }
+			if (!Array.isArray(window.wpf4Roots)) { window.wpf4Roots = []; }
+			arr.forEach(function (t) {
+				if (typeof t === 'string' && window.wpf4Roots.indexOf(t) < 0) { window.wpf4Roots.push(t); }
+			});
+		});
+	} catch (e) { /* no block we can read: nothing more to trust */ }
+}
 function wpfTrustedWrapper(el) {
 	var tok = el && el.nodeType === 1 ? Element.prototype.getAttribute.call(el, 'data-wpf-root') : null,
 		list = window.wpf4Roots;
-	return !!tok && Array.isArray(list) && list.indexOf(tok) >= 0;
+	if (!tok) { return false; }
+	if (!(Array.isArray(list) && list.indexOf(tok) >= 0)) {
+		wpfReadRootBlocks(document);
+		list = window.wpf4Roots;
+	}
+	return Array.isArray(list) && list.indexOf(tok) >= 0;
 }
 // Tokens of a page fetched from this site (theme-template swap), read only from our own inline script.
 function wpfTrustFromHtml(html) {
 	try {
 		var doc = new DOMParser().parseFromString(String(html), 'text/html'),
-			re = /^var wpf4Roots = \(Array\.isArray\(window\.wpf4Roots\) \? window\.wpf4Roots : \[\]\)\.concat\((\[[^\]]*\])\);$/;
+			re;
+		wpfReadRootBlocks(doc); // 4.2.0: the data block first; the inline line may carry an optimizer's own type
+		re = /^var wpf4Roots = \(Array\.isArray\(window\.wpf4Roots\) \? window\.wpf4Roots : \[\]\)\.concat\((\[[^\]]*\])\);$/;
 		Array.prototype.forEach.call(doc.querySelectorAll('script'), function (s) {
 			if (s.type && !/javascript/i.test(s.type)) { return; }
 			String(s.textContent).split('\n').forEach(function (line) {
