@@ -968,7 +968,8 @@
 		opts = opts || {};
 		var self = this;
 		var params = this.collect();
-		if ((cfg.reload || this.config.reload) && reason !== 'more' && reason !== 'facets') {
+		// 4.2.0: Clear on a page that shows sub-category tiles when unfiltered loads that page again, tiles and all.
+		if (((cfg.reload || this.config.reload) && reason !== 'more' && reason !== 'facets') || (reason === 'clear' && this.config.tiles)) {
 			// "Update results without reloading" is off: load the filtered page (Back and links work as plain pages).
 			window.location.href = this.buildUrl(params);
 			return Promise.resolve(null);

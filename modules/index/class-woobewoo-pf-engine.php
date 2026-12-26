@@ -84,6 +84,7 @@ class WooBeWoo_PF_Engine {
 				'search'                 => '',
 				'all_products'           => false,
 				'variations_as_products' => false,
+				'variation_cards'        => false, // 4.2.0: one card per matching variation (Pro), see card_rows()
 				'default_sort'           => '', // 4.1.0: the sort when the link names none (a Sort by block's preset, sort_by_title)
 				'stock_first'            => false, // 4.1.4: out of stock products last under every sort (woobewoo_pf_engine_stock_first)
 				'include'                => array(),
@@ -92,6 +93,9 @@ class WooBeWoo_PF_Engine {
 				'lang'                   => self::lang(),
 			)
 		);
+		if ( ! empty( $this->ctx['variation_cards'] ) ) {
+			$this->ctx['force_leaf'] = true; // 4.2.0: cards are leaf rows, so the conditions run on them
+		}
 		foreach ( (array) $blocks as $i => $b ) {
 			if ( isset( $b['block'], $b['kind'], $b['key'] ) ) {
 				$nb = $b; // Already normalized (WooBeWoo_PF_Frontend4::blocks()): unique keys, index and logic resolved.
@@ -240,6 +244,7 @@ class WooBeWoo_PF_Engine {
 					! empty( $this->ctx['search_term'] ), // 4.1.4: a search plugin's ids are a search results page (pub())
 					(bool) $this->ctx['all_products'],
 					(bool) $this->ctx['variations_as_products'],
+					! empty( $this->ctx['variation_cards'] ), // 4.2.0
 					array_values( array_map( 'intval', (array) $this->ctx['include'] ) ),
 					array_values( array_map( 'intval', (array) $this->ctx['exclude'] ) ),
 					$this->blocks_sig(),
@@ -1434,7 +1439,7 @@ class WooBeWoo_PF_Engine {
 	 * recount that drops the last selection is shared by every request.
 	 */
 	public function plain_key( $what, $extra = array() ) {
-		return 'wpf4p_' . md5( wp_json_encode( array( $what, WooBeWoo_PF_Index::version(), $this->ctx['currency'], $this->ctx['lang'], (bool) $this->ctx['variations_as_products'], $extra ) ) );
+		return 'wpf4p_' . md5( wp_json_encode( array( $what, WooBeWoo_PF_Index::version(), $this->ctx['currency'], $this->ctx['lang'], (bool) $this->ctx['variations_as_products'], ! empty( $this->ctx['variation_cards'] ), $extra ) ) );
 	}
 
 	/**
@@ -1566,6 +1571,36 @@ class WooBeWoo_PF_Engine {
 	}
 
 	/**
+	 * 4.2.0: one card per matching variation ("Show each variation as its own product", Pro's 4.0 choice): the
+	 * results are the leaf rows (variations, simple products, a variable product without variations) that match every
+	 * condition, in their product's place in the sort. Counts in the blocks still count products.
+	 */
+	public function cards() {
+		return ! empty( $this->ctx['variation_cards'] );
+	}
+
+	/**
+	 * 4.2.0: the card rows in order: a variation sorts with its product (title, date, popularity, rating, the
+	 * starting order), by its own price under a price sort, then by its own menu order.
+	 */
+	private function card_ids_sql( $sort, $limit = 0, $offset = 0 ) {
+		$lr = $this->leaf_rows();
+		if ( ! $lr ) {
+			return 'SELECT 0 FROM DUAL WHERE 0 = 1';
+		}
+		$order = $this->order_sql( $sort );
+		$s     = $sort ? $sort : 'default';
+		if ( ! in_array( $s, array( 'price', 'price-desc' ), true ) ) {
+			$order = preg_replace( '/\bp\.(?!stock_status\b)/', 'r.', $order );
+		}
+		$sql = "SELECT p.product_id FROM {$this->t['products']} p INNER JOIN {$this->t['products']} r ON r.product_id = p.root_id WHERE p.product_id IN (SELECT l.product_id FROM {$lr['from']} WHERE {$lr['where']}) ORDER BY $order, p.menu_order ASC, p.product_id ASC";
+		if ( $limit > 0 ) {
+			$sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset;
+		}
+		return $sql;
+	}
+
+	/**
 	 * Product ids for a page: array( ids, total, pages, page, per_page ).
 	 */
 	public function ids( $page = null, $per_page = null, $sort = null, $accumulate = false ) {
@@ -1590,7 +1625,8 @@ class WooBeWoo_PF_Engine {
 		$ids    = array();
 		if ( $total > 0 ) {
 			++self::$queries;
-			$ids = array_map( 'intval', (array) $wpdb->get_col( $this->ids_sql( $sort, $limit, $offset ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
+			$sql = $this->cards() ? $this->card_ids_sql( $sort, $limit, $offset ) : $this->ids_sql( $sort, $limit, $offset );
+			$ids = array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
 		}
 		$out = array(
 			'ids'      => $ids,
@@ -1625,7 +1661,7 @@ class WooBeWoo_PF_Engine {
 			return array();
 		}
 		++self::$queries;
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $this->ids_sql( $sort ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
+		$ids = array_map( 'intval', (array) $wpdb->get_col( $this->cards() ? $this->card_ids_sql( $sort ) : $this->ids_sql( $sort ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
 		self::cache_set( $key, $ids );
 		return $ids;
 	}
@@ -1645,7 +1681,15 @@ class WooBeWoo_PF_Engine {
 			return (int) $cached;
 		}
 		$set = $this->set_ids();
-		if ( null === $set ) {
+		if ( $this->cards() ) {
+			// 4.2.0: cards, not products: every matching variation and simple product.
+			$lr = is_array( $set ) && ! $set ? array() : $this->leaf_rows();
+			$n  = 0;
+			if ( $lr ) {
+				++self::$queries;
+				$n = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT l.product_id) FROM {$lr['from']} WHERE {$lr['where']}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
+			}
+		} elseif ( null === $set ) {
 			++self::$queries;
 			$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$this->t['products']} p WHERE p.parent_id = 0 AND " . $this->pub( 'p' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- direct query on our own facet index tables (names from self::tables() / $this->t, built from $wpdb->prefix); every value is cast or $wpdb->prepare()d
 		} else {

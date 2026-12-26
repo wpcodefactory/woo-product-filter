@@ -96,6 +96,17 @@ class WooBeWoo_PF_Admin_Schema {
 			'wpfCustomField' => array( 'label' => __( 'Custom field', 'woo-product-filter' ), 'icon' => '<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="22" height="12" rx="3"/><path d="M8 10h12"/></svg>' ),
 			'wpfAttribute'   => array( 'label' => __( 'Attribute', 'woo-product-filter' ), 'icon' => '<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="19" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>' ),
 		);
+		// 4.2.0: Perfect Brands (pwb-brand) gets its own card when that plugin is active. Free, as in 3.4.7; the 4.0
+		// engine and the builder already handle the block (Bruce, Zendesk 40291).
+		if ( taxonomy_exists( 'pwb-brand' ) ) {
+			$at    = array_search( 'wpfBrand', array_keys( $cards ), true ) + 1;
+			$cards = array_slice( $cards, 0, $at, true ) + array(
+				'wpfPerfectBrand' => array(
+					'label' => __( 'Perfect Brands', 'woo-product-filter' ),
+					'icon'  => $cards['wpfBrand']['icon'],
+				),
+			) + array_slice( $cards, $at, null, true );
+		}
 		// Registered blocks (WooBeWoo_PF_Blocks) get a card too; the registry's `woobewoo_pf_builder_block_cards`
 		// callback marks a Pro block "· Pro" (linked to Upgrade) when Pro is absent.
 		if ( class_exists( 'WooBeWoo_PF_Blocks' ) ) {
@@ -127,7 +138,9 @@ class WooBeWoo_PF_Admin_Schema {
 			array( 'id' => 'filter_recount', 'group' => 'basics', 'scope' => 'main', 'key' => 'filter_recount', 'type' => 'switch', 'label' => __( 'Update the counts as shoppers pick', 'woo-product-filter' ), 'help' => __( 'Choices that would lead to zero products are hidden or greyed out.', 'woo-product-filter' ) ),
 			array( 'id' => 'show_clean_button', 'group' => 'basics', 'scope' => 'main', 'key' => 'show_clean_button', 'type' => 'switch', 'label' => __( 'Add a "Clear all" button', 'woo-product-filter' ), 'help' => __( 'One tap removes every pick.', 'woo-product-filter' ) ),
 			array( 'id' => 'remember_filters', 'engine4Only' => true, 'group' => 'basics', 'scope' => 'main', 'key' => 'remember_filters', 'type' => 'switch', 'label' => __( 'Remember the last filters', 'woo-product-filter' ), 'help' => __( 'Next visit: "You filtered by size 42 last time. Use it again?" Saved on the shopper\'s device only.', 'woo-product-filter' ) ),
-			array( 'id' => 'variations_as_products', 'group' => 'basics', 'scope' => 'main', 'key' => 'variations_as_products', 'type' => 'switch', 'label' => __( 'Show each variation as its own product', 'woo-product-filter' ), 'help' => __( 'Classic engine: a red 42 and a blue 42 become two cards in the grid. 4.0 engine: one card per product, with the photo and price of the variation that matches the picks.', 'woo-product-filter' ) ), // 4.1.4 (Zendesk 40200): the 4.0 engine keeps one card per product
+			array( 'id' => 'variations_as_products', 'group' => 'basics', 'scope' => 'main', 'key' => 'variations_as_products', 'type' => 'switch', 'label' => __( 'Show each variation as its own product', 'woo-product-filter' ), 'help' => __( 'Classic engine: a red 42 and a blue 42 become two cards in the grid. 4.0 engine: your choice below.', 'woo-product-filter' ) ), // 4.1.4 (Zendesk 40200): the 4.0 engine keeps one card per product
+			// 4.2.0 (Zendesk 40200): the 4.0 engine can also list each matching variation as its own card.
+			array( 'id' => 'variations_cards4', 'engine4Only' => true, 'group' => 'basics', 'scope' => 'main', 'key' => 'variations_cards4', 'type' => 'select', 'label' => __( 'Cards on the 4.0 engine', 'woo-product-filter' ), 'options' => array( 'product' => __( 'One card per product, with the photo and price of the matching variation', 'woo-product-filter' ), 'variation' => __( 'One card per matching variation', 'woo-product-filter' ) ), 'default' => 'product', 'help' => __( 'Once a shopper picks something. Counts in the blocks still count products.', 'woo-product-filter' ), 'show_when' => 'variations_as_products' ),
 			array( 'id' => 'open_matching_variation', 'engine4Only' => true, 'group' => 'basics', 'scope' => 'main', 'key' => 'open_matching_variation', 'type' => 'switch', 'label' => __( 'Open the matching variation', 'woo-product-filter' ), 'help' => __( 'Shoppers who picked size 42 land on the product with 42 already chosen.', 'woo-product-filter' ) ),
 			array( 'id' => 'sizes_left_badge', 'engine4Only' => true, 'group' => 'basics', 'scope' => 'main', 'key' => 'sizes_left_badge', 'type' => 'switch', 'label' => __( 'Show "only 2 left" on low stock', 'woo-product-filter' ), 'help' => __( 'A small badge on choices that are nearly sold out.', 'woo-product-filter' ) ),
 			array( 'id' => 'sizes_left_threshold', 'engine4Only' => true, 'group' => 'basics', 'scope' => 'main', 'key' => 'sizes_left_threshold', 'type' => 'number', 'label' => __( 'Low stock means fewer than', 'woo-product-filter' ), 'help' => __( 'Items left before the badge shows.', 'woo-product-filter' ), 'default' => '3' ),
@@ -151,7 +164,7 @@ class WooBeWoo_PF_Admin_Schema {
 			array( 'id' => 'mobile_overrides_layout', 'engine4Only' => true, 'group' => 'phone', 'scope' => 'main', 'key' => 'mobile_overrides[layout]', 'type' => 'select', 'label' => __( 'Blocks on phones', 'woo-product-filter' ), 'options' => array( 'stacked' => __( 'Stacked, one under the other', 'woo-product-filter' ), 'accordion' => __( 'Folded, one open at a time', 'woo-product-filter' ) ), 'default' => 'accordion', 'show_when' => 'mobile_overrides[enabled]' ),
 
 			/* ---------------------------------------------------------- whole filter: where it shows */
-			array( 'id' => 'display_on_page', 'group' => 'where', 'scope' => 'main', 'key' => 'display_on_page', 'type' => 'select', 'label' => __( 'Show on', 'woo-product-filter' ), 'options' => array( 'both' => __( 'Shop and category pages', 'woo-product-filter' ), 'shop' => __( 'The Shop page only', 'woo-product-filter' ), 'category' => __( 'Category pages only', 'woo-product-filter' ), 'tag' => __( 'Tag pages', 'woo-product-filter' ), 'product' => __( 'Single product page', 'woo-product-filter' ), 'all_pages' => __( 'Every page (Pro)', 'woo-product-filter' ), 'specific' => __( 'Only some pages (Pro)', 'woo-product-filter' ), 'custom_cats' => __( 'Only some categories (Pro)', 'woo-product-filter' ) ), 'default' => 'both' ),
+			array( 'id' => 'display_on_page', 'group' => 'where', 'scope' => 'main', 'key' => 'display_on_page', 'type' => 'select', 'label' => __( 'Show on', 'woo-product-filter' ), 'options' => array( 'both' => __( 'Shop and category pages', 'woo-product-filter' ), 'shop' => __( 'The Shop page only', 'woo-product-filter' ), 'category' => __( 'Category pages only', 'woo-product-filter' ), 'tag' => __( 'Tag pages', 'woo-product-filter' ), 'product' => __( 'Single product page', 'woo-product-filter' ), 'all_pages' => __( 'Every page (Pro)', 'woo-product-filter' ), 'specific' => __( 'Only some pages (Pro)', 'woo-product-filter' ), 'custom_cats' => __( 'Only some categories (Pro)', 'woo-product-filter' ), 'brand' => __( 'Brand pages (Pro)', 'woo-product-filter' ), 'custom_pwb' => __( 'Only some brands (Pro)', 'woo-product-filter' ) ), 'default' => 'both' ),
 			array( 'id' => 'wbw_placement', 'group' => 'where', 'scope' => 'main', 'key' => 'wbw_placement', 'type' => 'pictures', 'label' => __( 'Where on the page', 'woo-product-filter' ), 'options' => array( 'sidebar' => __( 'Sidebar', 'woo-product-filter' ), 'above' => __( 'Above products', 'woo-product-filter' ), 'drawer' => __( 'Drawer only', 'woo-product-filter' ), '' => __( 'Shortcode or block', 'woo-product-filter' ) ), 'default' => '' ),
 			array( 'id' => 'top_bar', 'engine4Only' => true, 'group' => 'where', 'scope' => 'main', 'key' => 'top_bar', 'type' => 'select', 'label' => __( 'Show as a bar of dropdown buttons', 'woo-product-filter' ), 'help' => __( 'One row: "All filters" opens every filter in a pop-up, and each filter has its own dropdown button. Phones keep the normal layout or the drawer.', 'woo-product-filter' ), 'options' => array( '' => __( 'When the filter sits above the products', 'woo-product-filter' ), '1' => __( 'Always', 'woo-product-filter' ), '0' => __( 'Never', 'woo-product-filter' ) ), 'default' => '' ),
 			array( 'id' => 'product_container_selector', 'group' => 'where', 'scope' => 'main', 'key' => 'product_container_selector', 'type' => 'text', 'label' => __( 'Where your product list lives', 'woo-product-filter' ), 'help' => __( 'A CSS selector. Empty: we find it (ul.products on most themes).', 'woo-product-filter' ), 'mono' => true ),
@@ -169,6 +182,8 @@ class WooBeWoo_PF_Admin_Schema {
 			array( 'id' => 'pick_many', 'group' => 'basics', 'scope' => 'block', 'key' => 'logic', 'type' => 'switch', 'not_looks' => array( 'slider', 'toggle' ), 'label' => __( 'Allow multiple selection', 'woo-product-filter' ), 'help' => __( 'Size 42 or 43 shows both.', 'woo-product-filter' ), 'on' => 'or', 'off' => 'single', 'blocks' => array( 'wpfAttribute', 'wpfCategory', 'wpfTags', 'wpfBrand', 'wpfPerfectBrand', 'wpfAuthor', 'wpfCustomField', 'wpfInStock', 'wpfRating' ) ),
 			array( 'id' => 'f_show_count', 'group' => 'basics', 'scope' => 'block', 'key' => 'f_show_count', 'type' => 'switch', 'not_looks' => array( 'slider', 'toggle' ), 'label' => __( 'Show how many products each choice has', 'woo-product-filter' ), 'help' => __( '"42 (58)". Counts come from the index, so this is fast.', 'woo-product-filter' ), 'blocks' => array( 'wpfAttribute', 'wpfCategory', 'wpfTags', 'wpfBrand', 'wpfPerfectBrand', 'wpfAuthor', 'wpfCustomField', 'wpfRating', 'wpfInStock' ) ),
 			array( 'id' => 'f_hide_empty', 'group' => 'basics', 'scope' => 'block', 'key' => 'f_hide_empty', 'type' => 'switch', 'not_looks' => array( 'slider', 'toggle' ), 'label' => __( 'Hide choices with no products', 'woo-product-filter' ), 'help' => __( 'Sold out sizes disappear instead of leading nowhere.', 'woo-product-filter' ), 'blocks' => array( 'wpfAttribute', 'wpfCategory', 'wpfTags', 'wpfBrand', 'wpfPerfectBrand', 'wpfAuthor', 'wpfCustomField' ) ),
+			// 4.2.0: On sale / Featured: hide the block while no product matches (any look, the toggle too).
+			array( 'id' => 'f_hide_empty_flag', 'engine4Only' => true, 'group' => 'basics', 'scope' => 'block', 'key' => 'f_hide_empty', 'type' => 'switch', 'label' => __( 'Hide when no product matches', 'woo-product-filter' ), 'help' => __( 'The block stays hidden on pages where no product is on sale (or featured).', 'woo-product-filter' ), 'blocks' => array( 'wpfOnSale', 'wpfFeatured' ) ),
 			array( 'id' => 'f_list', 'group' => 'basics', 'scope' => 'block', 'key' => 'f_list', 'type' => 'select', 'label' => __( 'Which attribute', 'woo-product-filter' ), 'options' => 'attributes', 'blocks' => array( 'wpfAttribute' ) ),
 			// 4.1.0: the 3.x rule (look, "Hide sub-choices", "Picking a parent also picks its children") as one switch.
 			array( 'id' => 'f_include_children', 'group' => 'basics', 'scope' => 'block', 'key' => 'f_include_children', 'type' => 'switch', 'label' => __( 'A parent also finds products in its subcategories', 'woo-product-filter' ), 'help' => __( 'Off: "Knives" finds only products filed under Knives itself, not under its subcategories.', 'woo-product-filter' ), 'blocks' => array( 'wpfCategory', 'wpfBrand', 'wpfPerfectBrand' ) ),
@@ -305,8 +320,8 @@ class WooBeWoo_PF_Admin_Schema {
 			'f_custom_tags'                     => array( 'label' => __( 'Group tags under headings', 'woo-product-filter' ), 'type' => 'switch', 'blocks' => array( 'wpfTags' ) ),
 			'f_custom_tags_settings'            => array( 'label' => __( 'Tag group settings', 'woo-product-filter' ), 'type' => 'hidden' ),
 			'f_multi_logic'                     => array( 'label' => __( 'A product must match (legacy key)', 'woo-product-filter' ), 'type' => 'select', 'options' => array( 'or' => __( 'Any picked choice', 'woo-product-filter' ), 'and' => __( 'All picked choices', 'woo-product-filter' ) ), 'blocks' => array( 'wpfCategory' ) ),
-			'f_show_logos'                      => array( 'label' => __( 'Show brand logos instead of names', 'woo-product-filter' ), 'type' => 'switch', 'blocks' => array( 'wpfPerfectBrand', 'wpfBrand' ) ),
-			'f_logo_layout'                     => array( 'label' => __( 'Logos run', 'woo-product-filter' ), 'type' => 'select', 'options' => array( 'ver' => __( 'Down, one per line', 'woo-product-filter' ), 'hor' => __( 'Across, side by side', 'woo-product-filter' ) ), 'blocks' => array( 'wpfPerfectBrand', 'wpfBrand' ) ),
+			'f_show_logos'                      => array( 'label' => __( 'Show brand logos instead of names', 'woo-product-filter' ), 'type' => 'switch', 'blocks' => array( 'wpfBrand' ) ),
+			'f_logo_layout'                     => array( 'label' => __( 'Logo layout', 'woo-product-filter' ), 'type' => 'select', 'options' => array( 'list' => __( 'Logo next to the name', 'woo-product-filter' ), 'swatch' => __( 'Logo tiles (swatches)', 'woo-product-filter' ) ), 'blocks' => array( 'wpfBrand' ) ), // 4.2.0: the values the shop reads (was ver/hor)
 			'f_custom_tags_settings[header]'    => array( 'label' => __( 'Heading tag', 'woo-product-filter' ), 'type' => 'text', 'blocks' => array( 'wpfTags' ) ),
 			'f_custom_tags_settings[title_1]'   => array( 'label' => __( 'First level heading', 'woo-product-filter' ), 'type' => 'text', 'blocks' => array( 'wpfTags' ) ),
 			'f_custom_tags_settings[title_2]'   => array( 'label' => __( 'Second level heading', 'woo-product-filter' ), 'type' => 'text', 'blocks' => array( 'wpfTags' ) ),
@@ -502,9 +517,9 @@ class WooBeWoo_PF_Admin_Schema {
 	 */
 	public static function moved() {
 		return array(
-			'controls' => array( 'variations_as_products', 'open_matching_variation', 'mobile_drawer', 'mobile_drawer_text', 'mobile_drawer_results', 'mobile_drawer_chips', 'mobile_drawer_always' ),
+			'controls' => array( 'variations_as_products', 'variations_cards4', 'open_matching_variation', 'mobile_drawer', 'mobile_drawer_text', 'mobile_drawer_results', 'mobile_drawer_chips', 'mobile_drawer_always' ),
 			'groups'   => array( 'finder' ),
-			'main'     => array( 'show_chips', 'display_selected_params', 'mobile_drawer', 'mobile_drawer_text', 'mobile_drawer_results', 'mobile_drawer_chips', 'mobile_drawer_always', 'variations_as_products', 'open_matching_variation', 'display_product_variations', 'finder', 'only_one_filter_open', 'filter_loader_icon_color', 'filter_loader_icon_name', 'filter_loader_icon_number', 'loader_settings_to_all_filters' ),
+			'main'     => array( 'show_chips', 'display_selected_params', 'mobile_drawer', 'mobile_drawer_text', 'mobile_drawer_results', 'mobile_drawer_chips', 'mobile_drawer_always', 'variations_as_products', 'variations_cards4', 'open_matching_variation', 'display_product_variations', 'finder', 'only_one_filter_open', 'filter_loader_icon_color', 'filter_loader_icon_name', 'filter_loader_icon_number', 'loader_settings_to_all_filters' ),
 			'block'    => array( 'f_multi_collapsible', 'f_collapse_level', 'f_default_sortby', 'f_hidden_sortby', 'f_show_images', 'f_images_width', 'f_images_height', 'f_hide_checkboxes' ),
 			// f_dropdown_search stays free on Attribute and Tags (free in 3.x there).
 			'search'   => array( 'wpfCategory', 'wpfAuthor' ),
@@ -568,9 +583,39 @@ class WooBeWoo_PF_Admin_Schema {
 	 * plain words bar (Pro), search and custom field blocks (Pro), stock words.
 	 */
 	public static function engine4Keys() {
+		$k4 = self::engine4KeysOnly();
+		// 4.2.0: the "Custom ... styles" switches and the style settings Pro applies on 4.0 (colours since 4.1.4;
+		// fonts, borders, spacing, hover and two-colour buttons since 4.2.0).
+		$styles = array( 'use_title_styles', 'use_block_styles', 'use_button_styles' );
+		$box    = array();
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			$box[] = 'border_' . $side;
+			$box[] = 'padding_' . $side;
+			$box[] = 'margin_' . $side;
+		}
+		$groups = array(
+			'title_'  => array_merge( array( 'font_color', 'bg_color', 'font_family', 'font_style', 'font_size', 'min_height', 'border_style', 'border_color' ), $box ),
+			'block_'  => array_merge( array( 'font_color', 'font_color_selected', 'checkbox_checked_color', 'checkbox_mark_color', 'font_family', 'font_style', 'font_size', 'font_family_selected', 'font_style_selected', 'font_size_selected', 'selected_item_color', 'line_height', 'bg_color', 'border_style', 'border_color' ), $box ),
+			'button_' => array_merge( array( 'bg_color', 'font_color', 'font_family', 'font_size', 'width', 'width_unit', 'height', 'radius', 'radius_unit', 'font_style', 'font_style_hover', 'font_color_hover', 'border_color', 'border_color_hover', 'bg_type', 'bg_color1', 'bg_color2', 'bg_type_hover', 'bg_color1_hover', 'bg_color2_hover', 'bg_color_hover', 'border_top_hover', 'border_right_hover', 'border_bottom_hover', 'border_left_hover' ), $box ),
+		);
+		foreach ( $groups as $prefix => $keys ) {
+			foreach ( $keys as $key ) {
+				$styles[] = 'styles[' . $prefix . $key . ']';
+			}
+		}
+		$k4['main'] = array_merge( $k4['main'], $styles );
+		return $k4;
+	}
+
+	/**
+	 * The fixed lists behind engine4Keys().
+	 *
+	 * @since 4.2.0
+	 */
+	protected static function engine4KeysOnly() {
 		return array(
 			'main'  => array( 'frontend_engine', 'wbw_placement', 'display_on_page', 'display_for', 'display_page_list', 'display_cat_list', 'display_child_cat', 'display_pwb_list', 'display_on_page_shortcode', 'hide_without_products', 'filter_width', 'filter_width_in', 'css_editor', 'js_editor', 'plainwords_enable', 'plainwords_placeholder', 'finder', 'mobile_overrides', 'text_no_products' ),
-			'block' => array( 'f_enable_title_mobile', 'f_title', 'f_stock_statuses[in]', 'f_stock_statuses[out]', 'f_stock_statuses[on]', 'f_search_label', 'f_colors_terms', 'f_custom_meta_field', 'f_meta_key', 'f_search_logic', 'f_range_display', 'f_range_step', 'f_search_by_title', 'f_search_by_content', 'f_search_by_excerpt', 'f_search_by_meta_sku', 'f_search_by_tax_categories', 'f_search_by_tax_tags', 'f_search_by_perfect_brand', 'f_search_by_attributes', 'f_search_by_attributes_list', 'f_search_by_meta_fields', 'f_search_by_meta_fields_list', 'f_meta_match', 'f_query_logic', 'f_search_only_by_full_word', 'f_frontend_type', 'mobile_display_type', 'f_customfield_', 'f_mlist', 'f_exclude_terms', 'f_show_all_slider_attributes' ),
+			'block' => array( 'f_colors_type', 'f_colors_size', 'f_colors_labels', 'f_colors_label_count', 'f_colors_layout', 'f_colors_ver_columns', 'f_colors_hor_row', 'f_colors_hor_spacing', 'f_colors_ver_spacing', 'f_colors_border', 'f_colors_border_width', 'f_colors_border_color', 'f_colors_rotate_checked', 'f_colors_disable_tooltip', 'f_enable_title_mobile', 'f_title', 'f_stock_statuses[in]', 'f_stock_statuses[out]', 'f_stock_statuses[on]', 'f_search_label', 'f_colors_terms', 'f_custom_meta_field', 'f_meta_key', 'f_search_logic', 'f_range_display', 'f_range_step', 'f_search_by_title', 'f_search_by_content', 'f_search_by_excerpt', 'f_search_by_meta_sku', 'f_search_by_tax_categories', 'f_search_by_tax_tags', 'f_search_by_perfect_brand', 'f_search_by_attributes', 'f_search_by_attributes_list', 'f_search_by_meta_fields', 'f_search_by_meta_fields_list', 'f_meta_match', 'f_query_logic', 'f_search_only_by_full_word', 'f_frontend_type', 'mobile_display_type', 'f_customfield_', 'f_mlist', 'f_exclude_terms', 'f_show_all_slider_attributes' ),
 		);
 	}
 

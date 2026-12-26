@@ -4773,7 +4773,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 
 			if ( $byVariations ) {
 				$sql[ $key ] .= ' AND (md_type.val_id!=' . $variableMetaId .
-					' OR tt.taxonomy NOT IN (\'' . implode( "','", array_keys( $attrTaxonomyList ) ) . '\')' .
+					' OR tt.taxonomy NOT IN (\'' . implode( "','", esc_sql( array_keys( $attrTaxonomyList ) ) ) . '\')' .
 					' OR EXISTS(SELECT 1 FROM ' . $listVariationAttributes . ' as p_childs' .
 					' WHERE p_childs.id=wpf_temp.id and p_childs.taxonomy=tt.taxonomy and p_childs.value=ttt.slug LIMIT 1))';
 			}
@@ -5652,6 +5652,9 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		} else {
 			++$i;
 			$keyDec = ! empty( $params['keyName'] ) && $this->getMetaKeyId( $params['keyName'], 'meta_type' ) == 1;
+			// 4.2.0: the comparison is one of the Number search operators and the value a number, both built into SQL.
+			$params['searchLogic'] = in_array( $params['searchLogic'], array( '>=', '<=', '>', '<', '=' ), true ) ? $params['searchLogic'] : '=';
+			$params['values'][0]   = isset( $params['values'][0] ) && is_numeric( $params['values'][0] ) ? (float) $params['values'][0] : 0;
 
 			$clauses['join'][ $i ] = ' INNER JOIN ' . WooBeWoo_PF_Db::getTableName( 'meta_data' ) . ' AS wpf_meta__#i ON (wpf_meta__#i.product_id=' . $wpdb->posts . '.ID AND wpf_meta__#i.key_id' . ( is_array( $keyId ) ? ' IN (' . implode( ',', $keyId ) . ')' : '=' . $keyId ) . ')';
 			if ( $keyDec ) {

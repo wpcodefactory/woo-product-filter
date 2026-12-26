@@ -35,7 +35,7 @@ class WooBeWoo_PF_Legacy_Claim {
 	const OPT      = 'wpf_legacy_claim';          // what woobewoo.com answered: status, key, email, download_url, when.
 	const META     = 'wpf_legacy_notice_hidden';  // per user: the notice signature dismissed.
 	const ENDPOINT = 'https://woobewoo.com/wp-json/wbw-legacy/v1/claim';
-	const UNTIL    = '4.1.6';                     // the notice shows in 4.1.4 and 4.1.5, then it is gone.
+	const UNTIL    = '4.2.1';                     // 4.2.0: the notice shows in 4.1.4 and 4.2.0, then it is gone (4.1.5 became 4.2.0).
 	const MIN      = 3;                           // score needed.
 
 	private static $booted = false;

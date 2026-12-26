@@ -239,6 +239,9 @@ class WooBeWoo_PF_Frontend4 {
 		if ( ! $q->get( 'orderby' ) || 'menu_order title' === $q->get( 'orderby' ) ) {
 			$q->set( 'orderby', 'post__in' );
 		}
+		if ( self::$addonCards ) {
+			$q->set( 'post_type', array( 'product', 'product_variation' ) ); // 4.2.0
+		}
 		$q->set( 'wpf4', 1 );
 	}
 
@@ -258,6 +261,9 @@ class WooBeWoo_PF_Frontend4 {
 		if ( empty( $args['orderby'] ) || 'menu_order title' === $args['orderby'] ) {
 			$args['orderby'] = 'post__in';
 		}
+		if ( self::$addonCards ) {
+			$args['post_type'] = array( 'product', 'product_variation' ); // 4.2.0
+		}
 		$args['wpf4'] = 1;
 		return $args;
 	}
@@ -274,7 +280,7 @@ class WooBeWoo_PF_Frontend4 {
 			return null;
 		}
 		$query = WooBeWoo_PF_Query::from_request();
-		if ( $query->is_empty() ) {
+		if ( $query->is_empty() && ! is_array( self::preset_ids( $filter['settings'] ) ) ) { // 4.2.0: hidden presets apply before any pick
 			$cache = null;
 			return null;
 		}
@@ -282,9 +288,17 @@ class WooBeWoo_PF_Frontend4 {
 		if ( ! self::$current ) {
 			self::begin_request( $filter, $query, self::page_context( $filter['settings'] ), $eng );
 		}
-		$cache = array_map( 'intval', (array) $eng->all_ids( $query->sort ) );
+		$cache            = array_map( 'intval', (array) $eng->all_ids( $query->sort ) );
+		self::$addonCards = $eng->cards();
 		return $cache;
 	}
+
+	/**
+	 * 4.2.0: the add-on grids' ids are variation cards.
+	 *
+	 * @var bool
+	 */
+	private static $addonCards = false;
 
 
 	public static function onFilterRestored() {
@@ -661,6 +675,85 @@ class WooBeWoo_PF_Frontend4 {
 	/**
 	 * Enabled blocks of a filter, with key, kind, taxonomy, display type and logic resolved.
 	 */
+	/**
+	 * 4.2.0: the 3.x block settings that hide a terms block and keep its chosen terms as a fixed condition
+	 * (Free in 3.4.7; the classic engine still applies them).
+	 */
+	private static function preset_of( $block ) {
+		$flags = array(
+			'wpfCategory'     => 'f_hidden_categories',
+			'wpfPerfectBrand' => 'f_hidden_brands',
+			'wpfBrand'        => 'f_hidden_brands',
+			'wpfAttribute'    => 'f_hidden_attributes',
+			'wpfTags'         => 'f_hidden_tags',
+		);
+		if ( empty( $block['id'] ) || ! isset( $flags[ $block['id'] ] ) || empty( $block['settings'] ) || ! is_array( $block['settings'] ) ) {
+			return null;
+		}
+		$raw = $block['settings'];
+		if ( empty( $raw[ $flags[ $block['id'] ] ] ) || 'false' === $raw[ $flags[ $block['id'] ] ] || empty( $raw['f_mlist[]'] ) ) {
+			return null;
+		}
+		$ids = array_values( array_filter( array_map( 'intval', is_array( $raw['f_mlist[]'] ) ? $raw['f_mlist[]'] : explode( ',', (string) $raw['f_mlist[]'] ) ) ) );
+		if ( ! $ids ) {
+			return null;
+		}
+		$nb = WooBeWoo_PF_Engine::normalize_block( $block, 0 );
+		if ( ! $nb || empty( $nb['taxonomy'] ) || ! taxonomy_exists( $nb['taxonomy'] ) ) {
+			return null;
+		}
+		if ( ! empty( $raw['f_mlist_with_children'] ) && 'false' !== $raw['f_mlist_with_children'] && is_taxonomy_hierarchical( $nb['taxonomy'] ) ) {
+			foreach ( $ids as $id ) {
+				$kids = get_term_children( $id, $nb['taxonomy'] );
+				if ( is_array( $kids ) ) {
+					$ids = array_merge( $ids, array_map( 'intval', $kids ) );
+				}
+			}
+		}
+		return array(
+			'taxonomy' => $nb['taxonomy'],
+			'terms'    => array_values( array_unique( $ids ) ),
+		);
+	}
+
+	/**
+	 * 4.2.0: product ids the filter's hidden preset blocks allow (each block narrows: AND between blocks, OR inside
+	 * one), or null when it has none. Blocks a site may not draw (the Brand block without Pro) are skipped.
+	 *
+	 * @since 4.2.0
+	 */
+	public static function preset_ids( $settings ) {
+		global $wpdb;
+		$s     = ( isset( $settings['settings'] ) && is_array( $settings['settings'] ) ) ? $settings['settings'] : (array) $settings;
+		static $cache = array();
+		$ck = empty( $s['filters']['order'] ) ? '' : md5( (string) $s['filters']['order'] . '|' . WooBeWoo_PF_Index::version() );
+		if ( '' === $ck ) {
+			return null;
+		}
+		if ( array_key_exists( $ck, $cache ) ) {
+			return $cache[ $ck ];
+		}
+		$order = json_decode( $s['filters']['order'], true );
+		$ids   = null;
+		foreach ( (array) $order as $block ) {
+			if ( ! is_array( $block ) || empty( $block['id'] ) || ! self::block_setting( $block, 'f_enable' ) ) {
+				continue;
+			}
+			if ( ! apply_filters( 'woobewoo_pf_frontend4_block_allowed', 'wpfBrand' !== $block['id'], $block ) ) {
+				continue;
+			}
+			$p = self::preset_of( $block );
+			if ( ! $p ) {
+				continue;
+			}
+			$t     = WooBeWoo_PF_Index::tables();
+			$found = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.root_id FROM {$t['terms']} x INNER JOIN {$t['products']} p ON p.product_id = x.product_id WHERE x.taxonomy = %s AND x.term_id IN (" . implode( ',', $p['terms'] ) . ')', $p['taxonomy'] ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- our own index tables; term ids are cast to int
+			$ids   = null === $ids ? $found : array_values( array_intersect( $ids, $found ) );
+		}
+		$cache[ $ck ] = $ids;
+		return $ids;
+	}
+
 	public static function blocks( $settings ) {
 		$s     = ( isset( $settings['settings'] ) && is_array( $settings['settings'] ) ) ? $settings['settings'] : (array) $settings;
 		$order = empty( $s['filters']['order'] ) ? array() : json_decode( $s['filters']['order'], true );
@@ -681,6 +774,10 @@ class WooBeWoo_PF_Frontend4 {
 			}
 			$enabled = self::block_setting( $block, 'f_enable' );
 			if ( ! $enabled ) {
+				continue;
+			}
+			// 4.2.0: a 3.x "hide the block and keep the chosen terms" block is not drawn; presets() applies its terms.
+			if ( self::preset_of( $block ) ) {
 				continue;
 			}
 			// A second search box gets its own key (q2, cf_<key>-2), the same rule as the engine.
@@ -996,7 +1093,12 @@ class WooBeWoo_PF_Frontend4 {
 		if ( null === $secret ) {
 			$secret = (string) get_option( 'wpf4_query_secret', '' );
 			if ( strlen( $secret ) < 32 ) {
-				add_option( 'wpf4_query_secret', wp_generate_password( 48, false ), '', true );
+				// 4.2.0: a stored secret that is too short is replaced (add_option() kept it).
+				if ( '' === $secret ) {
+					add_option( 'wpf4_query_secret', wp_generate_password( 48, false ), '', true );
+				} else {
+					update_option( 'wpf4_query_secret', wp_generate_password( 48, false ), true );
+				}
 				$secret = (string) get_option( 'wpf4_query_secret', '' );
 			}
 		}
@@ -1017,6 +1119,15 @@ class WooBeWoo_PF_Frontend4 {
 	/**
 	 * Engine for a filter row, query and page context.
 	 */
+	/**
+	 * 4.2.0: "Show each variation as its own product" with Pro's "One card per matching variation" on the 4.0 engine.
+	 *
+	 * @since 4.2.0
+	 */
+	public static function variation_cards( $settings ) {
+		return (bool) apply_filters( 'woobewoo_pf_engine_variation_cards', false, $settings );
+	}
+
 	public static function make_engine( $filter, $query = null, $ctx = null ) {
 		$query = $query ? $query : WooBeWoo_PF_Query::from_request();
 		$ctx   = null === $ctx ? self::page_context( $filter['settings'] ) : $ctx;
@@ -1029,6 +1140,8 @@ class WooBeWoo_PF_Frontend4 {
 			'all_products'           => ! empty( $ctx['all_products'] ),
 			// 4.1.4: "Show each variation as its own product" is Pro again (as before 4.0): Pro answers.
 			'variations_as_products' => (bool) apply_filters( 'woobewoo_pf_engine_variations_as_products', false, $filter['settings'] ),
+			// 4.2.0: one card per matching variation (Pro), once something is picked (as the classic engine).
+			'variation_cards'        => self::variation_cards( $filter['settings'] ) && $query->has_filters(),
 			'default_sort'           => self::default_sort( $filter['settings'], $blocks ), // 4.1.0
 			// 4.1.4: out of stock products last under every sort; PRO answers from its Sort by block setting.
 			'stock_first'            => (bool) apply_filters( 'woobewoo_pf_engine_stock_first', false, $filter['settings'], $blocks ),
@@ -1041,6 +1154,12 @@ class WooBeWoo_PF_Frontend4 {
 			$ectx['include']     = $searchIds ? $searchIds : array( 0 );
 			$ectx['search_term'] = $ectx['search'];
 			$ectx['search']      = '';
+		}
+		// 4.2.0: 3.x hidden preset blocks (chosen categories, brands, attribute values or tags) narrow every answer.
+		$preset = self::preset_ids( $filter['settings'] );
+		if ( is_array( $preset ) ) {
+			$ectx['include'] = isset( $ectx['include'] ) ? array_values( array_intersect( array_map( 'intval', (array) $ectx['include'] ), $preset ) ) : $preset;
+			$ectx['include'] = $ectx['include'] ? $ectx['include'] : array( 0 );
 		}
 		$ectx   = apply_filters( 'woobewoo_pf_frontend4_engine_context', $ectx, $filter, $ctx );
 		// 4.1.0: the normalized blocks go in as they are (unique keys, block positions for 3.x links).
@@ -1298,7 +1417,7 @@ class WooBeWoo_PF_Frontend4 {
 		$eng   = self::make_engine( $filter, $query, $ctx );
 		self::begin_request( $filter, $query, $ctx, $eng );
 		$mode = self::setting( $filter['settings'], 'pagination_mode' );
-		if ( $query->is_empty() ) {
+		if ( $query->is_empty() && ! is_array( self::preset_ids( $filter['settings'] ) ) ) { // 4.2.0: hidden presets apply before any pick
 			// "Show more" / infinite scroll: a reload or Back with page N in the URL shows pages 1..N.
 			if ( 'pages' !== $mode && $query->page > 1 ) {
 				$q->set( 'posts_per_page', WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ) * $query->page );
@@ -1321,6 +1440,14 @@ class WooBeWoo_PF_Frontend4 {
 		$ids = $ids ? $ids : array( 0 );
 		$q->set( 'post__in', $ids );
 		self::$mainPostIn['set'] = $ids;
+		if ( $eng->cards() ) {
+			// 4.2.0: variation cards are product_variation posts, without the category of their product (the engine
+			// already kept the archive's products).
+			$q->set( 'post_type', array( 'product', 'product_variation' ) );
+			if ( $ctx['taxonomy'] ) {
+				self::drop_archive_term( $q, $ctx['taxonomy'] );
+			}
+		}
 		$q->set( 'orderby', 'post__in' );
 		$q->set( 'order', 'ASC' );
 		$q->set( 'wpf4', 1 );
@@ -1446,7 +1573,7 @@ class WooBeWoo_PF_Frontend4 {
 			return $vars;
 		}
 		$query = WooBeWoo_PF_Query::from_request();
-		if ( $query->is_empty() ) {
+		if ( $query->is_empty() && ! is_array( self::preset_ids( $filter['settings'] ) ) ) { // 4.2.0: hidden presets apply before any pick
 			return $vars;
 		}
 		$eng = self::make_engine( $filter, $query );
@@ -1456,6 +1583,10 @@ class WooBeWoo_PF_Frontend4 {
 		$ids              = $eng->all_ids( $query->sort );
 		$vars['post__in'] = $ids ? $ids : array( 0 );
 		$vars['orderby']  = 'post__in';
+		if ( $eng->cards() ) {
+			$vars['post_type'] = array( 'product', 'product_variation' ); // 4.2.0
+			unset( $vars['tax_query'] );
+		}
 		if ( $query->page > 1 ) {
 			$vars['paged'] = (int) $query->page;
 		}
@@ -1472,7 +1603,7 @@ class WooBeWoo_PF_Frontend4 {
 			return $args;
 		}
 		$query = WooBeWoo_PF_Query::from_request();
-		if ( $query->is_empty() ) {
+		if ( $query->is_empty() && ! is_array( self::preset_ids( $filter['settings'] ) ) ) { // 4.2.0: hidden presets apply before any pick
 			return $args;
 		}
 		$eng = self::make_engine( $filter, $query );
@@ -1482,6 +1613,9 @@ class WooBeWoo_PF_Frontend4 {
 		$ids              = $eng->all_ids( $query->sort );
 		$args['post__in'] = $ids ? $ids : array( 0 );
 		$args['orderby']  = 'post__in';
+		if ( $eng->cards() ) {
+			$args['post_type'] = array( 'product', 'product_variation' ); // 4.2.0
+		}
 		if ( $query->page > 1 ) {
 			$args['paged'] = (int) $query->page;
 		}
@@ -1612,7 +1746,18 @@ class WooBeWoo_PF_Frontend4 {
 			$out['pages']       = (int) $page['pages'];
 			$out['per_page']    = $per;
 			$setup              = self::card_setup( $ctx );
+			// 4.2.0: WooCommerce builds "Add to cart" links on the current address, here admin-ajax.php: they go on the
+			// page's own filtered address instead (shops without AJAX add to cart, shoppers without JavaScript).
+			$pageUrl = $out['url'];
+			$atc     = function ( $url, $product = null ) use ( $pageUrl ) {
+				if ( is_string( $url ) && false !== strpos( $url, 'admin-ajax.php' ) && $product instanceof WC_Product ) {
+					return add_query_arg( 'add-to-cart', $product->get_id(), $pageUrl );
+				}
+				return $url;
+			};
+			add_filter( 'woocommerce_product_add_to_cart_url', $atc, 20, 2 );
 			$out['html']        = self::render_products( $page['ids'], $page, $filter );
+			remove_filter( 'woocommerce_product_add_to_cart_url', $atc, 20 );
 			self::card_setup_end( $setup );
 			$out['result_count_html'] = self::result_count_html( $page );
 			$out['pagination_html']   = 'pages' === $mode ? self::pagination_html( $query, $page, $base ) : '';
@@ -1955,7 +2100,7 @@ class WooBeWoo_PF_Frontend4 {
 			remove_filter( 'posts_clauses_request', array( self::$module, 'addFilterClausesRequest' ), 10 );
 		}
 		$args = array(
-			'post_type'           => 'product',
+			'post_type'           => self::variation_cards( $settings ) ? array( 'product', 'product_variation' ) : 'product', // 4.2.0: variation cards
 			'post_status'         => 'publish',
 			'post__in'            => array_map( 'intval', $ids ),
 			'orderby'             => 'post__in',

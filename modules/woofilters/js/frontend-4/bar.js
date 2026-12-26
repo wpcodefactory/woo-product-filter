@@ -141,7 +141,9 @@
 		this.allBtn.classList.toggle('is-picked', !!total);
 		var show = this.modal.querySelector('[data-bar-show]');
 		if (show && this.filter.count !== null && this.filter.count !== undefined && this.i18n.showN) {
-			show.textContent = this.i18n.showN.replace('%s', String(this.filter.count));
+			// 4.2.0: "Show 1 product" (singular) and the store's number format (Zendesk 40294).
+			var n = this.filter.count, tpl = n === 1 && this.i18n.showOne ? this.i18n.showOne : this.i18n.showN;
+			show.textContent = tpl.replace('%s', W.formatCount ? W.formatCount(n) : String(n));
 		}
 	};
 

@@ -147,6 +147,9 @@ class WooBeWoo_PF_Frontend4_View {
 			'filterId'      => $this->id,
 			'autoUpdate'    => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'auto_update_filter' ),
 			'reload'        => ! WooBeWoo_PF_Frontend4::setting( $s, 'enable_ajax' ),
+			// 4.2.0: the page shows sub-category tiles when unfiltered (WooCommerce "Shop/Category display"): Clear loads
+			// the page again, so the tiles come back (Bruce, Zendesk 40291).
+			'tiles'         => self::shows_tiles(),
 			'checkedTop'    => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'checked_items_top' ),
 			'overlay'       => (bool) WooBeWoo_PF_Frontend4::setting( $s, 'loading_overlay' ),
 			'selector'      => (string) WooBeWoo_PF_Frontend4::setting( $s, 'product_container_selector' ),
@@ -166,10 +169,12 @@ class WooBeWoo_PF_Frontend4_View {
 				'i18n'       => array(
 					'all'   => __( 'All filters', 'woo-product-filter' ),
 					'close' => __( 'Close filters', 'woo-product-filter' ),
-					'clear' => __( 'Clear all', 'woo-product-filter' ),
-					'show'  => __( 'Show results', 'woo-product-filter' ),
+					'clear'   => self::clear_word( $s ),
+					'show'    => __( 'Show results', 'woo-product-filter' ),
 					/* translators: %s: number of products */
-					'showN' => __( 'Show %s products', 'woo-product-filter' ),
+					'showN'   => __( 'Show %s products', 'woo-product-filter' ),
+					/* translators: %s: number of products (always 1) */
+					'showOne' => __( 'Show %s product', 'woo-product-filter' ),
 				),
 			),
 			'mobileOverrides' => array(
@@ -201,6 +206,41 @@ class WooBeWoo_PF_Frontend4_View {
 	/**
 	 * Width of the filter column beside the products, clamped to the schema bounds (220 to 400 px).
 	 */
+	/**
+	 * Whether this shop or category page shows sub-category tiles when it is not filtered (WooCommerce "Shop page
+	 * display" / "Category display": subcategories, or both). Not on an Ajax render: there is no page then.
+	 *
+	 * @since 4.2.0
+	 */
+	public static function shows_tiles() {
+		if ( wp_doing_ajax() || ! function_exists( 'woocommerce_get_loop_display_mode' ) || ! ( is_shop() || is_product_category() ) || is_search() ) {
+			return false;
+		}
+		$mode = '';
+		if ( is_product_category() ) {
+			$term = get_queried_object();
+			$mode = $term instanceof WP_Term ? (string) get_term_meta( $term->term_id, 'display_type', true ) : '';
+			if ( '' === $mode ) {
+				$mode = (string) get_option( 'woocommerce_category_archive_display', '' );
+			}
+		} else {
+			$mode = (string) get_option( 'woocommerce_shop_page_display', '' );
+		}
+		return in_array( $mode, array( 'subcategories', 'both' ), true );
+	}
+
+	/**
+	 * The text of the Clear button: the filter's own text, or the translated "Clear all" when it is the default.
+	 * 4.2.0: the filter bar used a fixed "Clear all", and the form button printed the English default untranslated
+	 * (Zendesk 40294).
+	 *
+	 * @since 4.2.0
+	 */
+	public static function clear_word( $settings ) {
+		$w = trim( (string) WooBeWoo_PF_Frontend4::setting( $settings, 'show_clean_button_word' ) );
+		return ( '' === $w || 'Clear all' === $w ) ? __( 'Clear all', 'woo-product-filter' ) : $w;
+	}
+
 	/**
 	 * The filter bar ("All filters" plus one dropdown button per block) on wide screens: setting top_bar, where
 	 * empty means "when the filter sits above the products" (wizard placement or the builder's "Where on the page").
@@ -244,7 +284,7 @@ class WooBeWoo_PF_Frontend4_View {
 		}
 
 		if ( WooBeWoo_PF_Frontend4::setting( $this->settings, 'show_clean_button' ) ) {
-			$h .= '<button type="button" class="wpf4__clear" data-wpf4-clear' . ( $this->query->has_filters() ? '' : ' hidden' ) . '>' . esc_html( WooBeWoo_PF_Frontend4::setting( $this->settings, 'show_clean_button_word' ) ) . '</button>';
+			$h .= '<button type="button" class="wpf4__clear" data-wpf4-clear' . ( $this->query->has_filters() ? '' : ' hidden' ) . '>' . esc_html( self::clear_word( $this->settings ) ) . '</button>';
 		}
 		// "Remember the last filters" on desktop (the drawer has its own): filled and shown by the script.
 		if ( WooBeWoo_PF_Frontend4::setting( $this->settings, 'remember_filters' ) ) {
@@ -324,6 +364,12 @@ class WooBeWoo_PF_Frontend4_View {
 				$extra .= ' data-hide-few="' . $limit . '"';
 				$few    = isset( $this->few[ $b['key'] ] ) && ! $this->few[ $b['key'] ]['picked'] && $this->few[ $b['key'] ]['usable'] <= $limit;
 			}
+		} elseif ( in_array( $b['kind'], array( 'sale', 'featured' ), true ) && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_hide_empty' ) ) {
+			// 4.2.0: On sale / Featured with "Hide when no product matches": hidden while no product on the page is on
+			// sale (or featured) and the box is not ticked; the script checks again after every recount (forum, Maraleen).
+			$extra .= ' data-hide-few="0"';
+			$picked = 'sale' === $b['kind'] ? (bool) $this->query->sale : (bool) $this->query->featured;
+			$few    = ! $picked && isset( $this->facets[ $b['key'] ]['counts']['1'] ) && 0 === (int) $this->facets[ $b['key'] ]['counts']['1'];
 		}
 		$h  = '<fieldset class="wpf4__block wpf4__block--' . esc_attr( $b['display'] ) . ' wpf4__block--' . esc_attr( $b['kind'] ) . ( $collapsed ? ' is-collapsed' : '' ) . ( $few ? ' is-few' : '' ) . '" id="' . esc_attr( $blockId ) . '" data-wpf4-block data-key="' . esc_attr( $b['key'] ) . '" data-kind="' . esc_attr( $b['kind'] ) . '" data-logic="' . esc_attr( $b['logic'] ) . '" data-display="' . esc_attr( $b['display'] ) . '"' . ( $mobileDisplay ? ' data-display-mobile="' . esc_attr( $mobileDisplay ) . '"' : '' ) . ( $b['uniqId'] ? ' data-uniq="' . esc_attr( $b['uniqId'] ) . '"' : '' ) . ( $b['taxonomy'] ? ' data-taxonomy="' . esc_attr( $b['taxonomy'] ) . '"' : '' ) . $extra . ( $few ? ' hidden' : '' ) . '>';
 		$hint = $this->legend_hint( $b );
@@ -372,6 +418,18 @@ class WooBeWoo_PF_Frontend4_View {
 	private function options( $b, $display, $mobile ) {
 		$cls = 'wpf4__options wpf4__options--' . $display . ( $mobile ? ' wpf4__options--mobile' : ' wpf4__options--desktop' );
 		$attr = ' data-wpf4-options' . ( $mobile ? ' data-mobile="1"' : '' );
+		/**
+		 * 4.2.0: extra classes and CSS custom properties on the options of a block (Pro: the swatch layout settings).
+		 *
+		 * @since 4.2.0
+		 */
+		$look = apply_filters( 'woobewoo_pf_frontend4_options_look', array( 'class' => '', 'style' => '' ), $b, $display, $mobile, $this );
+		if ( is_array( $look ) && ! empty( $look['class'] ) ) {
+			$cls .= ' ' . trim( (string) $look['class'] );
+		}
+		if ( is_array( $look ) && ! empty( $look['style'] ) ) {
+			$attr .= ' style="' . esc_attr( (string) $look['style'] ) . '"';
+		}
 		/**
 		 * 4.1.4: the options of a block in a Pro look (the toggle, for example), drawn by Pro. '' = the free look.
 		 *
@@ -734,7 +792,11 @@ class WooBeWoo_PF_Frontend4_View {
 				}
 			}
 			$h  = '<details class="wpf4__dd" data-wpf4-dd><summary class="wpf4__ddSummary"><span data-wpf4-dd-label data-any="' . esc_attr( WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_dropdown_first_option_text' ) ) . '">' . esc_html( $pickedLabels ? implode( ', ', $pickedLabels ) : WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_dropdown_first_option_text' ) ) . '</span>' . $this->icon( 'chevron' ) . '</summary>';
-			$h .= '<div class="wpf4__ddList">' . $this->render_options( $b, 'list', $name, $opts, $showCount, $mobile ) . '</div></details>';
+			// 4.2.0: the list inside the dropdown never turns into tabs (Zendesk 40459: "Two to four choices become tabs" is
+			// on by default and the builder hides it for Dropdown, so 2-4 short choices sat side by side in the dropdown).
+			$inner           = $b;
+			$inner['notabs'] = true;
+			$h              .= '<div class="wpf4__ddList">' . $this->render_options( $inner, 'list', $name, $opts, $showCount, $mobile ) . '</div></details>';
 			return $h;
 		}
 		$h = '';
@@ -745,7 +807,7 @@ class WooBeWoo_PF_Frontend4_View {
 		}
 		// 4.0.0: two to four short choices with no child values show as one row of tabs (chips markup, no tick boxes).
 		$tabs = false;
-		if ( in_array( $display, array( 'list', 'chips', 'squares' ), true ) && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_few_as_tabs' ) && count( $opts ) >= 2 && count( $opts ) <= 4 && ! $single ) {
+		if ( in_array( $display, array( 'list', 'chips', 'squares' ), true ) && WooBeWoo_PF_Frontend4::block_setting( $b['block'], 'f_few_as_tabs' ) && count( $opts ) >= 2 && count( $opts ) <= 4 && ! $single && empty( $b['notabs'] ) ) {
 			$tabs = true;
 			foreach ( $opts as $o ) {
 				if ( ! empty( $o['depth'] ) || ( function_exists( 'mb_strlen' ) ? mb_strlen( (string) $o['label'] ) : strlen( (string) $o['label'] ) ) > 18 ) {
