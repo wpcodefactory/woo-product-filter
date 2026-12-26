@@ -288,6 +288,7 @@ class WooBeWoo_PF_Abilities_Model extends WooBeWoo_PF_Model {
 		$args = array(
 			'post_type'           => 'product',
 			'post_status'         => 'publish',
+			'has_password'        => false, // 4.2.0: password-protected products are not listed (name, SKU, price)
 			'fields'              => 'ids',
 			'posts_per_page'      => 5000,
 			'no_found_rows'       => true,

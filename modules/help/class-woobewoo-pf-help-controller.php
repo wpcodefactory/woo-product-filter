@@ -20,7 +20,12 @@ class WooBeWoo_PF_Help_Controller extends WooBeWoo_PF_Controller {
 	 * Diagnostics JSON download.
 	 */
 	public function woobewoo_pf_help_diagnostics() {
-		WooBeWoo_PF_Req::verifyRequest();
+		// 4.2.0: its own nonce. The download is a link (GET), and the general admin nonce must not sit in URLs
+		// (server logs, browser history): it opens every admin action of the plugin.
+		$nonce = isset( $_GET['wpfDiagNonce'] ) ? sanitize_text_field( wp_unslash( $_GET['wpfDiagNonce'] ) ) : '';
+		if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( $nonce, 'wpf_help_diagnostics' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'woo-product-filter' ), '', array( 'response' => 403 ) );
+		}
 		$data = $this->getModule()->diagnostics();
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );

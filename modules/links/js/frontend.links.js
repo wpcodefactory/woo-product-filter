@@ -9,7 +9,9 @@
  */
 ( function () {
 	'use strict';
-	if ( typeof window.wpfLinks === 'undefined' ) {
+	// 4.2.0: a plain object only. An element (or a collection of elements) that page markup gave the id "wpfLinks"
+	// is not the page settings, and its "rest" would be an address of the author's choosing.
+	if ( typeof window.wpfLinks === 'undefined' || Object.prototype.toString.call( window.wpfLinks ) !== '[object Object]' || typeof window.wpfLinks.rest !== 'string' ) {
 		return;
 	}
 	var L = window.wpfLinks;

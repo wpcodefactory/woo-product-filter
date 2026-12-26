@@ -52,7 +52,9 @@ class WooBeWoo_PF_Errors {
 	 * @version 3.4.0
 	 */
 	public static function init() {
-		$wpfErrors = WooBeWoo_PF_Req::getVar( 'wpfErrors' );
+		// 4.2.0: ?wpfErrors= is no longer read. Nothing in the plugin builds such a link, and a made-up one showed
+		// any sentence as a notice of ours in wp-admin.
+		$wpfErrors = array();
 		if ( ! empty( $wpfErrors ) ) {
 			if ( ! is_array( $wpfErrors ) ) {
 				$wpfErrors = array( $wpfErrors );

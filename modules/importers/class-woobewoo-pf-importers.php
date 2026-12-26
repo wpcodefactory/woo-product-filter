@@ -43,7 +43,21 @@ class WooBeWoo_PF_Importers extends WooBeWoo_PF_Module {
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed below, never printed
 		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
 		$q    = array();
-		wp_parse_str( (string) wp_parse_url( $uri, PHP_URL_QUERY ), $q );
+		$qs   = (string) wp_parse_url( $uri, PHP_URL_QUERY );
+		// 4.2.0: a real old filter link is short. Anything longer is left alone, so one request can't make the
+		// translators below work through thousands of made-up values.
+		// Counted in letters: a Cyrillic or Arabic letter is six characters in an encoded address.
+		$letters = function ( $s ) {
+			$d = rawurldecode( $s );
+			return function_exists( 'mb_strlen' ) ? mb_strlen( $d, 'UTF-8' ) : strlen( $d );
+		};
+		if ( strlen( $qs ) > 9000 || strlen( $path ) > 3600 || $letters( $qs ) > 1500 || $letters( $path ) > 600 ) {
+			return;
+		}
+		wp_parse_str( $qs, $q );
+		if ( count( $q ) > 40 ) {
+			return;
+		}
 		foreach ( $live as $slug ) {
 			$m = $this->mapper( $slug );
 			if ( ! $m || $m->active() ) {

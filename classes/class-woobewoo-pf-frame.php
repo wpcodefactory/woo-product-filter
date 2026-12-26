@@ -255,7 +255,7 @@ class WooBeWoo_PF_Frame {
 		$res    = false;
 		$mod    = $this->getModule( $code );
 		$action = strtolower( $action );
-		if ( $mod ) {
+		if ( $mod && $mod->getController() ) { // 4.2.0: a module with no controller has no actions
 			$permissions = $mod->getController()->getPermissions();
 			if ( ! empty( $permissions ) ) { // Special permissions
 				if ( isset( $permissions[ WPF_METHODS ] ) && ! empty( $permissions[ WPF_METHODS ] ) ) {
@@ -347,7 +347,7 @@ class WooBeWoo_PF_Frame {
 		$res    = false;
 		$mod    = $this->getModule( $this->_mod );
 		$action = strtolower( $this->_action );
-		if ( $mod ) {
+		if ( $mod && $mod->getController() ) { // 4.2.0: a module with no controller has no actions
 			$permissions = $mod->getController()->getPermissions();
 			if ( ! empty( $permissions ) ) { // Special permissions
 				if ( ! empty( $permissions[ WPF_METHODS ] ) ) {

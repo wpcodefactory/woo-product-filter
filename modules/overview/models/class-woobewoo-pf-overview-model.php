@@ -206,13 +206,20 @@ class WooBeWoo_PF_Overview_Model extends WooBeWoo_PF_Model {
 				if ( ! $resArr['error'] ) {
 					return $resArr;
 				} else {
-					$this->pushError( $resArr['errors'] );
+					// 4.2.0: the server's words are shown as plain text only.
+					$errors = array();
+					foreach ( ( isset( $resArr['errors'] ) && is_array( $resArr['errors'] ) ? $resArr['errors'] : array() ) as $e ) {
+						if ( is_scalar( $e ) && '' !== sanitize_text_field( (string) $e ) ) {
+							$errors[] = substr( sanitize_text_field( (string) $e ), 0, 300 );
+						}
+					}
+					$this->pushError( $errors ? $errors : array( esc_html__( 'There was a problem with sending request to our authentication server. Please try later.', 'woo-product-filter' ) ) );
 				}
 			} else {
 				$this->pushError( esc_html__( 'There was a problem with sending request to our authentication server. Please try later.', 'woo-product-filter' ) );
 			}
 		} else {
-			$this->pushError( $response->get_error_message() );
+			$this->pushError( sanitize_text_field( $response->get_error_message() ) );
 		}
 		return false;
 	}

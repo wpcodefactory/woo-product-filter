@@ -19,7 +19,8 @@
 	W.formatPrice = function (n) {
 		// 4.1.0: wpf4Config is printed with filter.js, which loads after this file (its dependency), so it is read
 		// here at call time; reading it at load time left it empty and every store got the "$" fallback.
-		var cfg = window.wpf4Config || {};
+		// 4.2.0: through W.cfg() (filter.js): a plain object only, with the data block as the second source.
+		var cfg = typeof W.cfg === 'function' ? W.cfg() : {};
 		var c = cfg.currency || { symbol: '$', position: 'left', decimals: 2, dec: '.', thou: ',' };
 		var decimals = Number.isInteger(Number(n)) ? 0 : (c.decimals || 0);
 		var s = formatNumber(n, decimals, c.dec, c.thou);

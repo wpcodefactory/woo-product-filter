@@ -16,6 +16,81 @@ class WooBeWoo_PF_Req {
 	public static $_requestWithNonce = false;
 
 	/**
+	 * The plugin's own request parameters are always text ("wpf_color=red,blue", "pr_rating=4-5",
+	 * "wpf_filter_cat_0=12|15"). One that arrives as an array ("pr_rating[]=x") was not written by the plugin.
+	 *
+	 * @since 4.2.0
+	 *
+	 * @param string $name Parameter name.
+	 * @return bool
+	 */
+	public static function ownParam( $name ) {
+		$name = (string) $name;
+		return 1 === preg_match( '/^(?:wpf_|wbw_|pr_)/', $name ) || in_array( $name, array( 'tax_page', 'vendors', 'orderby', 'with_wpf_filter', 'currenturl' ), true );
+	}
+
+	/**
+	 * A parameter list without the plugin's own parameters that came as arrays: code that reads them (explode(),
+	 * strpos(), get_user_by()) gets text or nothing, never an array (a PHP 8 TypeError = an error page for the visitor).
+	 *
+	 * @since 4.2.0
+	 *
+	 * @param mixed $params Parameters (the address, a posted address, a parsed query string).
+	 * @return array
+	 */
+	public static function textParams( $params ) {
+		if ( ! is_array( $params ) ) {
+			return array();
+		}
+		foreach ( $params as $k => $v ) {
+			if ( is_array( $v ) && self::ownParam( $k ) ) {
+				unset( $params[ $k ] );
+			}
+		}
+		return $params;
+	}
+
+	/**
+	 * Once, before anything reads the request: an array under one of the plugin's own address names (wpf_*, wbw_*)
+	 * is taken out of the address parameters, so no reader, present or future, meets it.
+	 *
+	 * @since 4.2.0
+	 */
+	public static function cleanRequest() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- nothing is read, array values are removed
+		foreach ( array_keys( $_GET ) as $k ) {
+			if ( is_array( $_GET[ $k ] ) && 1 === preg_match( '/^(?:wpf_|wbw_)/', (string) $k ) ) {
+				unset( $_GET[ $k ] );
+				if ( isset( $_REQUEST[ $k ] ) && is_array( $_REQUEST[ $k ] ) && ! isset( $_POST[ $k ] ) ) {
+					unset( $_REQUEST[ $k ] );
+				}
+			}
+		}
+		// phpcs:enable
+		// WordPress also fills its query vars from a POST body: the same rule for the plugin's registered ones.
+		add_filter( 'request', array( __CLASS__, 'ownQueryVars' ), 0 );
+	}
+
+	/**
+	 * Query vars without the plugin's own ones (wpf_*, wbw_*) that came as arrays.
+	 *
+	 * @since 4.2.0
+	 *
+	 * @param mixed $vars Query vars of the request.
+	 * @return mixed
+	 */
+	public static function ownQueryVars( $vars ) {
+		if ( is_array( $vars ) ) {
+			foreach ( $vars as $k => $v ) {
+				if ( is_array( $v ) && 1 === preg_match( '/^(?:wpf_|wbw_)/', (string) $k ) ) {
+					unset( $vars[ $k ] );
+				}
+			}
+		}
+		return $vars;
+	}
+
+	/**
 	 * verifyRequest.
 	 *
 	 * @version 3.3.0
@@ -110,11 +185,17 @@ class WooBeWoo_PF_Req {
 		switch ( $from ) {
 			case 'get':
 				if ( isset( $_GET[ $name ] ) ) {
+					if ( is_array( $_GET[ $name ] ) && self::ownParam( $name ) ) {
+						break; // 4.2.0: the plugin's own parameters are text
+					}
 					return map_deep( wp_unslash( $_GET[ $name ] ), 'sanitize_text_field' );
 				}
 				break;
 			case 'post':
 				if ( isset( $_POST[ $name ] ) ) {
+					if ( is_array( $_POST[ $name ] ) && self::ownParam( $name ) ) {
+						break; // 4.2.0
+					}
 					return map_deep( wp_unslash( $_POST[ $name ] ), 'sanitize_text_field' );
 				}
 				break;
@@ -330,9 +411,9 @@ class WooBeWoo_PF_Req {
 		$what = strtolower( $what );
 		switch ( $what ) {
 			case 'get':
-				return map_deep( wp_unslash( $_GET ), 'sanitize_text_field' );
+				return self::textParams( map_deep( wp_unslash( $_GET ), 'sanitize_text_field' ) ); // 4.2.0
 			case 'post':
-				return map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+				return self::textParams( map_deep( wp_unslash( $_POST ), 'sanitize_text_field' ) ); // 4.2.0
 			case 'session':
 				return map_deep( $_SESSION, 'sanitize_text_field' );
 			case 'files':

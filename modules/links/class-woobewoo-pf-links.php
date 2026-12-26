@@ -380,7 +380,7 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 	 * the 4.0 engine is not loaded).
 	 */
 	public function parseRequest( $wp ) {
-		if ( is_admin() || ! ( $wp instanceof WP ) || empty( $wp->query_vars[ self::QV ] ) ) {
+		if ( is_admin() || ! ( $wp instanceof WP ) || empty( $wp->query_vars[ self::QV ] ) || ! is_scalar( $wp->query_vars[ self::QV ] ) ) { // 4.2.0: not an array
 			return;
 		}
 		$raw = (string) $wp->query_vars[ self::QV ];
@@ -983,7 +983,7 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 	 */
 	public function resolveShort() {
 		$slug = get_query_var( self::QV_SHORT );
-		if ( ! $slug ) {
+		if ( ! $slug || ! is_scalar( $slug ) ) { // 4.2.0: "wpf_short[]=x" is not a link
 			return;
 		}
 		$row = $this->getModel()->get( $slug );
@@ -1274,7 +1274,17 @@ class WooBeWoo_PF_Links extends WooBeWoo_PF_Module {
 		if ( empty( $parsed['params'] ) ) {
 			return new WP_Error( 'wpf_no_filters', __( 'Pick at least one filter before sharing.', 'woo-product-filter' ), array( 'status' => 400 ) );
 		}
-		$row = $this->getModel()->create( (int) $request['filter_id'], $parsed['params'], $parsed['base'] );
+		// 4.2.0: no new links while "Short links to share" is off (the switch used to hide the button only), and the
+		// filter id is kept only when it is a filter of this store, so made-up numbers can't make row after row.
+		$speed = WooBeWoo_PF_Frame::_()->getModule( 'speed' );
+		if ( $speed && method_exists( $speed, 'shortLinksOn' ) && ! $speed->shortLinksOn() && ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'wpf_off', __( 'Short links are switched off.', 'woo-product-filter' ), array( 'status' => 403 ) );
+		}
+		$fid = (int) $request['filter_id'];
+		if ( $fid && ! ( class_exists( 'WooBeWoo_PF_Frontend4' ) && WooBeWoo_PF_Frontend4::filter( $fid ) ) ) {
+			$fid = 0;
+		}
+		$row = $this->getModel()->create( $fid, $parsed['params'], $parsed['base'] );
 		if ( ! $row ) {
 			return new WP_Error( 'wpf_failed', __( 'Could not create the link.', 'woo-product-filter' ), array( 'status' => 500 ) );
 		}

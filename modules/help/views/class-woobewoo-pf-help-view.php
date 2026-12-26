@@ -27,11 +27,11 @@ class WooBeWoo_PF_Help_View extends WooBeWoo_PF_View {
 				'nonce'   => wp_create_nonce( 'woobewoo-pf-save-nonce' ),
 			)
 		);
-		$nonce = wp_create_nonce( 'woobewoo-pf-save-nonce' );
+		$nonce = wp_create_nonce( 'wpf_help_diagnostics' ); // 4.2.0: its own action; this link is a GET
 		$this->assign(
 			'downloadUrl',
 			add_query_arg(
-				array( 'action' => 'woobewoo_pf_help_diagnostics', 'mod' => 'help', 'pl' => WPF_CODE, 'reqType' => 'ajax', 'wpfNonce' => $nonce ),
+				array( 'action' => 'woobewoo_pf_help_diagnostics', 'mod' => 'help', 'pl' => WPF_CODE, 'reqType' => 'ajax', 'wpfDiagNonce' => $nonce ),
 				admin_url( 'admin-ajax.php' )
 			)
 		);

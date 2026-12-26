@@ -746,7 +746,8 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 					update_option( $opt, $val );
 				}
 			}
-			if ( $snap['plugins'] ) {
+			// 4.2.0: the same right the switch itself asks for before it deactivates their plugin (WP-CLI has it).
+			if ( $snap['plugins'] && ( ( defined( 'WP_CLI' ) && WP_CLI ) || current_user_can( 'activate_plugins' ) ) ) {
 				if ( ! function_exists( 'activate_plugin' ) ) {
 					require_once ABSPATH . 'wp-admin/includes/plugin.php';
 				}
@@ -767,7 +768,10 @@ class WooBeWoo_PF_Importer_Switch_Model extends WooBeWoo_PF_Model {
 			$log[ $i ]['undone']     = time();
 			$log[ $i ]['undoneKept'] = $kept;
 			update_option( self::OPT_LOG, $log, false );
-			return $log[ $i ];
+			$done = $log[ $i ];
+			// 4.2.0: not stored, only told to the screen: their plugin was left off (this account can't activate plugins)
+			$done['pluginsLeftOff'] = ! empty( $snap['plugins'] ) && ! ( ( defined( 'WP_CLI' ) && WP_CLI ) || current_user_can( 'activate_plugins' ) );
+			return $done;
 		}
 		return new WP_Error( 'wpf_no_switch', __( 'Switch not found.', 'woo-product-filter' ) );
 	}

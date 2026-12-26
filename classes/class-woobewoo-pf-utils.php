@@ -152,26 +152,11 @@ class WooBeWoo_PF_Utils {
 	 * @version 3.1.8
 	 */
 	public static function getIP() {
-		$res = '';
-		if ( ! isset( $_SERVER['HTTP_CLIENT_IP'] ) || empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			if ( ! isset( $_SERVER['HTTP_X_REAL_IP'] ) || empty( $_SERVER['HTTP_X_REAL_IP'] ) ) {
-				if ( ! isset( $_SERVER['HTTP_X_SUCURI_CLIENTIP'] ) || empty( $_SERVER['HTTP_X_SUCURI_CLIENTIP'] ) ) {
-					if ( ! isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) || empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-						$res = empty( $_SERVER['REMOTE_ADDR'] ) ? '' : sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
-					} else {
-						$res = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
-					}
-				} else {
-					$res = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_SUCURI_CLIENTIP'] ) );
-				}
-			} else {
-				$res = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_REAL_IP'] ) );
-			}
-		} else {
-			$res = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) );
-		}
+		// 4.2.0: only the address of the connection. The Client-IP / X-Real-IP / X-Forwarded-For headers are text
+		// the visitor writes.
+		$res = empty( $_SERVER['REMOTE_ADDR'] ) ? '' : sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
 
-		return $res;
+		return false !== filter_var( $res, FILTER_VALIDATE_IP ) ? $res : '';
 	}
 
 	/**

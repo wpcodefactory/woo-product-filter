@@ -520,6 +520,15 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 	 *
 	 * @version 3.4.8
 	 */
+	/**
+	 * 4.2.0: true for a taxonomy a shopper can filter products by. The rule is WooBeWoo_PF_Woofilters::shopperTaxonomy().
+	 *
+	 * @since 4.2.0
+	 */
+	public static function shopperTaxonomy( $tax, $archive = false ) {
+		return WooBeWoo_PF_Woofilters::shopperTaxonomy( $tax, $archive );
+	}
+
 	public function woobewoo_pf_filters_frontend() {
 		check_ajax_referer( 'woobewoo_pf_filter_action', 'woobewoo_pf_filter_nonce' );
 
@@ -581,7 +590,8 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 		$urlQuery = array();
 		if ( ! empty( $parts['query'] ) ) {
 			parse_str( $parts['query'], $urlQuery );
-			if ( ! empty( $urlQuery['s'] ) ) {
+			$urlQuery = WooBeWoo_PF_Req::textParams( $urlQuery ); // 4.2.0
+			if ( ! empty( $urlQuery['s'] ) && is_string( $urlQuery['s'] ) ) {
 				$args['s'] = $urlQuery['s'];
 			}
 		}
@@ -800,22 +810,22 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 
 			// get pagination
 			ob_start();
-			$base = $queryvars['base'];
+			$base = isset( $queryvars['base'] ) && is_string( $queryvars['base'] ) ? $queryvars['base'] : ''; // 4.2.0: a request that is not the filter's own script
 
 			// get query params
 			$curUrl = explode( '?', $curUrl );
 			$curUrl = isset( $curUrl[1] ) ? remove_query_arg( 'product-page', $curUrl[1] ) : '';// wpf-page=1';
 
-			$format = isset( $queryvars['format'] ) ? $queryvars['format'] : '';
+			$format = isset( $queryvars['format'] ) && is_string( $queryvars['format'] ) ? $queryvars['format'] : '';
 
 			// add quary params to base url
 			$fullBaseUrl = $base . ( strpos( $base, '?' ) === false ? '?wpf_filtered=1&' : '&' ) . $curUrl;
 
 			// add pagination query to base url
-			$paginateType = $queryvars['paginate_type'];
-			$paginateBase = $queryvars['paginate_base'];
+			$paginateType = isset( $queryvars['paginate_type'] ) && is_string( $queryvars['paginate_type'] ) ? $queryvars['paginate_type'] : '';
+			$paginateBase = isset( $queryvars['paginate_base'] ) && is_string( $queryvars['paginate_base'] ) ? $queryvars['paginate_base'] : '';
 
-			if ( 'query' === $paginateType || ( 'shortcode' === $paginateType && strpos( $fullBaseUrl, $paginateBase ) === false ) ) {
+			if ( 'query' === $paginateType || ( 'shortcode' === $paginateType && '' !== $paginateBase && strpos( $fullBaseUrl, $paginateBase ) === false ) ) {
 				$fullBaseUrl .= ( strpos( $fullBaseUrl, '?' ) === false ? '?' : '&' ) . $paginateBase . '=%#%';
 			}
 
@@ -1264,7 +1274,7 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 
 		$args['tax_query'] = $module->addHiddenFilterQuery( $args['tax_query'] ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 
-		$isAllProductsFiltering = $filterSettings['all_products_filtering'] && $filtersDataBackend;
+		$isAllProductsFiltering = ! empty( $filterSettings['all_products_filtering'] ) && $filtersDataBackend;
 
 		$hasCategoryFilter = false;
 		foreach ( $filtersDataBackend as $filteringSettings ) {
@@ -1321,11 +1331,13 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 				} else {
 					$args['author_name'] = $queryvars['vendors'];
 				}
-			} elseif ( is_array( $queryvars['tax_page'] ) ) {
+			} elseif ( is_array( $queryvars['tax_page'] ) && isset( $queryvars['tax_page']['taxonomy'], $queryvars['tax_page']['term'] ) && self::shopperTaxonomy( $queryvars['tax_page']['taxonomy'], true ) && is_scalar( $queryvars['tax_page']['term'] ) ) {
+				// 4.2.0: only a product taxonomy shoppers can see, and a term id (before: any registered taxonomy,
+				// so the products of a private one could be listed).
 				$args['tax_query'][] = array(
 					'taxonomy'         => $queryvars['tax_page']['taxonomy'],
 					'field'            => 'id',
-					'terms'            => $queryvars['tax_page']['term'],
+					'terms'            => (int) $queryvars['tax_page']['term'],
 					'include_children' => true,
 				);
 			}
@@ -1476,8 +1488,8 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 						if ( ! $pos || ! in_array( substr( $setting['name'], 0, $pos + 1 ), $customPrefixes ) ) {
 							$taxonomy = '';
 							foreach ( $attrIds as $attr ) {
-								$term = get_term( $attr );
-								if ( $term && $term->taxonomy ) {
+								$term = is_scalar( $attr ) ? get_term( (int) $attr ) : null;
+								if ( $term && ! is_wp_error( $term ) && $term->taxonomy && self::shopperTaxonomy( $term->taxonomy ) ) { // 4.2.0: see shopperTaxonomy()
 									$taxonomy = $term->taxonomy;
 									break;
 								}
@@ -1613,6 +1625,9 @@ class WooBeWoo_PF_Woofilters_Controller extends WooBeWoo_PF_Controller {
 						if ( ! isset( $customOptions[ $meta_key ] ) ) {
 							break;
 						}
+						// 4.2.0: and only the choices that field defines (the ones the filter lists). Before, any text was
+						// searched with LIKE, so a visitor could test a field's content one piece at a time.
+						$customfield = WooBeWoo_PF_Woofilters::onlyFieldChoices( $customfield, $customOptions[ $meta_key ] );
 
 						$fieldtype = $customOptions[ $meta_key ]['type'] ?? '';
 

@@ -195,15 +195,21 @@ function toeProcessAjaxResponseWpf(res, msgEl, form, sentFromForm, params) {
 						}).data('keyup-error-remove-binded', 1);
 					}
                 }
+                // 4.2.0: every text an answer carries is shown as text, never parsed as HTML (wpfPlainText()).
                 if(jQuery('.wpfErrorForField.toe_'+ nameToClassId(name)+ '').exists())
-                    jQuery('.wpfErrorForField.toe_'+ nameToClassId(name)+ '').show().html(res.errors[name]);
+                    jQuery('.wpfErrorForField.toe_'+ nameToClassId(name)+ '').show().text(wpfPlainText(res.errors[name]));
                 else if(msgEl)
-                    jQuery(msgEl).append(res.errors[name]).append('<br />');
+                    jQuery(msgEl).append(document.createTextNode(wpfPlainText(res.errors[name]))).append('<br />');
 				else
 					errorsArr.push( res.errors[name] );
             }
 			if(errorsArr.length && params.btn && jQuery.fn.dialog && !msgEl && !params.noError) {
-				jQuery('<div title="'+ toeLangWpf("Really small warning :)")+ '" />').html( errorsArr.join('<br />') ).appendTo('body').dialog({
+				var $wpfErrDlg = jQuery('<div />').attr('title', toeLangWpf("Really small warning :)"));
+				for(var e = 0; e < errorsArr.length; e++) {
+					if(e) $wpfErrDlg.append('<br />');
+					$wpfErrDlg.append(document.createTextNode(wpfPlainText(errorsArr[e])));
+				}
+				$wpfErrDlg.appendTo('body').dialog({
 					modal: true
 				,	width: '500px'
 				});
@@ -214,7 +220,7 @@ function toeProcessAjaxResponseWpf(res, msgEl, form, sentFromForm, params) {
 					.removeClass('wpfErrorMsg')
 					.addClass('wpfSuccessMsg');
                 for(var i = 0; i < res.messages.length; i++) {
-                    jQuery(msgEl).append(res.messages[i]).append('<br />');
+                    jQuery(msgEl).append(document.createTextNode(wpfPlainText(res.messages[i]))).append('<br />');
                 }
             }
         }
@@ -356,14 +362,14 @@ function toeSliderMove(event, ui) {
 function wpfCorrectJqueryUsed() {
 	return (typeof(jQuery.fn.sendFormWpf) === 'function');
 }
-function _wpfRunClbAfterCoreReload(clb, params) {
-	if(wpfCorrectJqueryUsed()) {
-		callUserFuncArray(clb, params);
-		return;
-	}
-	setTimeout(function(){
-		wpfCorrectJqueryUsed(clb, params);
-	}, 500);
+/**
+ * 4.2.0: a text from the server as plain text. Entities (&#039; &amp;) are decoded; tags are never built: a textarea
+ * holds only text, whatever is put into it.
+ */
+function wpfPlainText(s) {
+	var t = document.createElement('textarea');
+	t.innerHTML = String(null == s ? '' : s);
+	return t.value;
 }
 function wpfGetStyleSheetRule(sheetId, rule, isLike) {
 	var obj = document.getElementById(sheetId),

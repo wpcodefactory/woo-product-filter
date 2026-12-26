@@ -717,7 +717,7 @@ class WooBeWoo_PF_Engine {
 		$op  = $o['full'] ? 'REGEXP' : 'LIKE';
 		$out = array();
 		foreach ( $words as $word ) {
-			$val = $o['full'] ? '(^|[^[:alnum:]_])' . preg_replace( '/([.\\+*?\[^\]$(){}=!<>|:\-#])/', '\\\\$1', $word ) . '([^[:alnum:]_]|$)' : '%' . $wpdb->esc_like( $word ) . '%';
+			$val = $o['full'] ? '(^|[^[:alnum:]_])' . preg_replace( '/([\\\\.+*?\[^\]$(){}=!<>|:\-#])/', '\\\\$1', $word ) . '([^[:alnum:]_]|$)' : '%' . $wpdb->esc_like( $word ) . '%';
 			$sel = array();
 			$c   = array();
 			if ( $o['title'] ) {
@@ -1200,7 +1200,7 @@ class WooBeWoo_PF_Engine {
 			$w[]   = $lang;
 			$plain = false;
 		}
-		if ( ! $ctx['all_products'] && $ctx['taxonomy'] && $ctx['term_id'] && taxonomy_exists( $ctx['taxonomy'] ) ) {
+		if ( ! $ctx['all_products'] && $ctx['taxonomy'] && $ctx['term_id'] && taxonomy_exists( $ctx['taxonomy'] ) && in_array( 'product', (array) get_taxonomy( $ctx['taxonomy'] )->object_type, true ) ) { // 4.2.0: product taxonomies only
 			$tjoins[] = $this->term_join( $ctx['taxonomy'], array( (int) $ctx['term_id'] ) );
 			$plain    = false;
 		}

@@ -159,20 +159,27 @@ class WooBeWoo_PF_Mod_Installer {
 	 */
 	private static function _getPluginLocations() {
 		$locations = array();
-		$plug      = WooBeWoo_PF_Req::getVar( 'plugin' );
+		// 4.2.0: the "plugin" / "checked" request values (sent by the Plugins screen) are read only for a user who may
+		// activate plugins, and only as a plugin file inside the plugins folder. This also runs on admin_init for
+		// every admin-ajax.php request, signed in or not.
+		$can  = current_user_can( 'activate_plugins' );
+		$own  = false;
+		$plug = $can ? WooBeWoo_PF_Req::getVar( 'plugin' ) : '';
 		if ( ( empty( $plug ) || is_array( $plug ) ) && ! empty( self::$extPlugName ) ) {
 			$plug = self::$extPlugName;
+			$own  = true;
 		}
 
 		if ( empty( $plug ) ) {
-			$plug = WooBeWoo_PF_Req::getVar( 'checked' );
-			if ( isset( $plug[0] ) ) {
-				$plug = $plug[0];
+			$plug = $can ? WooBeWoo_PF_Req::getVar( 'checked' ) : '';
+			if ( is_array( $plug ) ) {
+				$plug = isset( $plug[0] ) ? $plug[0] : '';
 			}
 		} elseif ( is_array( $plug ) ) {
-			if ( isset( $plug[0] ) ) {
-				$plug = $plug[0];
-			}
+			$plug = isset( $plug[0] ) ? $plug[0] : '';
+		}
+		if ( ! $own && ( ! is_string( $plug ) || '' === $plug || 0 !== validate_file( $plug ) ) ) {
+			$plug = '';
 		}
 
 		$pro_path                  = empty( $plug ) ? woobewoo_pf_get_pro_full_path() : false;

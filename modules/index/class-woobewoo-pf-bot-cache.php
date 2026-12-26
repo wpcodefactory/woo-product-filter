@@ -83,11 +83,10 @@ class WooBeWoo_PF_Bot_Cache {
 		if ( ! class_exists( 'WooBeWoo_PF_Frontend4' ) || ! WooBeWoo_PF_Frontend4::active_filter() ) {
 			return;
 		}
-		// A crawler with a cart or session cookie gets a live page (its copy would carry that session).
-		foreach ( array_keys( (array) $_COOKIE ) as $c ) {
-			if ( 0 === strpos( (string) $c, 'wp_woocommerce_session_' ) || 0 === strpos( (string) $c, 'woocommerce_' ) ) {
-				return;
-			}
+		// A request with any cookie gets a live page and stores nothing: a cart, a session, a currency or a language
+		// cookie all shape the page (4.2.0: every cookie, not only WooCommerce's). Real crawlers send none.
+		if ( ! empty( $_COOKIE ) ) {
+			return;
 		}
 		// 4.0.2: the address is hashed exactly as received, never printed. sanitize_text_field() drops every %XX octet,
 		// so /shop/?wpf_q=red and /shop/?wpf_q=re%20scam shared one key and either page could be stored for the other.
@@ -124,6 +123,14 @@ class WooBeWoo_PF_Bot_Cache {
 				if ( $n >= 300 ) {
 					return $html;
 				}
+			} else {
+				// 4.2.0: with an object cache the rows can't be counted, so at most 300 new copies per cache lifetime.
+				$slot = self::PREFIX . 'n' . (int) floor( time() / self::TTL );
+				$made = (int) get_transient( $slot );
+				if ( $made >= 300 ) {
+					return $html;
+				}
+				set_transient( $slot, $made + 1, self::TTL );
 			}
 			set_transient( self::$key, array( 'html' => $html, 'time' => time() ), self::TTL );
 		}

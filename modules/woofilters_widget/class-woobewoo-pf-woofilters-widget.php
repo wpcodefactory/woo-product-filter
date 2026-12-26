@@ -104,7 +104,7 @@ class WooBeWoo_PF_Woofilters_Widget extends WooBeWoo_PF_Module {
 			WooBeWoo_PF_Frame::_()->addJSVar( 'woobewoo-pf-admin-filters', 'url', admin_url( 'admin-ajax.php' ) );
 			list( $filtersOpts, $filtersSettings ) = $this->getFiltersSettings();
 			WooBeWoo_PF_Frame::_()->addJSVar( 'woobewoo-pf-admin-filters', 'filtersSettings', $filtersSettings );
-			WooBeWoo_PF_Frame::_()->addJSVar( 'woobewoo-pf-admin-filters', 'woobewoo_pf_admin_ajax_object', array( 'nonce' => wp_create_nonce( 'woobewoo-pf-save-nonce' ) ) );
+			WooBeWoo_PF_Frame::_()->addJSVar( 'woobewoo-pf-admin-filters', 'woobewoo_pf_admin_ajax_object', array( 'nonce' => current_user_can( 'manage_options' ) ? wp_create_nonce( 'woobewoo-pf-save-nonce' ) : '' ) ); // 4.2.0: every handler asks for manage_options as well; other roles get no nonce
 		}
 	}
 

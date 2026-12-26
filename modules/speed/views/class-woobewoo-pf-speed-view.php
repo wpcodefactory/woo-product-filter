@@ -77,7 +77,7 @@ class WooBeWoo_PF_Speed_View extends WooBeWoo_PF_View {
 		$this->assign( 'benchmarkUrl', apply_filters( 'woobewoo_pf_benchmark_url', 'https://woobewoo.com/benchmark/' ) );
 		$this->assign( 'slowedToday', $module->slowedToday() );
 		$this->assign( 'selfTestBanner', $banner );
-		$this->assign( 'downloadUrl', add_query_arg( array( 'action' => 'woobewoo_pf_help_diagnostics', 'mod' => 'help', 'pl' => WPF_CODE, 'reqType' => 'ajax', 'wpfNonce' => $nonce ), admin_url( 'admin-ajax.php' ) ) );
+		$this->assign( 'downloadUrl', add_query_arg( array( 'action' => 'woobewoo_pf_help_diagnostics', 'mod' => 'help', 'pl' => WPF_CODE, 'reqType' => 'ajax', 'wpfDiagNonce' => wp_create_nonce( 'wpf_help_diagnostics' ) ), admin_url( 'admin-ajax.php' ) ) ); // 4.2.0: its own nonce, see the help controller
 		$this->assign( 'userEmail', $user ? $user->user_email : '' );
 		$this->assign( 'supportEmail', $values['wbw_support_email'] ? $values['wbw_support_email'] : 'support@woobewoo.com' );
 		$this->assign( 'tickets', $module->tickets() );

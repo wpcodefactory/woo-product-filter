@@ -1317,9 +1317,12 @@ class WooBeWoo_PF_Woofilters_View extends WooBeWoo_PF_View {
 
 		if ( 'yes_open' === $showTitle ) {
 			$iconClass = WooBeWoo_PF_Dispatcher::applyFilters( 'getIconHtml', 'fa-minus', 'title_icons', $filterSettings );
+			// 4.2.0: class names only. A stored icon name with a quote left a stray </i> behind after wp_kses().
+			$iconClass = implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $iconClass ) ) ) );
 			$icon      = '<i class="fa ' . $iconClass . ' wpfTitleToggle"></i>';
 		} elseif ( 'yes_close' === $showTitle ) {
 			$iconClass = WooBeWoo_PF_Dispatcher::applyFilters( 'getIconHtml', 'fa-plus', 'title_icons', $filterSettings );
+			$iconClass = implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $iconClass ) ) ) );
 			$icon      = '<i class="fa ' . $iconClass . ' wpfTitleToggle"></i>';
 		} else {
 			$icon = '';

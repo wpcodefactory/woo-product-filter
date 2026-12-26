@@ -167,6 +167,9 @@ class WooBeWoo_PF_Importers_Controller extends WooBeWoo_PF_Controller {
 				/* translators: %s: page titles */
 				: sprintf( esc_html__( 'Undone, except these pages, edited since the switch: %s. Put their filter back there by hand.', 'woo-product-filter' ), esc_html( implode( ', ', $snap['undoneKept'] ) ) )
 		);
+		if ( ! empty( $snap['pluginsLeftOff'] ) ) {
+			$res->addMessage( esc_html__( 'The other filter plugin was left switched off: your account is not allowed to activate plugins.', 'woo-product-filter' ) );
+		}
 		return $res->ajaxExec();
 	}
 

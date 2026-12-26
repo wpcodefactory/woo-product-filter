@@ -927,11 +927,62 @@ class WooBeWoo_PF_Importer_Berocket_Model extends WooBeWoo_PF_Importer_Base_Mode
 	}
 
 	/**
+	 * 4.2.0: the slugs of a taxonomy, read once per request, so matching a link's value costs no query per try.
+	 * false for a taxonomy with more than 5000 terms (slugOf() then asks the database, within legacyLookupAllowed()).
+	 */
+	private static $slugMaps = array();
+
+	private static function slugMap( $tax ) {
+		if ( ! isset( self::$slugMaps[ $tax ] ) ) {
+			$map = false;
+			if ( taxonomy_exists( $tax ) ) {
+				$n = wp_count_terms(
+					array(
+						'taxonomy'   => $tax,
+						'hide_empty' => false,
+					)
+				);
+				if ( ! is_wp_error( $n ) && (int) $n <= 5000 ) {
+					$rows = get_terms(
+						array(
+							'taxonomy'   => $tax,
+							'hide_empty' => false,
+							'fields'     => 'id=>slug',
+						)
+					);
+					if ( is_array( $rows ) ) {
+						$map = array(
+							'slug' => array_fill_keys( array_map( 'strval', array_values( $rows ) ), true ),
+							'id'   => $rows,
+						);
+					}
+				}
+			}
+			self::$slugMaps[ $tax ] = $map;
+		}
+		return self::$slugMaps[ $tax ];
+	}
+
+	/**
 	 * A term token (slug, or term id when their slug_urls is off) => slug, or ''.
 	 */
 	private static function slugOf( $token, $tax ) {
 		$token = trim( urldecode( (string) $token ) );
-		if ( '' === $token ) {
+		if ( '' === $token || strlen( $token ) > 200 ) {
+			return '';
+		}
+		$map = self::slugMap( $tax );
+		if ( is_array( $map ) ) {
+			if ( isset( $map['slug'][ $token ] ) ) {
+				return $token;
+			}
+			$clean = sanitize_title( $token );
+			if ( '' !== $clean && isset( $map['slug'][ $clean ] ) ) {
+				return $clean;
+			}
+			return ctype_digit( $token ) && isset( $map['id'][ (int) $token ] ) ? (string) $map['id'][ (int) $token ] : '';
+		}
+		if ( ! self::legacyLookupAllowed() ) {
 			return '';
 		}
 		$t = get_term_by( 'slug', $token, $tax );
@@ -953,12 +1004,15 @@ class WooBeWoo_PF_Importer_Berocket_Model extends WooBeWoo_PF_Importer_Base_Mode
 		if ( preg_match( '/[+ ]/', $raw ) ) {
 			$parts = preg_split( '/[+ ]+/', $raw );
 		} else {
-			$bits  = explode( '-', $raw );
+			// 4.2.0: at most 40 pieces. With the taxonomy's slugs in memory a slug may be any number of them; without
+			// (a taxonomy of more than 5000 terms) at most 8, so the database work stays small.
+			$bits  = array_slice( explode( '-', $raw ), 0, 40 );
 			$parts = array();
 			$n     = count( $bits );
+			$reach = is_array( self::slugMap( $tax ) ) ? 40 : 8;
 			for ( $i = 0; $i < $n; ) {
 				$hit = 0;
-				for ( $j = $n; $j > $i; $j-- ) {
+				for ( $j = min( $n, $i + $reach ); $j > $i; $j-- ) {
 					if ( '' !== self::slugOf( implode( '-', array_slice( $bits, $i, $j - $i ) ), $tax ) ) {
 						$hit = $j;
 						break;

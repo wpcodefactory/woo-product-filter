@@ -75,6 +75,16 @@ abstract class WooBeWoo_PF_Importer_Base_Model extends WooBeWoo_PF_Model {
 	}
 
 	/**
+	 * 4.2.0: how many term lookups the old-link translators may make in one request. A real link needs a handful;
+	 * past the limit every further value counts as "not a term", so the work per request stays small whatever the URL.
+	 */
+	protected static $legacyLookups = 0;
+
+	protected static function legacyLookupAllowed() {
+		return ++self::$legacyLookups <= 120;
+	}
+
+	/**
 	 * What replaces their product grid block (signatures()['productBlocks']) on a switched page: a parsed block array
 	 * or a shortcode string (wrapped in a core/shortcode block). Default: WooCommerce [products] with their grid size.
 	 */

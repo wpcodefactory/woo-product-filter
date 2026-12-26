@@ -113,7 +113,9 @@ class WooBeWoo_PF_Query {
 		foreach ( $vars as $key => $raw ) {
 			$key = (string) $key;
 			if ( is_array( $raw ) ) {
-				$raw = implode( ',', array_map( 'strval', $raw ) );
+				$raw = implode( ',', array_map( 'strval', array_filter( $raw, 'is_scalar' ) ) ); // 4.2.0: a nested array (a[b][c]=1) raised a PHP warning
+			} elseif ( ! is_scalar( $raw ) ) {
+				continue;
 			}
 			// 4.0.1: no square brackets in visitor values, so text printed back by the filter (chips, search box, data
 			// attributes) is never read as a shortcode when a block's output goes through the_content. Entity encoding
@@ -177,7 +179,7 @@ class WooBeWoo_PF_Query {
 				continue;
 			}
 			if ( 'wpf_orderby' === $key ) {
-				$order   = isset( $vars['wpf_order'] ) ? strtolower( (string) $vars['wpf_order'] ) : '';
+				$order   = isset( $vars['wpf_order'] ) && is_scalar( $vars['wpf_order'] ) ? strtolower( (string) $vars['wpf_order'] ) : ''; // 4.2.0
 				$sort    = sanitize_key( $raw );
 				$sort    = ( 'desc' === $order && in_array( $sort . '-desc', self::SORTS, true ) ) ? $sort . '-desc' : $sort;
 				$q->sort = in_array( $sort, self::SORTS, true ) ? $sort : null;
@@ -502,7 +504,18 @@ class WooBeWoo_PF_Query {
 	 * @since 4.1.4
 	 */
 	public static function clean_text( $raw ) {
-		return self::squash_space( sanitize_text_field( (string) $raw ) );
+		// 4.2.0: brackets are taken out again after the tag clean-up, until nothing changes. Removing a tag or a %XX
+		// octet can join the halves of a character reference ("&#9<i>1;") that no_brackets() could not see before it.
+		$s = (string) $raw;
+		for ( $i = 0; $i < 4; $i++ ) {
+			$n = sanitize_text_field( self::no_brackets( $s ) );
+			if ( $n === $s ) {
+				break;
+			}
+			$s = $n;
+		}
+		$s = (string) preg_replace( '/&(?:#0*(?:91|93)|#x0*5[bd]|lsqb|rsqb|lbrack|rbrack);?/i', '', $s );
+		return self::squash_space( str_replace( array( '[', ']' ), '', $s ) );
 	}
 
 	/**
@@ -516,15 +529,25 @@ class WooBeWoo_PF_Query {
 	 */
 	public static function no_brackets( $raw ) {
 		$s = (string) $raw;
-		for ( $i = 0; $i < 5 && false !== strpos( $s, '&' ); $i++ ) {
-			$d = html_entity_decode( $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-			if ( $d === $s ) {
-				break;
+		// 4.2.0: repeated until nothing changes. Taking a bracket out can join the two halves of a reference
+		// ("&#9[1;" becomes "&#91;"), which one pass left in the text. A value still changing after eight passes is
+		// built to do that: it loses every "&", and no reference can be written without one.
+		for ( $pass = 0; $pass < 8; $pass++ ) {
+			$before = $s;
+			for ( $i = 0; $i < 5 && false !== strpos( $s, '&' ); $i++ ) {
+				$d = html_entity_decode( $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				if ( $d === $s ) {
+					break;
+				}
+				$s = $d;
 			}
-			$s = $d;
+			$s = (string) preg_replace( '/&(?:#0*(?:91|93)|#x0*5[bd]|lsqb|rsqb|lbrack|rbrack);?/i', '', $s );
+			$s = str_replace( array( '[', ']' ), '', $s );
+			if ( $s === $before ) {
+				return $s;
+			}
 		}
-		$s = (string) preg_replace( '/&(?:#0*(?:91|93)|#x0*5[bd]|lsqb|rsqb|lbrack|rbrack);?/i', '', $s );
-		return str_replace( array( '[', ']' ), '', $s );
+		return str_replace( array( '&', '[', ']' ), '', $s );
 	}
 
 	/**

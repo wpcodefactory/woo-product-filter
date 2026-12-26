@@ -66,8 +66,13 @@ function wpfTrustFromHtml(html) {
 		});
 	} catch (e) { /* not a page we can read: nothing to trust */ }
 }
+// 4.2.0: the filter edit form counts only on a wp-admin page. A post can hold a form with that id; it cannot give
+// the page WordPress's admin body class.
+function wpfHasEditForm() {
+	return !!document.body && document.body.classList.contains('wp-admin') && jQuery('form#wpfFiltersEditForm').length > 0;
+}
 function wpfInEditor() {
-	return wpfIsAdminPage() || jQuery('form#wpfFiltersEditForm').length > 0
+	return wpfIsAdminPage() || wpfHasEditForm()
 		|| (typeof window.isElementorPreview !== 'undefined' && !wpfIsDomish(window.isElementorPreview) && window.isElementorPreview == 1)
 		|| (typeof window.isElementorEditMode !== 'undefined' && !wpfIsDomish(window.isElementorEditMode));
 }
@@ -192,7 +197,7 @@ function wpfIsThriveEditor() {
 		_thisObj.setCurrentLocation();
 		_thisObj.filterLoadTypes = [];
 		_thisObj.defaultProductSelector = 'ul.products';
-		_thisObj.isAdminPreview = jQuery('form#wpfFiltersEditForm').length > 0 || (typeof isElementorPreview != 'undefined' && isElementorPreview == 1) || wpfIsThriveEditor();
+		_thisObj.isAdminPreview = wpfHasEditForm() || (typeof isElementorPreview != 'undefined' && !wpfIsDomish(isElementorPreview) && isElementorPreview == 1) || wpfIsThriveEditor();
 		_thisObj.moveFloatingElements();
 		_thisObj.checkForceFilters();
 		_thisObj.eventsPriceFilter();
@@ -2659,7 +2664,9 @@ function wpfIsThriveEditor() {
 					// some plugins save url parameters in input fields
 					blockWhat.find('input[name="wpf_skip"]').remove();
 
-					blockWhere.html(blockWhat.html().replace(/wpf_skip=1/g, '').replace(/wpf_fid=[0-9]*/g, '').replace(/&amp;&amp;/g, '&amp;'));
+					// 4.2.0: "[0-9]+", not "[0-9]*". With zero digits the pattern also ate the "=" after an attribute NAME
+					// ending in wpf_fid (data-...wpf_fid="..."), and the old value was then read as new attributes.
+					blockWhere.html(blockWhat.html().replace(/wpf_skip=1/g, '').replace(/wpf_fid=[0-9]+/g, '').replace(/&amp;&amp;/g, '&amp;'));
 
 					// if pagination is not in the block to be replaced, we will try to find and replace it
 					var paginationPageBlock = jQuery(blockWhere).find('.woocommerce-pagination');
@@ -2667,7 +2674,7 @@ function wpfIsThriveEditor() {
 						var paginationPage = jQuery('.woocommerce-pagination');
 						var paginationResponse = jQuery(data).find('.woocommerce-pagination');
 						if (paginationResponse.length) {
-							paginationResponse = paginationResponse.eq(0).html().replace(/wpf_skip=1/g, '').replace(/wpf_fid=[0-9]*/g, '').replace(/&amp;&amp;/g, '&amp;');
+							paginationResponse = paginationResponse.eq(0).html().replace(/wpf_skip=1/g, '').replace(/wpf_fid=[0-9]+/g, '').replace(/&amp;&amp;/g, '&amp;');
 							if (paginationPage.length) {
 								paginationPage.html(paginationResponse);
 							} else {
@@ -3015,6 +3022,7 @@ function wpfIsThriveEditor() {
 
 		for (var i = 0; i < vars.length; i++) {
 			var pair = vars[i].split("=");
+			if (pair[0] === '__proto__' || pair[0] === 'constructor' || pair[0] === 'prototype') { continue; } // 4.2.0
 
 			// If first entry with this name
 			if (typeof query_string[pair[0]] === "undefined") {
@@ -4250,6 +4258,10 @@ jQuery.toQueryParams = function(str, separator) {
 		var k = wpfSafeDecode(a[i].substr(0,p)),
 			v = wpfSafeDecode(a[i].substr(p+1)),
 			bps = k.indexOf('[');
+		// 4.2.0: "__proto__[x]=1" in the address used to write onto every object of the page.
+		if (/^(__proto__|constructor|prototype)(\[|$)/.test(k)) {
+			continue;
+		}
 		if (bps < 0) {
 			obj[k] = v
 			continue;

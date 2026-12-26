@@ -25,7 +25,7 @@ class WooBeWoo_PF_Links_Model extends WooBeWoo_PF_Model {
 	 */
 	public function get( $slug ) {
 		global $wpdb;
-		$slug = sanitize_title( $slug );
+		$slug = is_scalar( $slug ) ? sanitize_title( (string) $slug ) : ''; // 4.2.0
 		if ( '' === $slug ) {
 			return null;
 		}
@@ -57,6 +57,15 @@ class WooBeWoo_PF_Links_Model extends WooBeWoo_PF_Model {
 		$existing = $wpdb->get_row( $wpdb->prepare( 'SELECT slug FROM `' . esc_sql( $this->table() ) . '` WHERE filter_id = %d AND base = %s AND params = %s LIMIT 1', $filterId, $base, $json ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( $existing ) {
 			return $this->get( $existing['slug'] );
+		}
+		// 4.2.0: the table has a ceiling (filter woobewoo_pf_links_max, 20000). Past it the least opened, oldest links
+		// make room: the ones nobody ever opened go first.
+		$max = max( 1000, (int) apply_filters( 'woobewoo_pf_links_max', 20000 ) );
+		if ( $this->count() >= $max ) {
+			$wpdb->query( 'DELETE FROM `' . esc_sql( $this->table() ) . '` ORDER BY hits ASC, created ASC LIMIT 1000' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table name, no input
+			if ( $this->count() >= $max ) {
+				return null;
+			}
 		}
 		$slug = $this->uniqueSlug( $this->readableSlug( $params, $base ) );
 		$ok   = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery

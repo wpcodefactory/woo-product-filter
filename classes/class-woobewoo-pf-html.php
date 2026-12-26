@@ -386,8 +386,8 @@ class WooBeWoo_PF_Html {
 	private static function _dataToAttrs( $params ) {
 		$res = '';
 		foreach ( $params as $k => $v ) {
-			if ( strpos( $k, 'data-' ) === 0 ) {
-				$res .= ' ' . $k . '="' . $v . '"';
+			if ( strpos( $k, 'data-' ) === 0 && is_scalar( $v ) ) {
+				$res .= ' ' . esc_attr( $k ) . '="' . esc_attr( $v ) . '"'; // 4.2.0: escaped here, not left to each caller
 			}
 		}
 

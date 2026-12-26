@@ -1454,6 +1454,10 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 			if ( ! is_array( $CustomOptions ) || ! isset( $CustomOptions[ $meta_key ] ) ) {
 				continue;
 			}
+			$values = self::onlyFieldChoices( $values, $CustomOptions[ $meta_key ] ); // 4.2.0: the field's own choices only
+			if ( empty( $values ) ) {
+				continue;
+			}
 			$clauses       = array();
 			$fieldtype     = $CustomOptions[ $meta_key ]['type'] ?? '';
 			foreach ( $values as $single_value ) {
@@ -1810,6 +1814,75 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 	 *
 	 * @version 3.4.0
 	 */
+	/**
+	 * 4.2.0: of the values a request sends for a custom-field filter, keep the ones the field itself defines as
+	 * choices. A field without a choice list is left as it was.
+	 *
+	 * @since 4.2.0
+	 */
+	public static function onlyFieldChoices( $values, $field ) {
+		$choices = isset( $field['value'] ) && is_array( $field['value'] ) ? array_map( 'strval', $field['value'] ) : array();
+		if ( ! $choices ) {
+			return $values;
+		}
+		if ( ! is_array( $values ) ) {
+			$values = false !== strpos( (string) $values, '|' ) ? explode( '|', (string) $values ) : array( (string) $values );
+		}
+		// Letter case does not matter (a hand-written link says "red" for the choice "Red", and matched before
+		// 4.2.0); the value that goes on is the field's own spelling.
+		$lower = function ( $s ) {
+			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $s, 'UTF-8' ) : strtolower( $s );
+		};
+		$byLower = array();
+		foreach ( $choices as $c ) {
+			$byLower[ $lower( trim( $c ) ) ] = $c;
+		}
+		$out = array();
+		foreach ( $values as $v ) {
+			if ( ! is_scalar( $v ) ) {
+				continue;
+			}
+			$v = trim( (string) $v );
+			if ( in_array( $v, $choices, true ) ) {
+				$out[] = $v;
+			} elseif ( isset( $byLower[ $lower( $v ) ] ) ) {
+				$out[] = $byLower[ $lower( $v ) ];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * 4.2.0: true for a taxonomy a shopper may filter products by.
+	 *  - It is registered for products, and it is not one WooCommerce keeps for itself (visibility, type, shipping class).
+	 *  - A product attribute or a public taxonomy always is.
+	 *  - A private one (admin only, no archive) is, when a saved filter of this shop names it: the owner put it in
+	 *    a filter. One nobody filters by stays closed, so a request can't list its products or read its term names.
+	 * $archive = true asks about the page the shopper is on (a taxonomy archive): public ones and attributes only.
+	 *
+	 * @since 4.2.0
+	 */
+	public static function shopperTaxonomy( $tax, $archive = false ) {
+		static $inFilter = array();
+		if ( ! is_string( $tax ) || '' === $tax || ! taxonomy_exists( $tax ) || ! is_object_in_taxonomy( 'product', $tax ) ) {
+			return false;
+		}
+		$ok = false;
+		if ( ! in_array( $tax, array( 'product_visibility', 'product_type', 'product_shipping_class' ), true ) ) {
+			$obj = get_taxonomy( $tax );
+			$ok  = 0 === strpos( $tax, 'pa_' ) || ( $obj && ! empty( $obj->public ) );
+			if ( ! $ok && ! $archive ) {
+				if ( ! isset( $inFilter[ $tax ] ) ) {
+					global $wpdb;
+					$table            = $wpdb->prefix . WPF_DB_PREF . 'filters';
+					$inFilter[ $tax ] = (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM `{$table}` WHERE setting_data LIKE %s LIMIT 1", '%' . $wpdb->esc_like( $tax ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				}
+				$ok = $inFilter[ $tax ];
+			}
+		}
+		return (bool) apply_filters( 'woobewoo_pf_shopper_taxonomy', $ok, $tax, (bool) $archive );
+	}
+
 	public function loadProductsFilter( $q ) {
 		$this->addPreselectedParams();
 
@@ -2113,6 +2186,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 		if ( empty( $params ) ) {
 			$params = WooBeWoo_PF_Req::get( 'get' );
 		}
+		$params = WooBeWoo_PF_Req::textParams( $params ); // 4.2.0: also a list handed in by a caller
 
 		if ( ! empty( $exludeParam ) && isset( $params[ $exludeParam ] ) ) {
 			unset( $params[ $exludeParam ] );
@@ -4097,7 +4171,11 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 					'settings' => $settings,
 					'url'      => $urlQuery,
 					'get'      => WooBeWoo_PF_Req::get( 'get' ),
-					'post'     => $ajax ? WooBeWoo_PF_Req::getVar( 'currentUrl', 'post' ) : '',
+					// 4.2.0: the request's own name is "currenturl" (this read "currentUrl" and was always empty), and the
+					// picks sent with the request are part of the key: counts for one selection were stored under the key of
+					// a request with nothing picked.
+					'post'     => $ajax ? WooBeWoo_PF_Req::getVar( 'currenturl', 'post' ) : '',
+					'picked'   => $ajax ? md5( (string) wp_json_encode( WooBeWoo_PF_Req::getVar( 'filtersDataBackend', 'post' ) ) ) : '',
 					// The page the counts are for: on a page load $args is empty and the main query (shop, a category,
 					// a tag) decides, so without this the shop showed the counts cached for a tag page.
 					'page'     => $ajax ? '' : ( isset( $_SERVER['REQUEST_URI'] ) ? (string) strtok( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' ) : '' ),
@@ -4944,6 +5022,7 @@ class WooBeWoo_PF_Woofilters extends WooBeWoo_PF_Module {
 				$parts  = wp_parse_url( $curUrl );
 				if ( ! empty( $parts['query'] ) ) {
 					parse_str( $parts['query'], $urlQuery );
+					$urlQuery = WooBeWoo_PF_Req::textParams( $urlQuery ); // 4.2.0
 				}
 			}
 		}

@@ -40,6 +40,13 @@ class WooBeWoo_PF_Frontend4 {
 	/** 4.1.1: tokens of the filter roots rendered in this request (root_token()). */
 	private static $rootTokens = array();
 
+	/**
+	 * 4.2.0: the storefront script's settings of this page (see print_config_block()).
+	 *
+	 * @var array|null
+	 */
+	private static $config = null;
+
 	/* ------------------------------------------------------------------ boot */
 
 	public static function boot( $module ) {
@@ -153,6 +160,9 @@ class WooBeWoo_PF_Frontend4 {
 		if ( ! in_array( $action, self::addonActions(), true ) ) {
 			return;
 		}
+		if ( ! is_string( $_POST['with_wpf_filter'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			return; // 4.2.0
+		}
 		parse_str( (string) wp_unslash( $_POST['with_wpf_filter'] ), $params ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		foreach ( (array) $params as $k => $v ) {
 			if ( 0 === strpos( (string) $k, 'wpf_' ) && is_scalar( $v ) ) {
@@ -170,7 +180,7 @@ class WooBeWoo_PF_Frontend4 {
 		$id = isset( $_GET['wpf4_filter'] ) ? (int) $_GET['wpf4_filter'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( $id ) {
 			$f = self::filter( $id );
-			if ( $f && self::is_engine4( $f['id'], $f['settings'] ) ) {
+			if ( $f && self::is_engine4( $f['id'], $f['settings'] ) && ! self::is_off( $f['settings'] ) ) { // 4.2.0: not a filter that is switched off
 				return $f;
 			}
 		}
@@ -1037,6 +1047,16 @@ class WooBeWoo_PF_Frontend4 {
 	}
 
 	/**
+	 * 4.2.0: true for a taxonomy a product archive page can be about (registered for products, publicly viewable).
+	 *
+	 * @since 4.2.0
+	 */
+	public static function context_taxonomy_ok( $tax ) {
+		$t = is_string( $tax ) && '' !== $tax ? get_taxonomy( $tax ) : false;
+		return $t && in_array( 'product', (array) $t->object_type, true ) && is_taxonomy_viewable( $t );
+	}
+
+	/**
 	 * Context from the JSON the storefront script sends back (sanitized).
 	 */
 	public static function sanitize_context( $raw ) {
@@ -1048,11 +1068,14 @@ class WooBeWoo_PF_Frontend4 {
 			'search'       => '',
 			'all_products' => ! empty( $in['all_products'] ),
 			'base'         => '',
-			'title'        => isset( $in['title'] ) ? sanitize_text_field( (string) $in['title'] ) : '',
+			'title'        => isset( $in['title'] ) && is_scalar( $in['title'] ) ? WooBeWoo_PF_Query::clean_text( (string) $in['title'] ) : '', // 4.2.0: clean_text(), as the search text
 			'k'            => isset( $in['k'] ) ? preg_replace( '/[^a-f0-9]/', '', (string) $in['k'] ) : '', // 4.1.0: the page key
 		);
-		if ( ! empty( $in['taxonomy'] ) && taxonomy_exists( sanitize_key( $in['taxonomy'] ) ) && ! empty( $in['term_id'] ) ) {
-			$ctx['taxonomy'] = sanitize_key( $in['taxonomy'] );
+		// 4.2.0: only what a real page can be: a term of a product taxonomy that has public archive pages. Before, any
+		// registered taxonomy was taken, so a visitor could read the slugs (and the products) of a private one.
+		$tax = ! empty( $in['taxonomy'] ) && is_scalar( $in['taxonomy'] ) ? sanitize_key( (string) $in['taxonomy'] ) : '';
+		if ( '' !== $tax && ! empty( $in['term_id'] ) && is_scalar( $in['term_id'] ) && self::context_taxonomy_ok( $tax ) && term_exists( (int) $in['term_id'], $tax ) ) {
+			$ctx['taxonomy'] = $tax;
 			$ctx['term_id']  = (int) $in['term_id'];
 		}
 		if ( ! empty( $in['search'] ) && is_scalar( $in['search'] ) ) {
@@ -1420,7 +1443,7 @@ class WooBeWoo_PF_Frontend4 {
 		if ( $query->is_empty() && ! is_array( self::preset_ids( $filter['settings'] ) ) ) { // 4.2.0: hidden presets apply before any pick
 			// "Show more" / infinite scroll: a reload or Back with page N in the URL shows pages 1..N.
 			if ( 'pages' !== $mode && $query->page > 1 ) {
-				$q->set( 'posts_per_page', WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ) * $query->page );
+				$q->set( 'posts_per_page', WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ) * min( 50, (int) $query->page ) ); // 4.2.0: capped
 				$q->set( 'paged', 1 );
 			}
 			// 4.1.4: "Products in stock come first" also on the page as WooCommerce lists it (nothing picked yet).
@@ -1459,7 +1482,7 @@ class WooBeWoo_PF_Frontend4 {
 		}
 		$per  = WooBeWoo_PF_Engine::per_page( (int) self::setting( $filter['settings'], 'count_product_shop' ) ); // 4.1.0: the filter's own count
 		if ( 'pages' !== $mode && $query->page > 1 ) {
-			$q->set( 'posts_per_page', $per * $query->page );
+			$q->set( 'posts_per_page', $per * min( 50, (int) $query->page ) ); // 4.2.0: capped
 			$q->set( 'paged', 1 );
 		} else {
 			// 4.0.1: page 1 keeps paged = 0, as WordPress sets it, so WooCommerce still prints the category description.
@@ -2260,9 +2283,8 @@ class WooBeWoo_PF_Frontend4 {
 		 * @param array $filter The filter shown on this page.
 		 */
 		do_action( 'woobewoo_pf_frontend4_enqueue', $filter );
-		wp_localize_script(
-			'woobewoo-pf-frontend-4',
-			'wpf4Config',
+		// 4.2.0: built once, printed twice: as the wpf4Config global and as a data block (print_config_block()).
+		self::$config = (
 			array(
 				'ajax'      => admin_url( 'admin-ajax.php' ),
 				'action'    => self::AJAX_QUERY,
@@ -2348,6 +2370,31 @@ class WooBeWoo_PF_Frontend4 {
 				),
 			)
 		);
+		wp_localize_script( 'woobewoo-pf-frontend-4', 'wpf4Config', self::$config );
+		add_action( 'wp_print_footer_scripts', array( __CLASS__, 'print_config_block' ), 4 );
+		add_action( 'admin_print_footer_scripts', array( __CLASS__, 'print_config_block' ), 4 );
+	}
+
+	/**
+	 * 4.2.0: the storefront script's settings a second time, as a data block. The script reads wpf4Config only when
+	 * it is a plain object; when a script optimizer holds the inline line back, or page markup put an element with
+	 * that id in its place, it reads this block instead. Optimizers leave a data block alone and page content cannot
+	 * create a script element of any type. Same values as wp_localize_script() prints (top-level scalars as text).
+	 *
+	 * @since 4.2.0
+	 */
+	public static function print_config_block() {
+		if ( ! self::$config ) {
+			return;
+		}
+		$data = self::$config;
+		foreach ( $data as $k => $v ) {
+			if ( is_scalar( $v ) ) {
+				$data[ $k ] = html_entity_decode( (string) $v, ENT_QUOTES, 'UTF-8' );
+			}
+		}
+		echo '<script type="application/json" class="wpf4-config">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with < > & as \u escapes, inside a data block
+		self::$config = null;
 	}
 
 	/* ------------------------------------------------------------------ accessibility report */

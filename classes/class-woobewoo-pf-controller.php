@@ -239,7 +239,9 @@ abstract class WooBeWoo_PF_Controller {
 		if ( $isSearch ) {
 			$searchField  = trim( WooBeWoo_PF_Req::getVar( 'searchField', 'all', '' ) );
 			$searchString = trim( WooBeWoo_PF_Req::getVar( 'searchString', 'all', '' ) );
-			if ( ! empty( $searchField ) && ! empty( $searchString ) ) {
+			// 4.2.0: "additionalCondition" is the table class's raw SQL key; a request can never name it (the search[]
+			// loop above already refuses it). Only a plain column name is accepted here.
+			if ( ! empty( $searchField ) && ! empty( $searchString ) && 'additionalCondition' !== $searchField && preg_match( '/^[A-Za-z0-9_]+$/', $searchField ) ) {
 				// For some cases - we will need to modify search keys and/or values before put it to the model
 				$model->addWhere( array( $this->_prepareSearchField( $searchField ) => $this->_prepareSearchString( $searchString ) ) );
 			}

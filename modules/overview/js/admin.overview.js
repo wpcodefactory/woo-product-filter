@@ -145,7 +145,7 @@ jQuery( document ).ready( function ( $ ) {
 			if ( res[ 'messages' ][ 0 ] ) {
 				$.sNotify( {
 					'icon': 'fa fa-check',
-					'content': ' <span> ' + res[ 'messages' ][ 0 ] + '</span>',
+					'content': $( '<span/>' ).text( ' ' + wpfPlainText( res[ 'messages' ][ 0 ] ) ),
 					'delay': 2500
 				} );
 			}
@@ -153,7 +153,7 @@ jQuery( document ).ready( function ( $ ) {
 			if ( res[ 'errors' ][ 0 ] ) {
 				$.sNotify( {
 					'icon': 'fa fa-exclamation',
-					'content': ' <span> ' + res[ 'errors' ][ 0 ] + '</span>',
+					'content': $( '<span/>' ).text( ' ' + wpfPlainText( res[ 'errors' ][ 0 ] ) ),
 					'delay': 2500
 				} );
 			}

@@ -845,6 +845,9 @@ class WooBeWoo_PF_Importer_Filtereverything_Model extends WooBeWoo_PF_Importer_B
 			if ( '' === $v ) {
 				continue;
 			}
+			if ( strlen( $v ) > 200 || ! self::legacyLookupAllowed() ) {
+				break; // 4.2.0: see legacyLookupAllowed()
+			}
 			$t = get_term_by( 'slug', sanitize_title( $v ), $tax );
 			if ( ! $t ) {
 				$t = get_term_by( 'slug', $v, $tax );

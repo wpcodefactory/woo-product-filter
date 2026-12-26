@@ -13,8 +13,32 @@
 	var W = window.WPF4;
 	if (!W || W.constructor !== Object) { W = {}; }
 	window.WPF4 = W;
-	var cfg = window.wpf4Config || {};
-	var I18N = cfg.i18n || {};
+	/**
+	 * 4.2.0: the page settings, read when they are needed. wpf4Config counts only as a plain object: an element (or
+	 * a collection of elements) that page markup gave that id is not one. When the inline line that sets it has not
+	 * run (script optimizers hold inline JavaScript back), or it is not a plain object, the same settings are read
+	 * from the data block <script type="application/json" class="wpf4-config">.
+	 */
+	var cfgFound = null;
+	function plainObject(o) {
+		return !!o && Object.prototype.toString.call(o) === '[object Object]' && typeof o.nodeType !== 'number';
+	}
+	W.cfg = function () {
+		if (cfgFound) { return cfgFound; }
+		var c = window.wpf4Config;
+		if (plainObject(c) && typeof c.ajax === 'string') { cfgFound = c; return c; }
+		try {
+			var s = Document.prototype.querySelector.call(document, 'script.wpf4-config[type="application/json"]');
+			c = s ? JSON.parse(String(s.textContent)) : null;
+			if (plainObject(c) && typeof c.ajax === 'string') { cfgFound = c; return c; }
+		} catch (e) { /* no block we can read */ }
+		return {};
+	};
+	function pageI18n(key) {
+		var t = W.cfg().i18n;
+		return plainObject(t) && typeof t[key] === 'string' ? t[key] : '';
+	}
+	var I18N = {};
 	var EXTRA = { and: 'and', inStock: 'In stock only', starsUp: '%d stars and up', noOptions: 'Nothing left to pick here.', showLess: 'Show less', clear: 'Clear', moreCount: '%1$s (%2$s)' };
 	// Grids the engine knows besides the configured selectors: builders and block themes.
 	var GRIDS = ['ul.products', '.wc-block-product-template', '.wc-block-grid__products', '.e-loop-container', '.elementor-loop-container', '.woocommerce-loop', '.products'];
@@ -106,12 +130,12 @@
 		} catch (e) { /* no block we can read: nothing more to trust */ }
 	}
 	W.t = function (key, a, b) {
-		var s = I18N[key] || EXTRA[key] || key;
+		var s = pageI18n(key) || I18N[key] || EXTRA[key] || key;
 		return s.replace(/%1\$[sd]/g, function () { return a; }).replace(/%2\$[sd]/g, function () { return b; }).replace(/%[sd]/, function () { return a; });
 	};
 	// Same as W.t for HTML: the translated text is escaped, the arguments are HTML the caller already escaped.
 	W.tHtml = function (key, a, b) {
-		var s = W.esc(I18N[key] || EXTRA[key] || key);
+		var s = W.esc(pageI18n(key) || I18N[key] || EXTRA[key] || key);
 		return s.replace(/%1\$[sd]/g, function () { return a; }).replace(/%2\$[sd]/g, function () { return b; }).replace(/%[sd]/, function () { return a; });
 	};
 	W.esc = function (s) {
@@ -165,7 +189,7 @@
 		this.live = root.querySelector('[data-wpf4-live]');
 		this.clearBtns = root.querySelectorAll('[data-wpf4-clear]');
 		this.sliders = [];
-		this.page = parseInt(this.params.wpf_page, 10) || 1;
+		this.page = this.capPage(parseInt(this.params.wpf_page, 10) || 1);
 		this.count = null;
 		this.seq = 0;
 		this.loading = false;
@@ -338,7 +362,7 @@
 	Filter.prototype.findContainer = function () {
 		var self = this;
 		var list = this.config.selector ? [this.config.selector] : [];
-		(cfg.selectors || []).forEach(function (s) { if (list.indexOf(s) < 0) { list.push(s); } });
+		(W.cfg().selectors || []).forEach(function (s) { if (list.indexOf(s) < 0) { list.push(s); } });
 		GRIDS.forEach(function (s) { if (list.indexOf(s) < 0) { list.push(s); } });
 		for (var i = 0; i < list.length; i++) {
 			var nodes;
@@ -348,6 +372,14 @@
 			}
 		}
 		return null;
+	};
+
+	/**
+	 * 4.2.0: "Show more" and infinite scroll draw pages 1..N in one request after a reload, and the server draws at
+	 * most 50 of them. The script counts the same pages, so the next "more" asks for the page that follows them.
+	 */
+	Filter.prototype.capPage = function (n) {
+		return this.config && this.config.pagination && this.config.pagination !== 'pages' && n > 50 ? 50 : n;
 	};
 
 	Filter.prototype.readCountFromPage = function () {
@@ -375,7 +407,7 @@
 	 * load-more / pagination AJAX calls carry the filter.
 	 */
 	Filter.prototype.setupAddon = function () {
-		var addon = cfg.addon || {};
+		var addon = W.cfg().addon || {};
 		this.addonWrapper = null;
 		var self = this;
 		(addon.wrappers || []).forEach(function (sel) {
@@ -396,10 +428,10 @@
 		var doc;
 		try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch (e) { return; }
 		var self = this;
-		var sels = ((cfg.addon && cfg.addon.wrappers) || []).slice();
+		var sels = ((W.cfg().addon && W.cfg().addon.wrappers) || []).slice();
 		if (sels.indexOf(this.addonSelector) < 0) { sels.unshift(this.addonSelector); }
 		// The ordinary product loop(s) on the page ([products] shortcode, theme loop) come from the same page.
-		(this.config.selector ? [this.config.selector] : []).concat(cfg.selectors || [], GRIDS).forEach(function (s) { if (sels.indexOf(s) < 0) { sels.push(s); } });
+		(this.config.selector ? [this.config.selector] : []).concat(W.cfg().selectors || [], GRIDS).forEach(function (s) { if (sels.indexOf(s) < 0) { sels.push(s); } });
 		var done = [];
 		sels.forEach(function (sel) {
 			var mine, theirs;
@@ -443,7 +475,7 @@
 	W.installAddonHook = function () {
 		if (W.addonHooked) { return; }
 		W.addonHooked = true;
-		var actions = (cfg.addon && cfg.addon.actions) || [];
+		var actions = (W.cfg().addon && W.cfg().addon.actions) || [];
 		if (!actions.length) { return; }
 		var current = function () {
 			var f = W.filters.filter(function (x) { return x.addonWrapper; })[0] || W.filters[0];
@@ -621,7 +653,7 @@
 			var parts = String(v).split('-');
 			s.set(parts[0] === '' ? s.min : parseFloat(parts[0]), parts[1] === '' || parts[1] === undefined ? s.max : parseFloat(parts[1]), true);
 		});
-		this.page = parseInt(params.wpf_page, 10) || 1;
+		this.page = this.capPage(parseInt(params.wpf_page, 10) || 1);
 		this.updateDropdownLabels();
 		this.syncStars();
 		this.renderChips();
@@ -936,8 +968,8 @@
 	/* ---------------------------------------------------------------- requests */
 
 	Filter.prototype.endpoint = function (params, extra) {
-		var url = new URL(cfg.ajax, window.location.href);
-		url.searchParams.set('action', cfg.action || 'woobewoo_pf_query');
+		var url = new URL(W.cfg().ajax, window.location.href);
+		url.searchParams.set('action', W.cfg().action || 'woobewoo_pf_query');
 		url.searchParams.set('filter', this.id);
 		// 4.1.4: the context as base64url JSON (wpf4c): the 5G firewall rules answer 403 to JSON in a query string.
 		// The server still reads "ctx" (pages cached before 4.1.4, and a context too long for wpf4c).
@@ -979,6 +1011,7 @@
 	};
 
 	Filter.prototype.fetchFacets = function (params) {
+		if (!W.cfg().ajax) { return Promise.reject(new Error('wpf4: no page settings')); } // 4.2.0
 		return this.getJson(this.endpoint(params, { facets_only: 1 }));
 	};
 
@@ -991,8 +1024,12 @@
 		opts = opts || {};
 		var self = this;
 		var params = this.collect();
+		// 4.2.0: without the page settings (no AJAX address) a pick loads the filtered page instead of calling
+		// "<page>/undefined".
+		var noAjax = !W.cfg().ajax;
+		if (noAjax && (reason === 'more' || reason === 'facets')) { return Promise.resolve(null); }
 		// 4.2.0: Clear on a page that shows sub-category tiles when unfiltered loads that page again, tiles and all.
-		if (((cfg.reload || this.config.reload) && reason !== 'more' && reason !== 'facets') || (reason === 'clear' && this.config.tiles)) {
+		if (((noAjax || W.cfg().reload || this.config.reload) && reason !== 'more' && reason !== 'facets') || (reason === 'clear' && this.config.tiles)) {
 			// "Update results without reloading" is off: load the filtered page (Back and links work as plain pages).
 			window.location.href = this.buildUrl(params);
 			return Promise.resolve(null);

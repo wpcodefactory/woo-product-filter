@@ -231,6 +231,13 @@
 		} );
 		if ( window.location.hash === '#import' ) {
 			ieToggle.click();
+			try {
+				var kept = window.sessionStorage.getItem( 'wpfImportNote' );
+				if ( kept ) {
+					window.sessionStorage.removeItem( 'wpfImportNote' );
+					status( importStatus, kept, 'ok' );
+				}
+			} catch ( err ) {}
 		}
 	}
 
@@ -341,6 +348,15 @@
 			}
 			var r = res.data && res.data.result ? res.data.result : null, n = r && typeof r.imported !== 'undefined' ? parseInt( r.imported, 10 ) : null;
 			status( importStatus, n !== null ? D.i18n.ieAdded.replace( '%s', plural( n, D.i18n.filterOne, D.i18n.filterMany ) ) + ( r.skipped ? ' ' + D.i18n.ieSkipped.replace( '%s', String( r.skipped ) ) : '' ) : ( ( res.messages && res.messages[ 0 ] ) || D.i18n.ieDone ), 'ok' );
+			// Anything the server adds after its first line (4.2.0: custom JavaScript does not travel in a filter
+			// file) is shown now and again after the page reloads, so it is not gone in under a second.
+			var notes = res.messages && res.messages.length > 1 ? res.messages.slice( 1 ).join( ' ' ) : '';
+			if ( notes ) {
+				status( importStatus, ( importStatus ? importStatus.textContent + ' ' : '' ) + notes, 'ok' );
+				try {
+					window.sessionStorage.setItem( 'wpfImportNote', importStatus ? importStatus.textContent : notes );
+				} catch ( err ) {}
+			}
 			return true;
 		} );
 	}
