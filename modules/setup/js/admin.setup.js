@@ -29,13 +29,13 @@
 		deviceButtons = Array.prototype.slice.call( document.querySelectorAll( '#wpfSetupPreview .wbw-seg-ctl button' ) ),
 		STEPS = [ 'welcome', 'filters', 'look', 'phone', 'place', 'speed', 'publish' ],
 		NEXT_LABEL = {
-			welcome: 'Use this filter',
-			filters: 'Next: how should they look',
-			look: 'Next: on a phone',
-			phone: 'Next: where it goes',
-			place: 'Next: speed and SEO',
-			speed: 'Next: publish',
-			publish: 'Publish to my shop'
+			welcome: tr( 'Use this filter' ),
+			filters: tr( 'Next: how should they look' ),
+			look: tr( 'Next: on a phone' ),
+			phone: tr( 'Next: where it goes' ),
+			place: tr( 'Next: speed and SEO' ),
+			speed: tr( 'Next: publish' ),
+			publish: tr( 'Publish to my shop' )
 		},
 		state = {
 			step: 'welcome',
@@ -48,7 +48,7 @@
 			// 4.1.4: without Pro the plain look and no drawer (the Chips and Swatches looks and the drawer are Pro).
 			style: D.isPro ? 'chips' : 'clean',
 			colours: D.colours || {},
-			phone: D.isPro ? { drawer: 1, button_text: 'Filters', chips: 1, results_button: 1, remember: 1 } : { drawer: 0, button_text: 'Filters', chips: 0, results_button: 0, remember: 1 },
+			phone: D.isPro ? { drawer: 1, button_text: tr( 'Filters' ), chips: 1, results_button: 1, remember: 1 } : { drawer: 0, button_text: tr( 'Filters' ), chips: 0, results_button: 0, remember: 1 },
 			place: 'sidebar',
 			selector: ( D.environment && D.environment.loop_selector ) || 'ul.products',
 			display_on_page: 'both',
@@ -73,6 +73,11 @@
 		return String( s === null || typeof s === 'undefined' ? '' : s ).replace( /[&<>"']/g, function ( c ) {
 			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ];
 		} );
+	}
+	// Wizard words: wpfSetupData.l10n holds them translated, keyed by the English text (setup view, 'l10n').
+	// Named tr(), not t(): several functions here have a local variable t.
+	function tr( s ) {
+		return ( D.l10n && D.l10n[ s ] ) || s;
 	}
 	function num( n ) {
 		return Number( n || 0 ).toLocaleString();
@@ -133,9 +138,9 @@
 		var i = STEPS.indexOf( step ), html = '<div class="wbw-actions wbw-actions--pad">';
 		html += '<button type="button" class="wbw-btn wbw-btn--primary" data-go="next">' + esc( NEXT_LABEL[ step ] ) + '</button>';
 		if ( i > 0 ) {
-			html += '<button type="button" class="wbw-btn" data-go="back">Back</button>';
+			html += '<button type="button" class="wbw-btn" data-go="back">' + esc( tr( 'Back' ) ) + '</button>';
 		} else {
-			html += '<a class="wbw-btn" href="' + esc( D.filtersUrl + '#new' ) + '">Build my own</a>';
+			html += '<a class="wbw-btn" href="' + esc( D.filtersUrl + '#new' ) + '">' + esc( tr( 'Build my own' ) ) + '</a>';
 		}
 		html += extra || '';
 		html += '</div>';
@@ -145,10 +150,10 @@
 		if ( state.storeType && D.types && D.types[ state.storeType ] ) {
 			return D.types[ state.storeType ];
 		}
-		return state.scan && state.scan.store_type ? state.scan.store_type.label : 'general';
+		return state.scan && state.scan.store_type ? state.scan.store_type.label : tr( 'general' );
 	}
 	function themeName() {
-		return ( state.environment.theme && state.environment.theme.name ) || 'your theme';
+		return ( state.environment.theme && state.environment.theme.name ) || tr( 'your theme' );
 	}
 	function builderNames() {
 		var names = { elementor: 'Elementor', divi: 'Divi', bricks: 'Bricks', breakdance: 'Breakdance', oxygen: 'Oxygen', wpbakery: 'WPBakery', avada: 'Avada', beaver: 'Beaver Builder' }, out = [];
@@ -323,7 +328,7 @@
 		return '<div class="wbw-seg" id="wpfSetupMeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' + new Array( 14 ).join( '<span></span>' ) + '</div><p class="wbw-p wbw-muted" id="wpfSetupMeterText" aria-live="polite"></p>';
 	}
 	function scanningPane() {
-		return kicker( 'Step 1 of 7 · We did the homework' ) + '<h1 class="wbw-h1 wbw-h1--xl">' + esc( D.i18n.scanning ) + '</h1>' + meterHtml();
+		return kicker( tr( 'Step 1 of 7 · We did the homework' ) ) + '<h1 class="wbw-h1 wbw-h1--xl">' + esc( D.i18n.scanning ) + '</h1>' + meterHtml();
 	}
 	function paintProgress( data ) {
 		paintMeter( data.progress || 0 );
@@ -333,7 +338,7 @@
 		}
 	}
 	function scanFailedPane( reason ) {
-		var html = kicker( 'Step 1 of 7' ) + '<h1 class="wbw-h1 wbw-h1--xl">' + esc( D.i18n.scanFailed ) + '</h1>';
+		var html = kicker( tr( 'Step 1 of 7' ) ) + '<h1 class="wbw-h1 wbw-h1--xl">' + esc( D.i18n.scanFailed ) + '</h1>';
 		if ( reason ) {
 			html += '<p class="wbw-p"><strong>' + esc( D.i18n.scanReason ) + '</strong></p><pre class="wbw-reason">' + esc( reason ) + '</pre>';
 		}
@@ -341,7 +346,7 @@
 		return html;
 	}
 	function noProductsPane( url ) {
-		return kicker( 'Step 1 of 7' ) + '<h1 class="wbw-h1 wbw-h1--xl">' + esc( D.i18n.noProducts ) + '</h1><p class="wbw-p">' + esc( D.i18n.noProductsP ) + '</p><div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( url || D.addProductUrl ) + '">' + esc( D.i18n.addProduct ) + '</a><button type="button" class="wbw-btn" data-act="rescan">' + esc( D.i18n.checkAgain ) + '</button></div>';
+		return kicker( tr( 'Step 1 of 7' ) ) + '<h1 class="wbw-h1 wbw-h1--xl">' + esc( D.i18n.noProducts ) + '</h1><p class="wbw-p">' + esc( D.i18n.noProductsP ) + '</p><div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( url || D.addProductUrl ) + '">' + esc( D.i18n.addProduct ) + '</a><button type="button" class="wbw-btn" data-act="rescan">' + esc( D.i18n.checkAgain ) + '</button></div>';
 	}
 	/**
 	 * Scan the catalogue. Each request processes up to 250 products per database round trip for
@@ -441,9 +446,9 @@
 	function defaultTitle() {
 		var taken = ( D.filterTitles || [] ).map( function ( t ) {
 				return String( t ).trim().toLowerCase();
-			} ), name = 'Shop filter', n = 2;
+			} ), name = tr( 'Shop filter' ), n = 2;
 		while ( taken.indexOf( name.toLowerCase() ) >= 0 ) {
-			name = 'Shop filter ' + n++;
+			name = sprintf( tr( 'Shop filter %s' ), n++ );
 		}
 		return name;
 	}
@@ -469,28 +474,28 @@
 	function gridTag() {
 		var t = state.selectorTest;
 		if ( ! t || t.running ) {
-			return tag( 'Theme: ' + themeName() + ', checking the product grid…', '' );
+			return tag( sprintf( tr( 'Theme: %s, checking the product grid…' ), themeName() ), '' );
 		}
 		if ( t.found ) {
-			return tag( 'Theme: ' + themeName() + ', product grid found', 'pass' );
+			return tag( sprintf( tr( 'Theme: %s, product grid found' ), themeName() ), 'pass' );
 		}
 		if ( t.skipped ) {
-			return tag( 'Theme: ' + themeName() + ', store in coming soon mode, grid check skipped', '' );
+			return tag( sprintf( tr( 'Theme: %s, store in coming soon mode, grid check skipped' ), themeName() ), '' );
 		}
-		return tag( 'Theme: ' + themeName() + ', product grid not found yet', 'partial' );
+		return tag( sprintf( tr( 'Theme: %s, product grid not found yet' ), themeName() ), 'partial' );
 	}
 	function gridBanner() {
 		var t = state.selectorTest;
 		if ( ! t || t.running ) {
-			return '<div class="wbw-banner wbw-banner--note">Checking your shop page for the product grid…</div>';
+			return '<div class="wbw-banner wbw-banner--note">' + esc( tr( 'Checking your shop page for the product grid…' ) ) + '</div>';
 		}
 		if ( t.found ) {
-			return '<div class="wbw-banner wbw-banner--pass">Your product grid was found: ' + esc( state.selector ) + ' on ' + esc( themeName() ) + '.' + ( builderNames().length ? ' ' + esc( builderNames().join( ', ' ) ) + ' present.' : '' ) + ' No conflicts.</div>';
+			return '<div class="wbw-banner wbw-banner--pass">' + esc( sprintf( tr( 'Your product grid was found: %1$s on %2$s.' ), state.selector, themeName() ) ) + ( builderNames().length ? ' ' + esc( sprintf( tr( '%s present.' ), builderNames().join( ', ' ) ) ) : '' ) + ' ' + esc( tr( 'No conflicts.' ) ) + '</div>';
 		}
 		if ( t.skipped ) {
-			return '<div class="wbw-banner wbw-banner--note">' + esc( t.message || 'Your store is in coming soon mode, so we could not check the product grid. The usual selector is set; run the check again once the store is live.' ) + '</div>';
+			return '<div class="wbw-banner wbw-banner--note">' + esc( t.message || tr( 'Your store is in coming soon mode, so we could not check the product grid. The usual selector is set; run the check again once the store is live.' ) ) + '</div>';
 		}
-		return '<div class="wbw-banner wbw-banner--partial">' + esc( t.message || 'We could not find the product grid. Paste the selector of your product list below and run the check again.' ) + '</div>';
+		return '<div class="wbw-banner wbw-banner--partial">' + esc( t.message || tr( 'We could not find the product grid. Paste the selector of your product list below and run the check again.' ) ) + '</div>';
 	}
 
 	/* ---------------------------------------------------------------- steps */
@@ -521,24 +526,24 @@
 		paintPreviewBar();
 	}
 	function paintPreviewBar() {
-		var k = 'Your real shop page · live', n = 'This is your shop with real products. Nothing is published yet.';
+		var k = tr( 'Your real shop page · live' ), n = tr( 'This is your shop with real products. Nothing is published yet.' );
 		if ( state.step === 'filters' ) {
-			n = 'The preview changes as you switch filters on and off.';
+			n = tr( 'The preview changes as you switch filters on and off.' );
 		} else if ( state.step === 'look' ) {
-			k = 'Your real shop page · ' + ( D.styles[ state.style ] ? D.styles[ state.style ].label : state.style ) + ' style';
-			n = 'Pick a card and the preview changes.';
+			k = sprintf( tr( 'Your real shop page · %s style' ), D.styles[ state.style ] ? D.styles[ state.style ].label : state.style );
+			n = tr( 'Pick a card and the preview changes.' );
 		} else if ( state.step === 'phone' ) {
-			k = 'Your real shop page · phone';
-			n = ( D.isPro && state.phone.drawer ) ? 'When the drawer is closed, a "' + state.phone.button_text + ' (2)" button floats at the bottom.' : 'On a phone, the blocks stack under each other.';
+			k = tr( 'Your real shop page · phone' );
+			n = ( D.isPro && state.phone.drawer ) ? sprintf( tr( 'When the drawer is closed, a "%s (2)" button floats at the bottom.' ), state.phone.button_text ) : tr( 'On a phone, the blocks stack under each other.' );
 		} else if ( state.step === 'place' ) {
-			n = 'The preview shows the filter in the spot you pick.';
+			n = tr( 'The preview shows the filter in the spot you pick.' );
 		} else if ( state.step === 'speed' ) {
-			n = 'These switches do not change the look. They change speed and what Google sees.';
+			n = tr( 'These switches do not change the look. They change speed and what Google sees.' );
 		} else if ( state.step === 'publish' ) {
 			if ( state.place === 'shortcode' ) {
-				n = state.published ? 'Published. The preview shows how it looks once you place it. Your shop page is unchanged.' : 'This is the draft. It shows only where you paste its shortcode or add its block.';
+				n = state.published ? tr( 'Published. The preview shows how it looks once you place it. Your shop page is unchanged.' ) : tr( 'This is the draft. It shows only where you paste its shortcode or add its block.' );
 			} else {
-				n = state.published ? 'Published. This is the live filter.' : 'This is your shop with the draft. Publish puts it live.';
+				n = state.published ? tr( 'Published. This is the live filter.' ) : tr( 'This is your shop with the draft. Publish puts it live.' );
 			}
 		}
 		previewKicker.textContent = k;
@@ -547,123 +552,123 @@
 
 	function renderWelcome() {
 		var s = state.scan, conf = Math.round( ( s.store_type.confidence || 0 ) * 100 ), builders = builderNames();
-		var html = kicker( 'Step 1 of 7 · We did the homework' );
-		html += '<h1 class="wbw-h1 wbw-h1--xl">We looked at your ' + esc( num( s.products ) ) + ' products. Here is a filter built for a ' + esc( storeLabel() ) + ' store.</h1>';
-		html += '<p class="wbw-lede">We counted your sizes, colours, brands and prices, and compared them with what ' + esc( storeLabel() ) + ' stores usually use. You can change anything later.</p>';
-		html += '<div class="wbw-card wbw-setup__found">' + kicker( 'What we found' );
+		var html = kicker( tr( 'Step 1 of 7 · We did the homework' ) );
+		html += '<h1 class="wbw-h1 wbw-h1--xl">' + esc( sprintf( tr( 'We looked at your %1$s products. Here is a filter built for a %2$s store.' ), num( s.products ), storeLabel() ) ) + '</h1>';
+		html += '<p class="wbw-lede">' + esc( sprintf( tr( 'We counted your sizes, colours, brands and prices, and compared them with what %s stores usually use. You can change anything later.' ), storeLabel() ) ) + '</p>';
+		html += '<div class="wbw-card wbw-setup__found">' + kicker( tr( 'What we found' ) );
 		html += '<div class="wbw-facts">';
-		html += '<div><p class="wbw-big">' + esc( num( s.products ) ) + '</p><p>products, ' + esc( num( s.variations ) ) + ' variations</p></div>';
-		html += '<div><p class="wbw-big">' + esc( num( D.attrsWorth ) ) + '</p><p>attributes worth a filter</p></div>';
-		html += '<div><p class="wbw-big">' + esc( conf ) + '%</p><p>sure it is a ' + esc( storeLabel() ) + ' store</p></div>';
+		html += '<div><p class="wbw-big">' + esc( num( s.products ) ) + '</p><p>' + esc( sprintf( tr( 'products, %s variations' ), num( s.variations ) ) ) + '</p></div>';
+		html += '<div><p class="wbw-big">' + esc( num( D.attrsWorth ) ) + '</p><p>' + esc( tr( 'attributes worth a filter' ) ) + '</p></div>';
+		html += '<div><p class="wbw-big">' + esc( conf ) + '%</p><p>' + esc( sprintf( tr( 'sure it is a %s store' ), storeLabel() ) ) + '</p></div>';
 		html += '</div>';
 		html += '<div class="wbw-hairline-top wbw-tags">' + gridTag();
 		if ( builders.length ) {
-			html += tag( builders.join( ', ' ) + ' present', 'pass' );
+			html += tag( sprintf( tr( '%s present' ), builders.join( ', ' ) ), 'pass' );
 		}
-		html += tag( Number( D.hasFilters ) ? num( D.hasFilters ) + ( Number( D.hasFilters ) === 1 ? ' filter already placed' : ' filters already placed' ) : 'No filter placed yet', '' );
+		html += tag( Number( D.hasFilters ) ? sprintf( Number( D.hasFilters ) === 1 ? tr( '%s filter already placed' ) : tr( '%s filters already placed' ), num( D.hasFilters ) ) : tr( 'No filter placed yet' ), '' );
 		if ( state.environment.core_filters_block ) {
-			html += tag( 'Core Product Filters block is also placed', 'partial' );
+			html += tag( tr( 'Core Product Filters block is also placed' ), 'partial' );
 		}
 		html += '</div></div>';
-		html += '<div class="wbw-type-pick"><span>Not a ' + esc( storeLabel() ) + ' store?</span><select class="wbw-input" data-act="store-type" aria-label="Kind of store"><option value="">Pick another kind</option>';
+		html += '<div class="wbw-type-pick"><span>' + esc( sprintf( tr( 'Not a %s store?' ), storeLabel() ) ) + '</span><select class="wbw-input" data-act="store-type" aria-label="' + esc( tr( 'Kind of store' ) ) + '"><option value="">' + esc( tr( 'Pick another kind' ) ) + '</option>';
 		Object.keys( D.types || {} ).forEach( function ( k ) {
 			html += '<option value="' + esc( k ) + '"' + ( k === ( state.storeType || s.store_type.type ) ? ' selected' : '' ) + '>' + esc( D.types[ k ] ) + '</option>';
 		} );
 		html += '</select></div>';
 		if ( D.classicMode ) {
-			html += '<p class="wbw-muted">Classic mode is on, so this filter runs the classic 3.x engine, like your other filters. You can turn Classic mode off on the Filters screen.</p>';
+			html += '<p class="wbw-muted">' + esc( tr( 'Classic mode is on, so this filter runs the classic 3.x engine, like your other filters. You can turn Classic mode off on the Filters screen.' ) ) + '</p>';
 		}
-		html += buttons( 'welcome', '<span class="wbw-live">Nothing goes live until step 7.</span>' );
+		html += buttons( 'welcome', '<span class="wbw-live">' + esc( tr( 'Nothing goes live until step 7.' ) ) + '</span>' );
 		return html;
 	}
 
 	function renderFilters() {
 		var items = state.suggestions.items, on = enabledItems().length;
-		var html = kicker( 'Step 2 of 7 · One question' );
-		html += '<h1 class="wbw-h1">Which filters do you want?</h1>';
-		html += '<p class="wbw-text">We switched on the ones ' + esc( storeLabel() ) + ' stores usually show. Each card says why, what to watch out for, and how many of your products have the value.</p>';
-		html += '<p class="wbw-small">The percent on a card is what is typical for ' + esc( storeLabel() ) + ' stores, a starting value. It is not measured on your store.</p>';
+		var html = kicker( tr( 'Step 2 of 7 · One question' ) );
+		html += '<h1 class="wbw-h1">' + esc( tr( 'Which filters do you want?' ) ) + '</h1>';
+		html += '<p class="wbw-text">' + esc( sprintf( tr( 'We switched on the ones %s stores usually show. Each card says why, what to watch out for, and how many of your products have the value.' ), storeLabel() ) ) + '</p>';
+		html += '<p class="wbw-small">' + esc( sprintf( tr( 'The percent on a card is what is typical for %s stores, a starting value. It is not measured on your store.' ), storeLabel() ) ) + '</p>';
 		html += '<div class="wbw-sug-cards">';
 		items.forEach( function ( it ) {
 			var isOn = !! state.blocks[ it.key ], total = state.scan.products, have = Math.max( 0, total - ( it.missing || 0 ) );
 			var fillText, fillTone = 'pass';
 			if ( it.pro_only ) {
-				fillText = 'Needs Pro';
+				fillText = tr( 'Needs Pro' );
 				fillTone = 'partial';
 			} else if ( it.fill_text ) {
 				fillText = it.fill_text;
 				fillTone = it.fill_tone || 'pass';
 			} else if ( it.kind === 'price' ) {
-				fillText = it.fill >= 99 ? 'Every product has a price' : num( have ) + ' of ' + num( total ) + ' have a price';
+				fillText = it.fill >= 99 ? tr( 'Every product has a price' ) : sprintf( tr( '%1$s of %2$s have a price' ), num( have ), num( total ) );
 				fillTone = it.fill > 60 ? 'pass' : 'partial';
 			} else if ( it.kind === 'sale' ) {
-				fillText = num( state.scan.sale ) + ' products are on sale';
+				fillText = sprintf( tr( '%s products are on sale' ), num( state.scan.sale ) );
 				fillTone = state.scan.sale > 0 ? 'pass' : 'partial';
 			} else if ( it.kind === 'stock' ) {
-				fillText = num( state.scan.stock.outofstock || 0 ) + ' products are out of stock';
+				fillText = sprintf( tr( '%s products are out of stock' ), num( state.scan.stock.outofstock || 0 ) );
 				fillTone = 'pass';
 			} else if ( it.kind === 'rating' ) {
-				fillText = num( state.scan.rating.rated ) + ' of ' + num( total ) + ' have reviews';
+				fillText = sprintf( tr( '%1$s of %2$s have reviews' ), num( state.scan.rating.rated ), num( total ) );
 				fillTone = it.suggested ? 'pass' : 'partial';
 			} else if ( it.kind === 'category' || it.kind === 'tags' ) {
-				fillText = num( Math.round( total * it.fill / 100 ) ) + ' of ' + num( total ) + ' have a ' + ( it.kind === 'tags' ? 'tag' : 'category' );
+				fillText = sprintf( it.kind === 'tags' ? tr( '%1$s of %2$s have a tag' ) : tr( '%1$s of %2$s have a category' ), num( Math.round( total * it.fill / 100 ) ), num( total ) );
 				fillTone = it.suggested ? 'pass' : 'partial';
 			} else {
-				fillText = num( have ) + ' of ' + num( total ) + ' have a ' + String( it.name ).toLowerCase();
+				fillText = sprintf( tr( '%1$s of %2$s have a %3$s' ), num( have ), num( total ), String( it.name ).toLowerCase() );
 				fillTone = it.suggested ? 'pass' : 'partial';
 			}
 			// The percent is a typical starting value for this kind of store (benchmarks.php), not a measurement of this store or of our users: say so.
-			var bench = it.benchmark ? 'Typical for ' + storeLabel() + ' stores (' + it.benchmark + '%)' : 'Found in your products';
+			var bench = it.benchmark ? sprintf( tr( 'Typical for %1$s stores (%2$s)' ), storeLabel(), it.benchmark + '%' ) : tr( 'Found in your products' );
 			html += '<article class="wbw-sug' + ( isOn ? '' : ' wbw-sug--off' ) + '">';
-			html += toggle( isOn, ( isOn ? 'Switch off ' : 'Switch on ' ) + it.name, 'data-block="' + esc( it.key ) + '"' + ( it.pro_only ? ' disabled' : '' ) );
+			html += toggle( isOn, sprintf( isOn ? tr( 'Switch off %s' ) : tr( 'Switch on %s' ), it.name ), 'data-block="' + esc( it.key ) + '"' + ( it.pro_only ? ' disabled' : '' ) );
 			html += '<div class="wbw-sug__body"><div class="wbw-sug__head"><span class="wbw-sug__name">' + esc( it.name ) + '</span><span class="wbw-blue">' + esc( bench ) + '</span></div>';
-			html += '<p class="wbw-sug__line"><b>Why:</b> ' + esc( it.why ) + '</p>';
-			html += '<p class="wbw-sug__line wbw-sug__line--watch"><b>Watch out:</b> ' + esc( it.watch_out ) + ( ! it.suggested && it.reason ? ' ' + esc( it.reason ) : '' ) + '</p>';
-			html += '<div class="wbw-sug__tags">' + tag( fillText, fillTone ) + tag( /index/i.test( it.speed || '' ) ? 'Fast, uses the index' : 'Fast', '' ) + '</div>';
+			html += '<p class="wbw-sug__line"><b>' + esc( tr( 'Why:' ) ) + '</b> ' + esc( it.why ) + '</p>';
+			html += '<p class="wbw-sug__line wbw-sug__line--watch"><b>' + esc( tr( 'Watch out:' ) ) + '</b> ' + esc( it.watch_out ) + ( ! it.suggested && it.reason ? ' ' + esc( it.reason ) : '' ) + '</p>';
+			html += '<div class="wbw-sug__tags">' + tag( fillText, fillTone ) + tag( /index/i.test( it.speed || '' ) ? tr( 'Fast, uses the index' ) : tr( 'Fast' ), '' ) + '</div>';
 			html += '</div></article>';
 		} );
 		( state.suggestions.cards || [] ).forEach( function ( c ) {
 			html += '<article class="wbw-sug"><div class="wbw-sug__body"><div class="wbw-sug__head"><span class="wbw-sug__name">' + esc( c.title ) + '</span>' + ( c.tag_text ? tag( c.tag_text, c.tag || '' ) : '' ) + '</div><p class="wbw-sug__line wbw-sug__line--watch">' + esc( c.text ) + '</p>' + ( c.url && c.button ? '<div class="wbw-actions"><a class="wbw-btn wbw-btn--small" href="' + esc( c.url ) + '">' + esc( c.button ) + '</a></div>' : '' ) + '</div></article>';
 		} );
 		html += '</div>';
-		html += buttons( 'filters', '<span class="wbw-live" aria-live="polite">' + esc( on ) + ' of ' + esc( items.length ) + ' filters on</span>' );
+		html += buttons( 'filters', '<span class="wbw-live" aria-live="polite">' + esc( sprintf( tr( '%1$s of %2$s filters on' ), on, items.length ) ) + '</span>' );
 		return html;
 	}
 
 	function lookPic( key ) {
 		if ( key === 'clean' ) {
-			return '<span class="wbw-look-pic"><span>☑ Size 42 · 58</span><span>☐ Size 43 · 61</span><span>☐ Size 44 · 40</span><span class="wbw-bar-pic"></span></span>';
+			return '<span class="wbw-look-pic"><span>☑ ' + esc( tr( 'Size' ) ) + ' 42 · 58</span><span>☐ ' + esc( tr( 'Size' ) ) + ' 43 · 61</span><span>☐ ' + esc( tr( 'Size' ) ) + ' 44 · 40</span><span class="wbw-bar-pic"></span></span>';
 		}
 		if ( key === 'chips' ) {
-			return '<span class="wbw-look-pic wbw-look-pic--chips"><span class="wbw-chip-pic wbw-chip-pic--on">42</span><span class="wbw-chip-pic">43</span><span class="wbw-chip-pic">44</span><span class="wbw-chip-pic">Red</span><span class="wbw-chip-pic">Under $120</span></span>';
+			return '<span class="wbw-look-pic wbw-look-pic--chips"><span class="wbw-chip-pic wbw-chip-pic--on">42</span><span class="wbw-chip-pic">43</span><span class="wbw-chip-pic">44</span><span class="wbw-chip-pic">' + esc( tr( 'Red' ) ) + '</span><span class="wbw-chip-pic">' + esc( tr( 'Under $120' ) ) + '</span></span>';
 		}
 		if ( key === 'swatches' ) {
 			return '<span class="wbw-look-pic" style="gap:8px"><span style="display:flex;gap:6px"><span class="wbw-mini-dot" style="background:#D63A26"></span><span class="wbw-mini-dot" style="background:#171509"></span><span class="wbw-mini-dot" style="background:#6BBFFF"></span><span class="wbw-mini-dot" style="background:#9DD84F"></span><span class="wbw-mini-dot" style="background:#FFFFFF"></span></span><span style="display:flex;gap:4px"><span class="wbw-sq-pic">40</span><span class="wbw-sq-pic wbw-sq-pic--on">42</span><span class="wbw-sq-pic">44</span></span></span>';
 		}
-		return '<span class="wbw-look-pic"><span class="wbw-dd-pic">Size <span>⌄</span></span><span class="wbw-dd-pic">Colour <span>⌄</span></span><span class="wbw-dd-pic">Price <span>⌄</span></span></span>';
+		return '<span class="wbw-look-pic"><span class="wbw-dd-pic">' + esc( tr( 'Size' ) ) + ' <span>⌄</span></span><span class="wbw-dd-pic">' + esc( tr( 'Colour' ) ) + ' <span>⌄</span></span><span class="wbw-dd-pic">' + esc( tr( 'Price' ) ) + ' <span>⌄</span></span></span>';
 	}
 	function renderLook() {
 		var texts = {
-			clean: 'Lists with a tick box and a count. Calm, works everywhere.',
-			chips: 'Round buttons you tap. Great on phones.',
-			swatches: 'Colours as colours, sizes as squares. Shoppers recognise, not read.',
-			compact: 'Dropdowns in one row. Saves space above the products.'
+			clean: tr( 'Lists with a tick box and a count. Calm, works everywhere.' ),
+			chips: tr( 'Round buttons you tap. Great on phones.' ),
+			swatches: tr( 'Colours as colours, sizes as squares. Shoppers recognise, not read.' ),
+			compact: tr( 'Dropdowns in one row. Saves space above the products.' )
 		};
-		var html = kicker( 'Step 3 of 7 · Pick a picture, not a name' );
-		html += '<h1 class="wbw-h1">How should the filter look?</h1>';
-		html += '<p class="wbw-text">Colours come from your theme. Pick the shape. You can fine tune every part later in the builder.</p>';
-		html += '<div class="wbw-cards" role="radiogroup" aria-label="Style">';
+		var html = kicker( tr( 'Step 3 of 7 · Pick a picture, not a name' ) );
+		html += '<h1 class="wbw-h1">' + esc( tr( 'How should the filter look?' ) ) + '</h1>';
+		html += '<p class="wbw-text">' + esc( tr( 'Colours come from your theme. Pick the shape. You can fine tune every part later in the builder.' ) ) + '</p>';
+		html += '<div class="wbw-cards" role="radiogroup" aria-label="' + esc( tr( 'Style' ) ) + '">';
 		[ 'clean', 'chips', 'swatches', 'compact' ].forEach( function ( key ) {
 			var sel = state.style === key, label = D.styles[ key ] ? D.styles[ key ].label : key,
 				locked = ! D.isPro && PRO_LOOKS.indexOf( key ) !== -1;
 			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '"' + ( locked ? ' aria-disabled="true" disabled' : ' data-style="' + key + '"' ) + '>';
 			html += '<span class="wbw-card-btn__pic" aria-hidden="true">' + lookPic( key ) + '</span>';
-			html += '<span class="wbw-card-btn__title"><span>' + esc( label ) + '</span><span class="wbw-blue">' + ( locked ? 'Pro' : ( sel ? 'Picked' : '' ) ) + '</span></span>';
+			html += '<span class="wbw-card-btn__title"><span>' + esc( label ) + '</span><span class="wbw-blue">' + esc( locked ? tr( 'Pro' ) : ( sel ? tr( 'Picked' ) : '' ) ) + '</span></span>';
 			html += '<span class="wbw-card-btn__text">' + esc( texts[ key ] ) + '</span></button>';
 		} );
 		html += '</div>';
 		var c = state.colours || {};
-		html += '<div class="wbw-colours-row"><span>Colours from your theme</span><span class="wbw-swatches" aria-label="Detected theme colours"><span class="wbw-swatch" style="background:' + esc( c.ink || '#171509' ) + '"></span><span class="wbw-swatch" style="background:' + esc( c.accent || '#6BBFFF' ) + '"></span><span class="wbw-swatch wbw-swatch--outline" style="background:' + esc( c.paper || '#F7F4EA' ) + '"></span></span><span class="wbw-muted">Read from ' + esc( themeName() ) + '. Change them later in Look.</span></div>';
+		html += '<div class="wbw-colours-row"><span>' + esc( tr( 'Colours from your theme' ) ) + '</span><span class="wbw-swatches" aria-label="' + esc( tr( 'Detected theme colours' ) ) + '"><span class="wbw-swatch" style="background:' + esc( c.ink || '#171509' ) + '"></span><span class="wbw-swatch" style="background:' + esc( c.accent || '#6BBFFF' ) + '"></span><span class="wbw-swatch wbw-swatch--outline" style="background:' + esc( c.paper || '#F7F4EA' ) + '"></span></span><span class="wbw-muted">' + esc( sprintf( tr( 'Read from %s. Change them later in Look.' ), themeName() ) ) + '</span></div>';
 		html += buttons( 'look' );
 		return html;
 	}
@@ -672,25 +677,25 @@
 		return '<div class="wbw-row wbw-row--card"><div class="wbw-row__text"><p class="wbw-row__title">' + esc( title ) + '</p><p class="wbw-row__help">' + esc( help ) + '</p></div>' + toggle( !! state.phone[ key ], title, 'data-phone="' + key + '"' ) + '</div>';
 	}
 	function renderPhone() {
-		var html = kicker( 'Step 4 of 7 · 7 of 10 shoppers are on a phone' );
+		var html = kicker( tr( 'Step 4 of 7 · 7 of 10 shoppers are on a phone' ) );
 		if ( ! D.isPro ) {
 			// 4.1.4: the phone drawer and the picked chips are Pro again; on a phone the free filter stacks its blocks.
-			html += '<h1 class="wbw-h1">On a phone, the blocks stack under each other.</h1>';
-			html += '<p class="wbw-text">The phone drawer with its "Filters" button and the picked values as chips are part of Pro.</p>';
+			html += '<h1 class="wbw-h1">' + esc( tr( 'On a phone, the blocks stack under each other.' ) ) + '</h1>';
+			html += '<p class="wbw-text">' + esc( tr( 'The phone drawer with its "Filters" button and the picked values as chips are part of Pro.' ) ) + '</p>';
 			html += '<div class="wbw-rows">';
-			html += phoneRow( 'Remember the last filters', 'Next visit: "You filtered by size 42 last time. Use it again?" Saved on the shopper\'s phone only.', 'remember' );
+			html += phoneRow( tr( 'Remember the last filters' ), tr( 'Next visit: "You filtered by size 42 last time. Use it again?" Saved on the shopper\'s phone only.' ), 'remember' );
 			html += '</div>';
 			html += buttons( 'phone' );
 			return html;
 		}
-		html += '<h1 class="wbw-h1">On a phone, the filter opens as a drawer.</h1>';
-		html += '<p class="wbw-text">A button stays at the bottom of the screen. Tap it, pick, see the count, tap "Show results". It is on for every new filter.</p>';
+		html += '<h1 class="wbw-h1">' + esc( tr( 'On a phone, the filter opens as a drawer.' ) ) + '</h1>';
+		html += '<p class="wbw-text">' + esc( tr( 'A button stays at the bottom of the screen. Tap it, pick, see the count, tap "Show results". It is on for every new filter.' ) ) + '</p>';
 		html += '<div class="wbw-rows">';
-		html += phoneRow( 'Open as a drawer on phones', 'Under 768px wide. Desktop keeps the sidebar.', 'drawer' );
-		html += '<div class="wbw-row wbw-row--card"><label class="wbw-label" for="wpfBtnText">The button says</label><input id="wpfBtnText" class="wbw-input" type="text" value="' + esc( state.phone.button_text ) + '" style="width:200px" data-phone-text="1"></div>';
-		html += phoneRow( 'Show the count on the button', '"' + state.phone.button_text + ' (3)" when three things are picked.', 'results_button' );
-		html += phoneRow( 'Show picked things as chips at the top', 'Each chip has an x to remove it.', 'chips' );
-		html += phoneRow( 'Remember the last filters', 'Next visit: "You filtered by size 42 last time. Use it again?" Saved on the shopper\'s phone only.', 'remember' );
+		html += phoneRow( tr( 'Open as a drawer on phones' ), tr( 'Under 768px wide. Desktop keeps the sidebar.' ), 'drawer' );
+		html += '<div class="wbw-row wbw-row--card"><label class="wbw-label" for="wpfBtnText">' + esc( tr( 'The button says' ) ) + '</label><input id="wpfBtnText" class="wbw-input" type="text" value="' + esc( state.phone.button_text ) + '" style="width:200px" data-phone-text="1"></div>';
+		html += phoneRow( tr( 'Show the count on the button' ), sprintf( tr( '"%s (3)" when three things are picked.' ), state.phone.button_text ), 'results_button' );
+		html += phoneRow( tr( 'Show picked things as chips at the top' ), tr( 'Each chip has an x to remove it.' ), 'chips' );
+		html += phoneRow( tr( 'Remember the last filters' ), tr( 'Next visit: "You filtered by size 42 last time. Use it again?" Saved on the shopper\'s phone only.' ), 'remember' );
 		html += '</div>';
 		html += buttons( 'phone' );
 		return html;
@@ -707,23 +712,23 @@
 	}
 	function renderPlace() {
 		var cards = [
-			[ 'sidebar', 'In the shop sidebar', 'Next to the products. The classic spot shoppers expect.' ],
-			[ 'above', 'Above the products', 'One row of dropdown buttons above the grid, with "All filters" for everything at once.' ],
-			[ 'drawer', 'Drawer only', 'A "Filters" button on every screen size opens the drawer.' ],
-			[ 'shortcode', 'Shortcode or block', 'You place it yourself. We give you the code on the last step.' ]
+			[ 'sidebar', tr( 'In the shop sidebar' ), tr( 'Next to the products. The classic spot shoppers expect.' ) ],
+			[ 'above', tr( 'Above the products' ), tr( 'One row of dropdown buttons above the grid, with "All filters" for everything at once.' ) ],
+			[ 'drawer', tr( 'Drawer only' ), tr( 'A "Filters" button on every screen size opens the drawer.' ) ],
+			[ 'shortcode', tr( 'Shortcode or block' ), tr( 'You place it yourself. We give you the code on the last step.' ) ]
 		];
-		var html = kicker( 'Step 5 of 7 · One question' );
-		html += '<h1 class="wbw-h1">Where should the filter go?</h1>';
-		html += '<p class="wbw-text">We looked at your shop page and found the product grid, so the filter can update it. Pick a spot; the preview shows it.</p>';
-		html += '<div class="wbw-cards" role="radiogroup" aria-label="Placement">';
+		var html = kicker( tr( 'Step 5 of 7 · One question' ) );
+		html += '<h1 class="wbw-h1">' + esc( tr( 'Where should the filter go?' ) ) + '</h1>';
+		html += '<p class="wbw-text">' + esc( tr( 'We looked at your shop page and found the product grid, so the filter can update it. Pick a spot; the preview shows it.' ) ) + '</p>';
+		html += '<div class="wbw-cards" role="radiogroup" aria-label="' + esc( tr( 'Placement' ) ) + '">';
 		cards.forEach( function ( c ) {
 			var sel = state.place === c[ 0 ], locked = ! D.isPro && 'drawer' === c[ 0 ];
-			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '"' + ( locked ? ' aria-disabled="true" disabled' : ' data-place="' + c[ 0 ] + '"' ) + '>' + placePic( c[ 0 ] ) + '<span class="wbw-card-btn__title"><span>' + esc( c[ 1 ] ) + '</span><span class="wbw-blue">' + ( locked ? 'Pro' : ( sel ? 'Picked' : '' ) ) + '</span></span><span class="wbw-card-btn__text">' + esc( c[ 2 ] ) + '</span></button>';
+			html += '<button type="button" class="wbw-card-btn" role="radio" aria-checked="' + ( sel ? 'true' : 'false' ) + '"' + ( locked ? ' aria-disabled="true" disabled' : ' data-place="' + c[ 0 ] + '"' ) + '>' + placePic( c[ 0 ] ) + '<span class="wbw-card-btn__title"><span>' + esc( c[ 1 ] ) + '</span><span class="wbw-blue">' + esc( locked ? tr( 'Pro' ) : ( sel ? tr( 'Picked' ) : '' ) ) + '</span></span><span class="wbw-card-btn__text">' + esc( c[ 2 ] ) + '</span></button>';
 		} );
 		html += '</div>';
 		html += gridBanner();
 		if ( state.selectorTest && ! state.selectorTest.running && ! state.selectorTest.found ) {
-			html += '<div class="wbw-selector"><label class="wbw-sr" for="wpfSelector">Product list selector</label><input id="wpfSelector" class="wbw-input" type="text" value="' + esc( state.selector ) + '" data-selector="1" placeholder="ul.products"><button type="button" class="wbw-btn" data-act="retest">Run the check again</button></div>';
+			html += '<div class="wbw-selector"><label class="wbw-sr" for="wpfSelector">' + esc( tr( 'Product list selector' ) ) + '</label><input id="wpfSelector" class="wbw-input" type="text" value="' + esc( state.selector ) + '" data-selector="1" placeholder="ul.products"><button type="button" class="wbw-btn" data-act="retest">' + esc( tr( 'Run the check again' ) ) + '</button></div>';
 		}
 		html += buttons( 'place' );
 		return html;
@@ -731,25 +736,25 @@
 
 	function speedRow( key, title, help ) {
 		var isOn = key === 'index' ? true : !! state.speed[ key ];
-		return '<div class="wbw-row"><div class="wbw-check' + ( isOn ? '' : ' wbw-check--todo' ) + '"><span aria-hidden="true">' + ( isOn ? '✓' : '' ) + '</span><div class="wbw-row__text"><p class="wbw-row__title">' + esc( title ) + '</p><p class="wbw-row__help">' + esc( help ) + '</p></div></div>' + ( key === 'index' ? tag( D.health && D.health.percent >= 95 ? 'Fresh' : 'Will rebuild on publish', D.health && D.health.percent >= 95 ? 'pass' : 'partial' ) : toggle( isOn, title, 'data-speed="' + key + '"' ) ) + '</div>';
+		return '<div class="wbw-row"><div class="wbw-check' + ( isOn ? '' : ' wbw-check--todo' ) + '"><span aria-hidden="true">' + ( isOn ? '✓' : '' ) + '</span><div class="wbw-row__text"><p class="wbw-row__title">' + esc( title ) + '</p><p class="wbw-row__help">' + esc( help ) + '</p></div></div>' + ( key === 'index' ? tag( D.health && D.health.percent >= 95 ? tr( 'Fresh' ) : tr( 'Will rebuild on publish' ), D.health && D.health.percent >= 95 ? 'pass' : 'partial' ) : toggle( isOn, title, 'data-speed="' + key + '"' ) ) + '</div>';
 	}
 	function renderSpeed() {
-		var html = kicker( 'Step 6 of 7 · Set for you' );
-		html += '<h1 class="wbw-h1">Fast and found by Google, from day one.</h1>';
-		html += '<p class="wbw-text">' + ( D.classicMode ? 'Five things, all on.' : 'Six things, all on.' ) + ' Each one says what it does. You can change them later in Speed and SEO.</p>';
+		var html = kicker( tr( 'Step 6 of 7 · Set for you' ) );
+		html += '<h1 class="wbw-h1">' + esc( tr( 'Fast and found by Google, from day one.' ) ) + '</h1>';
+		html += '<p class="wbw-text">' + esc( D.classicMode ? tr( 'Five things, all on.' ) : tr( 'Six things, all on.' ) ) + ' ' + esc( tr( 'Each one says what it does. You can change them later in Speed and SEO.' ) ) + '</p>';
 		html += '<div class="wbw-card wbw-speed-rows" style="gap:0">';
 		if ( ! D.classicMode ) {
-			html += speedRow( 'index', 'Index fresh', 'A ready list of every product\'s sizes, prices and stock, so counts answer in under 50 ms.' );
+			html += speedRow( 'index', tr( 'Index fresh' ), tr( 'A ready list of every product\'s sizes, prices and stock, so counts answer in under 50 ms.' ) );
 		}
-		html += speedRow( 'wbw_cache_counts', 'Counts from cache', 'Counts are reused until a product changes.' );
-		html += speedRow( 'wbw_clean_links', 'Clean links', 'Helper parameters stay out of the address bar.' );
-		html += speedRow( 'canonical_links', 'Canonical and noindex', 'Filtered pages point Google to the plain page and ask not to be listed.' );
-		html += speedRow( 'wbw_bot_limit', 'Bot speed limit', 'A crawler may load 30 filtered pages a minute. More than that waits.' );
-		html += speedRow( 'wbw_allow_ai_shoppers', 'Allow AI shoppers', 'ChatGPT, Claude, Perplexity and Google\'s AI get a clean door, not every link combination.' );
+		html += speedRow( 'wbw_cache_counts', tr( 'Counts from cache' ), tr( 'Counts are reused until a product changes.' ) );
+		html += speedRow( 'wbw_clean_links', tr( 'Clean links' ), tr( 'Helper parameters stay out of the address bar.' ) );
+		html += speedRow( 'canonical_links', tr( 'Canonical and noindex' ), tr( 'Filtered pages point Google to the plain page and ask not to be listed.' ) );
+		html += speedRow( 'wbw_bot_limit', tr( 'Bot speed limit' ), tr( 'A crawler may load 30 filtered pages a minute. More than that waits.' ) );
+		html += speedRow( 'wbw_allow_ai_shoppers', tr( 'Allow AI shoppers' ), tr( 'ChatGPT, Claude, Perplexity and Google\'s AI get a clean door, not every link combination.' ) );
 		html += '</div>';
-		html += '<p class="wbw-muted">Nothing here changes how your shop looks. It changes how fast it answers and what Google sees.</p>';
+		html += '<p class="wbw-muted">' + esc( tr( 'Nothing here changes how your shop looks. It changes how fast it answers and what Google sees.' ) ) + '</p>';
 		if ( D.classicMode ) {
-			html += '<p class="wbw-muted">Classic mode is on: the index belongs to the 4.0 engine, so it starts when Classic mode is off.</p>';
+			html += '<p class="wbw-muted">' + esc( tr( 'Classic mode is on: the index belongs to the 4.0 engine, so it starts when Classic mode is off.' ) ) + '</p>';
 		}
 		html += buttons( 'speed' );
 		return html;
@@ -760,62 +765,62 @@
 	 * nowhere until the owner pastes it).
 	 */
 	function pagesWords() {
-		return { shop: 'your shop page', category: 'your category pages', tag: 'your tag pages' }[ state.display_on_page ] || 'your shop and category pages';
+		return { shop: tr( 'your shop page' ), category: tr( 'your category pages' ), tag: tr( 'your tag pages' ) }[ state.display_on_page ] || tr( 'your shop and category pages' );
 	}
 	function placePhrase() {
-		var btn = state.phone.button_text || 'Filters';
+		var btn = state.phone.button_text || tr( 'Filters' );
 		return {
-			sidebar: 'in the sidebar of ' + pagesWords(),
-			above: 'above the products on ' + pagesWords(),
-			drawer: 'behind a "' + btn + '" button on ' + pagesWords()
+			sidebar: sprintf( tr( 'in the sidebar of %s' ), pagesWords() ),
+			above: sprintf( tr( 'above the products on %s' ), pagesWords() ),
+			drawer: sprintf( tr( 'behind a "%1$s" button on %2$s' ), btn, pagesWords() )
 		}[ state.place ] || '';
 	}
 	function renderPublish() {
 		var s = state.scan, names = enabledItems().map( function ( it ) {
 			return it.name;
-		} ), placeWords = { sidebar: 'Placed in the shop sidebar', above: 'Placed above the products', drawer: 'Placed as a drawer on every screen', shortcode: 'Shortcode or block, shows only where you put it' };
+		} ), placeWords = { sidebar: tr( 'Placed in the shop sidebar' ), above: tr( 'Placed above the products' ), drawer: tr( 'Placed as a drawer on every screen' ), shortcode: tr( 'Shortcode or block, shows only where you put it' ) };
 		var id = state.published ? state.published.id : null, byHand = state.place === 'shortcode';
 		var shortcode = id ? '[wpf-filters id=' + id + ']' : '';
-		var html = kicker( 'Step 7 of 7 · ' + ( state.published ? ( byHand ? 'Saved' : 'Live' ) : 'Ready' ) );
+		var html = kicker( state.published ? ( byHand ? tr( 'Step 7 of 7 · Saved' ) : tr( 'Step 7 of 7 · Live' ) ) : tr( 'Step 7 of 7 · Ready' ) );
 		if ( byHand ) {
-			html += '<h1 class="wbw-h1">' + ( state.published ? 'Your filter is ready. Paste it where you want it.' : 'Everything checks out. Publish when you are ready.' ) + '</h1>';
-			html += '<p class="wbw-text">' + ( state.published ? 'It shows only where you paste this shortcode, or where you add the Product Filter block or Elementor widget.' : 'Publishing saves the filter. It shows nowhere until you paste its shortcode or add its block. You get the shortcode here right after publishing.' ) + '</p>';
+			html += '<h1 class="wbw-h1">' + esc( state.published ? tr( 'Your filter is ready. Paste it where you want it.' ) : tr( 'Everything checks out. Publish when you are ready.' ) ) + '</h1>';
+			html += '<p class="wbw-text">' + esc( state.published ? tr( 'It shows only where you paste this shortcode, or where you add the Product Filter block or Elementor widget.' ) : tr( 'Publishing saves the filter. It shows nowhere until you paste its shortcode or add its block. You get the shortcode here right after publishing.' ) ) + '</p>';
 			if ( shortcode ) {
-				html += '<div class="wbw-code"><span>' + esc( shortcode ) + '</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="' + esc( shortcode ) + '">Copy</button></div>';
+				html += '<div class="wbw-code"><span>' + esc( shortcode ) + '</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="' + esc( shortcode ) + '">' + esc( tr( 'Copy' ) ) + '</button></div>';
 			}
 		} else {
-			html += '<h1 class="wbw-h1">' + ( state.published ? 'Your filter is live ' + esc( placePhrase() ) + '.' : 'Everything checks out. Publish when you are ready.' ) + '</h1>';
-			html += '<p class="wbw-text">' + ( state.published ? 'Open Filters to edit it. To show it on another page too, use its shortcode or block.' : 'Publishing puts the filter ' + esc( placePhrase() ) + '. You can undo it from Filters, History, at any time.' ) + '</p>';
+			html += '<h1 class="wbw-h1">' + esc( state.published ? sprintf( tr( 'Your filter is live %s.' ), placePhrase() ) : tr( 'Everything checks out. Publish when you are ready.' ) ) + '</h1>';
+			html += '<p class="wbw-text">' + esc( state.published ? tr( 'Open Filters to edit it. To show it on another page too, use its shortcode or block.' ) : sprintf( tr( 'Publishing puts the filter %s. You can undo it from Filters, History, at any time.' ), placePhrase() ) ) + '</p>';
 		}
 		if ( ! state.published ) {
-			html += '<div class="wbw-row wbw-row--card"><label class="wbw-label" for="wpfFilterName">Filter name</label><input id="wpfFilterName" class="wbw-input" type="text" maxlength="120" value="' + esc( state.title ) + '" data-title="1" style="width:260px"></div>';
-			html += '<p class="wbw-small">Only you see this name, on the Filters screen. Shoppers never see it.</p>';
+			html += '<div class="wbw-row wbw-row--card"><label class="wbw-label" for="wpfFilterName">' + esc( tr( 'Filter name' ) ) + '</label><input id="wpfFilterName" class="wbw-input" type="text" maxlength="120" value="' + esc( state.title ) + '" data-title="1" style="width:260px"></div>';
+			html += '<p class="wbw-small">' + esc( tr( 'Only you see this name, on the Filters screen. Shoppers never see it.' ) ) + '</p>';
 		}
 		html += '<div class="wbw-card wbw-publish-list">';
 		if ( state.published ) {
-			html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Name: ' + esc( state.title ) + '</span></div>';
+			html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( sprintf( tr( 'Name: %s' ), state.title ) ) + '</span></div>';
 		}
-		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Catalogue scanned: ' + esc( num( s.products ) ) + ' products, ' + esc( num( s.variations ) ) + ' variations</span></div>';
-		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( names.length ) + ' filters chosen: ' + esc( names.join( ', ' ) ) + '</span></div>';
-		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Looks good on a phone: ' + ( D.isPro ? 'drawer ' + ( state.phone.drawer ? 'on' : 'off' ) : 'blocks stack' ) + '</span></div>';
-		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( placeWords[ state.place ] ) + ': product grid ' + ( state.selectorTest && state.selectorTest.found ? 'found (' + esc( state.selector ) + ')' : 'set to ' + esc( state.selector ) ) + '</span></div>';
-		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>Speed and SEO: ' + ( D.classicMode ? 'classic engine' : 'index ' + ( D.health && D.health.percent >= 95 ? 'fresh' : 'rebuilding' ) ) + ', cache ' + ( state.speed.wbw_cache_counts ? 'on' : 'off' ) + ', clean links ' + ( state.speed.wbw_clean_links ? 'on' : 'off' ) + ', bots ' + ( state.speed.wbw_bot_limit ? 'calm' : 'free' ) + '</span></div>';
-		html += '<div class="wbw-check' + ( state.published ? '' : ' wbw-check--todo' ) + '"><span aria-hidden="true">' + ( state.published ? '✓' : '6' ) + '</span><span>Published</span></div>';
+		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( sprintf( tr( 'Catalogue scanned: %1$s products, %2$s variations' ), num( s.products ), num( s.variations ) ) ) + '</span></div>';
+		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( sprintf( tr( '%1$s filters chosen: %2$s' ), names.length, names.join( ', ' ) ) ) + '</span></div>';
+		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( sprintf( tr( 'Looks good on a phone: %s' ), D.isPro ? ( state.phone.drawer ? tr( 'drawer on' ) : tr( 'drawer off' ) ) : tr( 'blocks stack' ) ) ) + '</span></div>';
+		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( sprintf( state.selectorTest && state.selectorTest.found ? tr( '%1$s: product grid found (%2$s)' ) : tr( '%1$s: product grid set to %2$s' ), placeWords[ state.place ], state.selector ) ) + '</span></div>';
+		html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + esc( sprintf( tr( 'Speed and SEO: %1$s, %2$s, %3$s, %4$s' ), D.classicMode ? tr( 'classic engine' ) : ( D.health && D.health.percent >= 95 ? tr( 'index fresh' ) : tr( 'index rebuilding' ) ), state.speed.wbw_cache_counts ? tr( 'cache on' ) : tr( 'cache off' ), state.speed.wbw_clean_links ? tr( 'clean links on' ) : tr( 'clean links off' ), state.speed.wbw_bot_limit ? tr( 'bots calm' ) : tr( 'bots free' ) ) ) + '</span></div>';
+		html += '<div class="wbw-check' + ( state.published ? '' : ' wbw-check--todo' ) + '"><span aria-hidden="true">' + ( state.published ? '✓' : '6' ) + '</span><span>' + esc( tr( 'Published' ) ) + '</span></div>';
 		if ( state.published && state.published.paused && state.published.paused.length ) {
 			var names = state.published.paused.map( function ( f ) { return esc( f.title ); } ).join( ', ' );
-			html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>One page, one filter: we paused ' + ( state.published.paused.length === 1 ? 'the older filter ' : state.published.paused.length + ' older filters ' ) + '(' + names + ') on the same pages. ' + ( state.published.paused.length === 1 ? 'It still works' : 'They still work' ) + ' where the shortcode is pasted. Undo from Filters, History.</span></div>';
+			html += '<div class="wbw-check"><span aria-hidden="true">✓</span><span>' + ( state.published.paused.length === 1 ? sprintf( esc( tr( 'One page, one filter: we paused the older filter (%s) on the same pages. It still works where the shortcode is pasted. Undo from Filters, History.' ) ), names ) : sprintf( esc( tr( 'One page, one filter: we paused %1$s older filters (%2$s) on the same pages. They still work where the shortcode is pasted. Undo from Filters, History.' ) ), state.published.paused.length, names ) ) + '</span></div>';
 		}
 		html += '</div>';
 		if ( state.published ) {
-			html += '<div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( state.published.filters_link ) + '">Open Filters</a><a class="wbw-btn" href="' + esc( state.published.edit_link ) + '">Open the builder</a>' + ( byHand ? '' : '<a class="wbw-btn" href="' + esc( state.published.shop_url ) + '" target="_blank" rel="noopener">See it on the shop</a>' ) + '</div>';
+			html += '<div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( state.published.filters_link ) + '">' + esc( tr( 'Open Filters' ) ) + '</a><a class="wbw-btn" href="' + esc( state.published.edit_link ) + '">' + esc( tr( 'Open the builder' ) ) + '</a>' + ( byHand ? '' : '<a class="wbw-btn" href="' + esc( state.published.shop_url ) + '" target="_blank" rel="noopener">' + esc( tr( 'See it on the shop' ) ) + '</a>' ) + '</div>';
 		} else {
-			html += '<div class="wbw-actions"><button type="button" class="wbw-btn wbw-btn--primary" data-act="publish">Publish to my shop</button><button type="button" class="wbw-btn" data-go="back">Back</button><span class="wbw-live" id="wpfPublishMsg" aria-live="polite"></span></div>';
+			html += '<div class="wbw-actions"><button type="button" class="wbw-btn wbw-btn--primary" data-act="publish">' + esc( tr( 'Publish to my shop' ) ) + '</button><button type="button" class="wbw-btn" data-go="back">' + esc( tr( 'Back' ) ) + '</button><span class="wbw-live" id="wpfPublishMsg" aria-live="polite"></span></div>';
 		}
 		// 4.1.2: one Pro line once the filter is live (Free only).
 		if ( state.published && D.pro && ! D.isPro ) {
 			html += '<div class="wbw-card" style="box-shadow:inset 0 0 0 2px #F5B82E"><p class="wbw-label">' + esc( D.pro.title ) + ' <span style="display:inline-block;padding:1px 7px;border-radius:999px;background:#F5B82E;color:#171509;font-size:11px;font-weight:700">' + esc( D.pro.pill ) + '</span></p><p class="wbw-small">' + esc( D.pro.text ) + '</p><div class="wbw-actions"><a class="wbw-btn wbw-btn--primary" href="' + esc( D.pro.url ) + '" target="_blank" rel="noopener">' + esc( D.pro.get ) + '</a></div></div>';
 		}
-		html += '<div class="wbw-card wbw-card--ink wbw-first-week">' + icon( 'calendar', 24 ) + '<div><p class="wbw-label">Your first week card is scheduled</p><p>On ' + esc( D.firstWeekDate ) + ' we show what shoppers used and suggest the first small change, like "nobody used On sale, remove it?"</p></div></div>';
+		html += '<div class="wbw-card wbw-card--ink wbw-first-week">' + icon( 'calendar', 24 ) + '<div><p class="wbw-label">' + esc( tr( 'Your first week card is scheduled' ) ) + '</p><p>' + esc( sprintf( tr( 'On %s we show what shoppers used and suggest the first small change, like "nobody used On sale, remove it?"' ), D.firstWeekDate ) ) + '</p></div></div>';
 		// Right column content of the canvas sits in the preview pane on this step.
 		paintPublishAside( id );
 		return html;
@@ -833,23 +838,23 @@
 			aside.className = 'wbw-setup__aside';
 		}
 		var byHand = state.place === 'shortcode';
-		aside.innerHTML = '<div class="wbw-card">' + kicker( byHand ? 'Put it on a page' : 'Put it somewhere else too' ) + '<p class="wbw-small">' + ( byHand ? 'The filter shows only where you put it. Use one of these.' + ( id ? '' : ' The shortcode is ready once you publish.' ) : 'The filter is placed ' + esc( placePhrase() ) + '. For any other page, use one of these.' ) + '</p>'
-			+ '<div class="wbw-code"><span>' + esc( shortcode ) + '</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="' + esc( shortcode ) + '"' + ( id ? '' : ' disabled' ) + '>Copy</button></div>'
-			+ '<div class="wbw-code"><span>Block: Product Filter</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="Product Filter">Copy</button></div>'
-			+ '<div class="wbw-code"><span>Elementor: Product Filter widget</span><span class="wbw-meta" style="font-weight:700">Drag it in</span></div></div>'
-			+ '<div class="wbw-card">' + kicker( 'Speed and SEO, set for you' ) + '<div class="wbw-seo-grid">'
-			+ ( D.classicMode ? '' : seoCell( true, 'Index ' + ( D.health && D.health.percent >= 95 ? 'fresh' + ( D.health.last_run ? ', ' + agoText( D.health.last_run ) : '' ) : 'rebuilding' ) ) )
-			+ seoCell( state.speed.wbw_cache_counts, 'Counts from cache' ) + seoCell( state.speed.wbw_clean_links, 'Clean links' ) + seoCell( state.speed.canonical_links, 'Canonical and noindex' ) + seoCell( state.speed.wbw_bot_limit, 'Bot speed limit' ) + seoCell( state.speed.wbw_allow_ai_shoppers, 'Allow AI shoppers' )
-			+ '</div><a class="wbw-link wbw-link--ink" href="' + esc( D.speedUrl ) + '">Change these in Speed and SEO</a></div>';
+		aside.innerHTML = '<div class="wbw-card">' + kicker( byHand ? tr( 'Put it on a page' ) : tr( 'Put it somewhere else too' ) ) + '<p class="wbw-small">' + esc( byHand ? tr( 'The filter shows only where you put it. Use one of these.' ) + ( id ? '' : ' ' + tr( 'The shortcode is ready once you publish.' ) ) : sprintf( tr( 'The filter is placed %s. For any other page, use one of these.' ), placePhrase() ) ) + '</p>'
+			+ '<div class="wbw-code"><span>' + esc( shortcode ) + '</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="' + esc( shortcode ) + '"' + ( id ? '' : ' disabled' ) + '>' + esc( tr( 'Copy' ) ) + '</button></div>'
+			+ '<div class="wbw-code"><span>' + esc( tr( 'Block: Product Filter' ) ) + '</span><button type="button" class="wbw-btn wbw-btn--xs" data-copy="Product Filter">' + esc( tr( 'Copy' ) ) + '</button></div>'
+			+ '<div class="wbw-code"><span>' + esc( tr( 'Elementor: Product Filter widget' ) ) + '</span><span class="wbw-meta" style="font-weight:700">' + esc( tr( 'Drag it in' ) ) + '</span></div></div>'
+			+ '<div class="wbw-card">' + kicker( tr( 'Speed and SEO, set for you' ) ) + '<div class="wbw-seo-grid">'
+			+ ( D.classicMode ? '' : seoCell( true, D.health && D.health.percent >= 95 ? ( D.health.last_run ? sprintf( tr( 'Index fresh, %s' ), agoText( D.health.last_run ) ) : tr( 'Index fresh' ) ) : tr( 'Index rebuilding' ) ) )
+			+ seoCell( state.speed.wbw_cache_counts, tr( 'Counts from cache' ) ) + seoCell( state.speed.wbw_clean_links, tr( 'Clean links' ) ) + seoCell( state.speed.canonical_links, tr( 'Canonical and noindex' ) ) + seoCell( state.speed.wbw_bot_limit, tr( 'Bot speed limit' ) ) + seoCell( state.speed.wbw_allow_ai_shoppers, tr( 'Allow AI shoppers' ) )
+			+ '</div><a class="wbw-link wbw-link--ink" href="' + esc( D.speedUrl ) + '">' + esc( tr( 'Change these in Speed and SEO' ) ) + '</a></div>';
 		aside.hidden = state.step !== 'publish';
 		bindCopy( aside );
 	}
 	function seoCell( on, text ) {
-		return '<div>' + tag( on ? 'On' : 'Off', on ? 'pass' : '' ) + esc( text ) + '</div>';
+		return '<div>' + tag( on ? tr( 'On' ) : tr( 'Off' ), on ? 'pass' : '' ) + esc( text ) + '</div>';
 	}
 	function agoText( ts ) {
 		var m = Math.max( 1, Math.round( ( Date.now() / 1000 - ts ) / 60 ) );
-		return m < 60 ? m + ' min ago' : Math.round( m / 60 ) + ' h ago';
+		return m < 60 ? sprintf( tr( '%s min ago' ), m ) : sprintf( tr( '%s h ago' ), Math.round( m / 60 ) );
 	}
 	function bindCopy( el ) {
 		Array.prototype.forEach.call( el.querySelectorAll( '[data-copy]' ), function ( b ) {
@@ -858,9 +863,9 @@
 				if ( navigator.clipboard ) {
 					navigator.clipboard.writeText( t );
 				}
-				b.textContent = 'Copied';
+				b.textContent = tr( 'Copied' );
 				setTimeout( function () {
-					b.textContent = 'Copy';
+					b.textContent = tr( 'Copy' );
 				}, 1500 );
 			} );
 		} );
@@ -874,7 +879,7 @@
 			btn.disabled = true;
 		}
 		if ( msg ) {
-			msg.textContent = 'Publishing…';
+			msg.textContent = tr( 'Publishing…' );
 		}
 		state.title = String( state.title || '' ).trim() || defaultTitle();
 		post( 'woobewoo_pf_setup_publish', { choices: JSON.stringify( choices() ) } ).then( function ( res ) {
