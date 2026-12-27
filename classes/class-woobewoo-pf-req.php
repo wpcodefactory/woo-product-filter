@@ -58,8 +58,8 @@ class WooBeWoo_PF_Req {
 	 */
 	public static function cleanRequest() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- nothing is read, array values are removed
-		foreach ( array_keys( $_GET ) as $k ) {
-			if ( is_array( $_GET[ $k ] ) && 1 === preg_match( '/^(?:wpf_|wbw_)/', (string) $k ) ) {
+		foreach ( $_GET as $k => $v ) {
+			if ( is_array( $v ) && 1 === preg_match( '/^(?:wpf_|wbw_)/', (string) $k ) ) {
 				unset( $_GET[ $k ] );
 				if ( isset( $_REQUEST[ $k ] ) && is_array( $_REQUEST[ $k ] ) && ! isset( $_POST[ $k ] ) ) {
 					unset( $_REQUEST[ $k ] );
