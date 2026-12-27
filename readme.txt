@@ -5,7 +5,7 @@ Tags: product filter, woocommerce product filter, ajax filter, woocommerce filte
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.1.4
+Stable tag: 4.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -300,6 +300,24 @@ This plugin may communicate with the following third-party services:
 18. Pro: A/B testing. Two filters, half the shoppers each, carts and orders compared.
 
 == Changelog ==
+
+= 4.2.0 - 27/12/2026 =
+* New - 4.0 engine: On sale and Featured blocks have "Hide when no product matches".
+* New - 4.0 builder: a Perfect Brands block when the Perfect Brands plugin is active.
+* New - A notice on the admin screens when Product Filter Pro is older than 4.1.4, where chips, swatches, the phone drawer and other Pro features show as plain lists until Pro is updated.
+* Fix - Filters keep working when a script optimizer delays inline JavaScript (for example WP Rocket "Delay JavaScript execution"), on both engines.
+* Fix - 4.0 engine: two to four choices no longer turn into tabs inside a Dropdown block.
+* Fix - 4.0 engine: a filter switched from 3.x with a hidden block and preselected values limits the products to those values again.
+* Fix - 4.0 engine: Clear on a shop or category page that shows sub-category tiles brings the tiles back.
+* Fix - 4.0 engine: the filter bar's Clear uses the filter's own "Clear button text", and "Show 1 product" is singular and follows the store's number format.
+* Fix - 4.0 engine: "Add to cart" links on product cards drawn after a pick point to the page's own address.
+* Fix - 4.0 filters: custom CSS keeps scroll-behavior rules.
+* Fix - Builder preview: a classic draft with a slider or a multiselect shows in its own preview, also when its "Show on" rule hides it on the shop.
+* Fix - Security - Hardening.
+* Tweak - Setup wizard: every text is translatable.
+* Tweak - Switch from another filter plugin: the undo record is saved before the first change, so a switch that was cut short can still be undone.
+* Tweak - Share links: at most 20,000 are kept; the oldest, least opened ones make room (filter woobewoo_pf_links_max).
+* Tweak - Fresh translation template.
 
 = 4.1.4 - 24/12/2026 =
 * New - 4.0 engine: "Products in stock come first" (PRO Sort by block) now works with the 4.0 engine, under every sort.

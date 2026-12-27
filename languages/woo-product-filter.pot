@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Product Filter for WooCommerce by WBW 4.1.4\n"
+"Project-Id-Version: Product Filter for WooCommerce by WBW 4.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-product-filter\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T11:45:57+00:00\n"
+"POT-Creation-Date: 2026-12-27T13:39:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-product-filter\n"
@@ -39,8 +39,8 @@ msgstr ""
 msgid "https://woobewoo.com/"
 msgstr ""
 
-#: classes/class-woobewoo-pf-controller.php:296
-#: classes/class-woobewoo-pf-controller.php:311
+#: classes/class-woobewoo-pf-controller.php:298
+#: classes/class-woobewoo-pf-controller.php:313
 #: modules/importers/views/tpl/importersTab.php:100
 #: modules/meta/class-woobewoo-pf-meta-controller.php:68
 #: modules/meta/class-woobewoo-pf-meta-controller.php:86
@@ -100,29 +100,29 @@ msgstr ""
 msgid "The module %1$s at %2$s is outside the plugins directory and cannot be loaded from there. Install the plugin that ships it in wp-content/plugins."
 msgstr ""
 
-#: classes/class-woobewoo-pf-mod-installer.php:208
+#: classes/class-woobewoo-pf-mod-installer.php:215
 msgid "No modules were found in XML file"
 msgstr ""
 
-#: classes/class-woobewoo-pf-mod-installer.php:215
+#: classes/class-woobewoo-pf-mod-installer.php:222
 msgid "Invalid XML file"
 msgstr ""
 
-#: classes/class-woobewoo-pf-mod-installer.php:218
+#: classes/class-woobewoo-pf-mod-installer.php:225
 msgid "No XML file were found"
 msgstr ""
 
 #. translators: %s: module name
-#: classes/class-woobewoo-pf-mod-installer.php:256
+#: classes/class-woobewoo-pf-mod-installer.php:263
 #, php-format
 msgid "Install %s failed"
 msgstr ""
 
-#: classes/class-woobewoo-pf-mod-installer.php:297
+#: classes/class-woobewoo-pf-mod-installer.php:304
 msgid "Error Deactivation module"
 msgstr ""
 
-#: classes/class-woobewoo-pf-mod-installer.php:325
+#: classes/class-woobewoo-pf-mod-installer.php:332
 msgid "Error Activating module"
 msgstr ""
 
@@ -144,21 +144,21 @@ msgstr ""
 msgid "PRO Option"
 msgstr ""
 
-#: classes/class-woobewoo-pf-req.php:36
-#: modules/importers/class-woobewoo-pf-importers-controller.php:255
+#: classes/class-woobewoo-pf-req.php:111
+#: modules/importers/class-woobewoo-pf-importers-controller.php:258
 #: modules/meta/class-woobewoo-pf-meta-controller.php:26
 msgid "Security check failed."
 msgstr ""
 
-#: classes/class-woobewoo-pf-req.php:45
+#: classes/class-woobewoo-pf-req.php:120
 #: modules/meta/class-woobewoo-pf-meta-controller.php:31
 msgid "Sorry, you are not allowed to perform this action."
 msgstr ""
 
-#: classes/class-woobewoo-pf-req.php:96
-#: classes/class-woobewoo-pf-req.php:187
-#: classes/class-woobewoo-pf-req.php:262
-#: classes/class-woobewoo-pf-req.php:326
+#: classes/class-woobewoo-pf-req.php:171
+#: classes/class-woobewoo-pf-req.php:268
+#: classes/class-woobewoo-pf-req.php:343
+#: classes/class-woobewoo-pf-req.php:407
 msgid "Security check"
 msgstr ""
 
@@ -219,13 +219,19 @@ msgid "The plugin %s started indexing the product database metadata. If you have
 msgstr ""
 
 #. translators: 1: installed PRO version, 2: link start, 3: link end
-#: functions.php:426
+#: functions.php:427
+#, php-format
+msgid "Update Product Filter Pro to 4.1.4 or newer. Chips, swatches, the phone drawer and other Pro features are drawn by Pro since 4.1.4. With Pro %1$s your shop shows plain lists instead, or leaves them out, until you update. %2$sGo to Plugins%3$s"
+msgstr ""
+
+#. translators: 1: installed PRO version, 2: link start, 3: link end
+#: functions.php:441
 #, php-format
 msgid "Update Product Filter Pro to 4.0 to get the new screens. Your filters and Pro %1$s features keep working until then. %2$sGo to Plugins%3$s"
 msgstr ""
 
 #. translators: 1: PRO version, 2: Free version, 3: required PRO version
-#: functions.php:437
+#: functions.php:452
 #, php-format
 msgid "Product Filter by WBW: PRO version %1$s is not compatible with the Free (Base) version %2$s, so PRO features are disabled. Please update the PRO plugin to version %3$s or later."
 msgstr ""
@@ -364,12 +370,14 @@ msgid "This shop has an MCP endpoint. Add it to your AI client to list facets an
 msgstr ""
 
 #: modules/abilities/class-woobewoo-pf-mcp.php:444
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:372
 #: modules/speed/views/class-woobewoo-pf-speed-view.php:49
 msgid "Copied"
 msgstr ""
 
 #: modules/abilities/class-woobewoo-pf-mcp.php:444
 #: modules/links/class-woobewoo-pf-links.php:1114
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:295
 #: modules/speed/views/class-woobewoo-pf-speed-view.php:50
 #: modules/speed/views/tpl/speedTab.php:123
 msgid "Copy"
@@ -557,7 +565,7 @@ msgstr ""
 
 #: modules/adminmenu/class-woobewoo-pf-adminmenu.php:35
 #: modules/importers/views/class-woobewoo-pf-importers-view.php:129
-#: modules/setup/views/class-woobewoo-pf-setup-view.php:126
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:418
 #: modules/upgrade/class-woobewoo-pf-upgrade-screen.php:275
 #: modules/upgrade/class-woobewoo-pf-upgrade-screen.php:294
 #: modules/upgrade/class-woobewoo-pf-upgrade-screen.php:314
@@ -662,8 +670,8 @@ msgstr ""
 #: modules/builders/integrations/class-woobewoo-pf-builder-avada.php:63
 #: modules/builders/integrations/class-woobewoo-pf-builder-beaver.php:61
 #: modules/builders/integrations/divi/class-woobewoo-pf-divi-module.php:60
-#: modules/woofilters/admin-schema.php:120
-#: modules/woofilters/admin-schema.php:289
+#: modules/woofilters/admin-schema.php:131
+#: modules/woofilters/admin-schema.php:304
 #: modules/woofilters/views/tpl/woofiltersEditTabCommonTitle.php:31
 #: modules/woofilters/views/tpl/woofiltersEditTabCommonTitle.php:48
 msgid "No"
@@ -703,6 +711,7 @@ msgstr ""
 msgid "Brand"
 msgstr ""
 
+#. translators: Sample label in the small picture of a filter style.
 #: modules/cli/class-woobewoo-pf-cli.php:138
 #: modules/cli/class-woobewoo-pf-cli.php:139
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:545
@@ -713,8 +722,9 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:331
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:345
 #: modules/setup/pros-cons.php:19
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:206
 #: modules/woofilters/admin-schema.php:92
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:848
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:955
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:29
 msgid "Price"
 msgstr ""
@@ -723,7 +733,7 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:503
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:553
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:356
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:850
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:957
 msgid "Stock"
 msgstr ""
 
@@ -736,8 +746,8 @@ msgstr ""
 #: modules/schema/class-woobewoo-pf-schema.php:378
 #: modules/setup/pros-cons.php:67
 #: modules/woofilters/admin-schema.php:93
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:852
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1754
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:959
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1922
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:89
 msgid "On sale"
 msgstr ""
@@ -749,10 +759,10 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:362
 #: modules/schema/class-woobewoo-pf-schema.php:380
 #: modules/woofilters/admin-schema.php:94
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:854
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1757
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:961
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1925
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:82
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2655
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2658
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersFeatured.php:46
 msgid "Featured"
 msgstr ""
@@ -766,11 +776,11 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:350
 #: modules/setup/pros-cons.php:43
 #: modules/woofilters/admin-schema.php:90
-#: modules/woofilters/admin-schema.php:357
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:856
+#: modules/woofilters/admin-schema.php:372
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:963
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:103
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:293
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3040
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3043
 msgid "Rating"
 msgstr ""
 
@@ -779,7 +789,7 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:522
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:368
 #: modules/woofilters/admin-schema.php:91
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:858
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:965
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:45
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAttribute.php:398
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:105
@@ -794,8 +804,8 @@ msgstr ""
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:489
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:480
 #: modules/importers/models/class-woobewoo-pf-importer-husky-model.php:748
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:860
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:863
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:967
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:970
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAttribute.php:251
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAuthor.php:89
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersTags.php:143
@@ -805,7 +815,7 @@ msgstr ""
 #: modules/cli/class-woobewoo-pf-cli.php:146
 #: modules/importers/class-woobewoo-pf-importers-controller.php:81
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:575
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:865
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:972
 msgid "Seller"
 msgstr ""
 
@@ -819,7 +829,7 @@ msgstr ""
 
 #: modules/conditions/class-woobewoo-pf-conditions.php:121
 #: modules/conditions/class-woobewoo-pf-conditions.php:243
-#: modules/woofilters/admin-schema.php:156
+#: modules/woofilters/admin-schema.php:169
 msgid "Always"
 msgstr ""
 
@@ -875,6 +885,11 @@ msgstr ""
 #: modules/conditions/class-woobewoo-pf-conditions.php:199
 #, php-format
 msgid "Brand: %s"
+msgstr ""
+
+#: modules/help/class-woobewoo-pf-help-controller.php:27
+#: modules/usage/class-woobewoo-pf-usage.php:82
+msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
 #: modules/help/class-woobewoo-pf-help.php:25
@@ -973,6 +988,7 @@ msgid "Paste the selector of your product list in the builder."
 msgstr ""
 
 #: modules/help/class-woobewoo-pf-help.php:208
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:155
 msgid "Core Product Filters block is also placed"
 msgstr ""
 
@@ -1017,7 +1033,7 @@ msgstr ""
 
 #: modules/help/views/tpl/helpTab.php:16
 #: modules/speed/views/tpl/speedTab.php:48
-#: modules/woofilters/admin-schema.php:125
+#: modules/woofilters/admin-schema.php:136
 msgid "Update results without reloading"
 msgstr ""
 
@@ -1137,7 +1153,7 @@ msgstr ""
 
 #: modules/importers/class-woobewoo-pf-importers-controller.php:75
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:96
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2946
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2949
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersInStock.php:60
 msgid "Stock status"
 msgstr ""
@@ -1161,37 +1177,41 @@ msgstr ""
 msgid "Undone, except these pages, edited since the switch: %s. Put their filter back there by hand."
 msgstr ""
 
-#: modules/importers/class-woobewoo-pf-importers-controller.php:235
+#: modules/importers/class-woobewoo-pf-importers-controller.php:171
+msgid "The other filter plugin was left switched off: your account is not allowed to activate plugins."
+msgstr ""
+
+#: modules/importers/class-woobewoo-pf-importers-controller.php:238
 msgid "This plugin has no shortcode for this set, so there is nothing to show on the left."
 msgstr ""
 
-#: modules/importers/class-woobewoo-pf-importers-controller.php:236
+#: modules/importers/class-woobewoo-pf-importers-controller.php:239
 msgid "This plugin is not active, so its filter cannot be drawn. Activate it to compare, or import straight away."
 msgstr ""
 
-#: modules/importers/class-woobewoo-pf-importers-controller.php:276
+#: modules/importers/class-woobewoo-pf-importers-controller.php:279
 msgid "Nothing to show: the plugin is not active."
 msgstr ""
 
 #. translators: %d: count
-#: modules/importers/class-woobewoo-pf-importers-controller.php:322
+#: modules/importers/class-woobewoo-pf-importers-controller.php:325
 #, php-format
 msgid "%d filter imported as a draft. It is not shown in the shop until you publish it."
 msgid_plural "%d filters imported as drafts. They are not shown in the shop until you publish them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/importers/class-woobewoo-pf-importers.php:68
-#: modules/importers/class-woobewoo-pf-importers.php:80
+#: modules/importers/class-woobewoo-pf-importers.php:82
+#: modules/importers/class-woobewoo-pf-importers.php:94
 #: modules/importers/views/tpl/importersTab.php:32
 msgid "Switch from another filter"
 msgstr ""
 
-#: modules/importers/class-woobewoo-pf-importers.php:129
+#: modules/importers/class-woobewoo-pf-importers.php:143
 msgid "Another filter plugin left filters to import"
 msgstr ""
 
-#: modules/importers/class-woobewoo-pf-importers.php:130
+#: modules/importers/class-woobewoo-pf-importers.php:144
 msgid "Open \"Switch from another filter\" to bring them over."
 msgstr ""
 
@@ -1612,7 +1632,7 @@ msgid "Reset button"
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-annasta-model.php:661
-#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:352
+#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:362
 msgid "Phone behaviour"
 msgstr ""
 
@@ -1676,19 +1696,19 @@ msgstr ""
 msgid "annasta \"Filters\" popup button on phones (becomes our phone drawer)"
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:254
+#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:264
 msgid "Custom taxonomies need Pro."
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:254
+#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:264
 msgid "This taxonomy does not exist on this site."
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:346
+#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:356
 msgid "Update without reloading (AJAX)"
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:348
+#: modules/importers/models/class-woobewoo-pf-importer-base-model.php:358
 msgid "Show product counts"
 msgstr ""
 
@@ -1752,8 +1772,8 @@ msgid "our Apply button (auto_update_filter 0, show_filtering_button 1, apply_bu
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-berocket-model.php:419
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2143
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:169
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2315
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:241
 msgid "Clear all"
 msgstr ""
 
@@ -2007,7 +2027,7 @@ msgid "Every category page"
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:204
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "Tag pages"
 msgstr ""
 
@@ -2023,7 +2043,7 @@ msgid "Every page"
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-filtereverything-model.php:212
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2047
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2215
 msgid "Product pages"
 msgstr ""
 
@@ -2339,8 +2359,8 @@ msgstr ""
 #: modules/schema/class-woobewoo-pf-schema.php:376
 #: modules/setup/pros-cons.php:73
 #: modules/woofilters/admin-schema.php:89
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1750
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:838
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1918
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:900
 msgid "In stock"
 msgstr ""
 
@@ -2413,19 +2433,19 @@ msgstr ""
 msgid "Create the filter first."
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:463
+#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:467
 msgid "You cannot edit this page."
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:470
+#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:474
 msgid "Elementor data could not be read."
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:690
+#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:711
 msgid "This switch was already undone."
 msgstr ""
 
-#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:751
+#: modules/importers/models/class-woobewoo-pf-importer-switch-model.php:776
 msgid "Switch not found."
 msgstr ""
 
@@ -2787,6 +2807,7 @@ msgid "%s: sort by"
 msgstr ""
 
 #: modules/importers/models/class-woobewoo-pf-importer-yith-model.php:382
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:247
 #: modules/woofilters/class-woobewoo-pf-engine-migration.php:116
 msgid "Product list selector"
 msgstr ""
@@ -3069,7 +3090,7 @@ msgstr ""
 #: modules/setup/class-woobewoo-pf-setup-controller.php:85
 #: modules/setup/views/class-woobewoo-pf-setup-view.php:80
 #: modules/speed/views/class-woobewoo-pf-speed-view.php:37
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2155
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2327
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:138
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:210
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:353
@@ -3110,8 +3131,8 @@ msgid "Becomes"
 msgstr ""
 
 #: modules/importers/views/class-woobewoo-pf-importers-view.php:49
-#: modules/woofilters/admin-schema.php:168
-#: modules/woofilters/admin-schema.php:370
+#: modules/woofilters/admin-schema.php:181
+#: modules/woofilters/admin-schema.php:385
 msgid "Title shoppers see"
 msgstr ""
 
@@ -3220,7 +3241,7 @@ msgstr ""
 
 #. translators: %s: filter name
 #: modules/importers/views/class-woobewoo-pf-importers-view.php:73
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:3198
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3272
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:220
 msgid "Edit"
 msgstr ""
@@ -3294,7 +3315,8 @@ msgstr ""
 
 #: modules/importers/views/class-woobewoo-pf-importers-view.php:130
 #: modules/options/views/tpl/optionsRail.php:42
-#: modules/setup/views/class-woobewoo-pf-setup-view.php:127
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:215
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:419
 #: modules/upgrade/class-woobewoo-pf-upgrade-screen.php:269
 #: modules/upgrade/class-woobewoo-pf-upgrade-screen.php:271
 #: modules/upgrade/class-woobewoo-pf-upgrade-screen.php:309
@@ -3528,27 +3550,31 @@ msgstr ""
 msgid "Pick at least one filter before sharing."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1279
+#: modules/links/class-woobewoo-pf-links.php:1281
+msgid "Short links are switched off."
+msgstr ""
+
+#: modules/links/class-woobewoo-pf-links.php:1289
 msgid "Could not create the link."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1287
-#: modules/links/class-woobewoo-pf-links.php:1295
+#: modules/links/class-woobewoo-pf-links.php:1297
+#: modules/links/class-woobewoo-pf-links.php:1305
 msgid "No such link."
 msgstr ""
 
-#: modules/links/class-woobewoo-pf-links.php:1341
+#: modules/links/class-woobewoo-pf-links.php:1351
 msgid "Pretty filter links are registered"
 msgstr ""
 
 #. translators: %d: count
-#: modules/links/class-woobewoo-pf-links.php:1342
+#: modules/links/class-woobewoo-pf-links.php:1352
 #, php-format
 msgid "%d rewrite rules (shop, categories, tags, brands)."
 msgstr ""
 
 #. translators: %d: count
-#: modules/links/class-woobewoo-pf-links.php:1342
+#: modules/links/class-woobewoo-pf-links.php:1352
 msgid "Save Settings > Permalinks once to refresh the rules."
 msgstr ""
 
@@ -3600,8 +3626,8 @@ msgid "The \"no date\" choice says"
 msgstr ""
 
 #: modules/measures/blocks/class-woobewoo-pf-measures-date.php:110
-#: modules/woofilters/admin-schema.php:170
-#: modules/woofilters/admin-schema.php:372
+#: modules/woofilters/admin-schema.php:183
+#: modules/woofilters/admin-schema.php:387
 msgid "Show how many products each choice has"
 msgstr ""
 
@@ -3628,7 +3654,7 @@ msgstr ""
 #: modules/measures/blocks/class-woobewoo-pf-measures-dimensions.php:59
 #: modules/measures/blocks/class-woobewoo-pf-measures-stockqty.php:50
 #: modules/measures/class-woobewoo-pf-measures-range.php:338
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2173
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2345
 msgid "Any"
 msgstr ""
 
@@ -3741,11 +3767,11 @@ msgstr ""
 #: modules/measures/class-woobewoo-pf-measures-range.php:174
 #: modules/measures/class-woobewoo-pf-measures-range.php:298
 #: modules/schema/class-woobewoo-pf-schema.php:367
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1706
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1799
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2161
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:674
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1046
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1874
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1967
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2333
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:732
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1108
 #: modules/woofilters/views/tpl/woofiltersEditAdmin.php:67
 #, php-format
 msgid "%1$s to %2$s"
@@ -3755,8 +3781,8 @@ msgstr ""
 #. translators: %s: price; and 1: lower price, 2: higher price
 #. translators: %s: price
 #: modules/measures/class-woobewoo-pf-measures-range.php:178
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1706
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2170
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1874
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2342
 #, php-format
 msgid "Under %s"
 msgstr ""
@@ -3764,37 +3790,37 @@ msgstr ""
 #. translators: %s: value with its unit ("5 kg")
 #. translators: %s: price
 #: modules/measures/class-woobewoo-pf-measures-range.php:181
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1714
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2172
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1882
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2344
 #, php-format
 msgid "Over %s"
 msgstr ""
 
 #. translators: %s: filter block title, lower case
 #: modules/measures/class-woobewoo-pf-measures-range.php:291
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:667
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1039
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:725
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1101
 #, php-format
 msgid "Minimum %s"
 msgstr ""
 
 #. translators: %s: filter block title, lower case
 #: modules/measures/class-woobewoo-pf-measures-range.php:293
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:669
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1041
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:727
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1103
 #, php-format
 msgid "Maximum %s"
 msgstr ""
 
 #: modules/measures/class-woobewoo-pf-measures-range.php:296
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:672
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1044
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:730
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1106
 msgid "Min"
 msgstr ""
 
 #: modules/measures/class-woobewoo-pf-measures-range.php:299
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:675
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1047
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:733
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1109
 msgid "Max"
 msgstr ""
 
@@ -3964,12 +3990,14 @@ msgstr ""
 msgid "Upgrade"
 msgstr ""
 
+#. translators: Default text of the filter button on phones.
 #: modules/options/class-woobewoo-pf-options.php:181
 #: modules/overview/views/tpl/overviewTabContent.php:42
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1376
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:93
 #: modules/setup/views/tpl/setupWizard.php:20
-#: modules/woofilters/admin-schema.php:146
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2142
+#: modules/woofilters/admin-schema.php:159
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2314
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:78
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:40
 msgid "Filters"
@@ -4097,7 +4125,8 @@ msgstr ""
 msgid "Describe ideas and problems, please"
 msgstr ""
 
-#: modules/overview/models/class-woobewoo-pf-overview-model.php:212
+#: modules/overview/models/class-woobewoo-pf-overview-model.php:216
+#: modules/overview/models/class-woobewoo-pf-overview-model.php:219
 msgid "There was a problem with sending request to our authentication server. Please try later."
 msgstr ""
 
@@ -4354,16 +4383,16 @@ msgstr ""
 
 #. translators: %s: price
 #: modules/schema/class-woobewoo-pf-schema.php:370
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1806
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2159
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1974
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2331
 #, php-format
 msgid "from %s"
 msgstr ""
 
 #. translators: %s: price
 #: modules/schema/class-woobewoo-pf-schema.php:373
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1803
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2157
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1971
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2329
 #, php-format
 msgid "up to %s"
 msgstr ""
@@ -4371,10 +4400,10 @@ msgstr ""
 #. translators: %d: stars
 #. translators: %d: number of stars
 #: modules/schema/class-woobewoo-pf-schema.php:383
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1761
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2189
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:894
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:924
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1929
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2361
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:956
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:986
 #, php-format
 msgid "%d stars and up"
 msgstr ""
@@ -4439,7 +4468,9 @@ msgstr ""
 msgid "digital goods"
 msgstr ""
 
+#. translators: Kind of store, used in "a general store".
 #: modules/setup/benchmarks.php:79
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:97
 msgid "general"
 msgstr ""
 
@@ -4489,15 +4520,15 @@ msgstr ""
 msgid "Setup"
 msgstr ""
 
-#: modules/setup/class-woobewoo-pf-setup.php:175
+#: modules/setup/class-woobewoo-pf-setup.php:184
 msgid "Draft preview. Only you can see it. It updates as you change the setup."
 msgstr ""
 
-#: modules/setup/class-woobewoo-pf-setup.php:176
+#: modules/setup/class-woobewoo-pf-setup.php:185
 msgid "Refresh"
 msgstr ""
 
-#: modules/setup/class-woobewoo-pf-setup.php:177
+#: modules/setup/class-woobewoo-pf-setup.php:186
 msgid "Updating…"
 msgstr ""
 
@@ -4516,7 +4547,7 @@ msgid "Needs Pro."
 msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1163
-#: modules/woofilters/admin-schema.php:138
+#: modules/woofilters/admin-schema.php:151
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:21
 msgid "Clean"
 msgstr ""
@@ -4527,7 +4558,7 @@ msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1171
 #: modules/woofilters/admin-schema.php:41
-#: modules/woofilters/admin-schema.php:138
+#: modules/woofilters/admin-schema.php:151
 #: modules/woofilters/models/class-woobewoo-pf-versions-model.php:144
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:638
 #: modules/woofilters/views/tpl/woofiltersEditTabBlockCards.php:25
@@ -4541,7 +4572,7 @@ msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1179
 #: modules/woofilters/admin-schema.php:43
-#: modules/woofilters/admin-schema.php:138
+#: modules/woofilters/admin-schema.php:151
 #: modules/woofilters/models/class-woobewoo-pf-versions-model.php:144
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:640
 #: modules/woofilters/views/tpl/woofiltersEditTabBlockCards.php:26
@@ -4554,7 +4585,7 @@ msgid "Colour dots for colour, squares for sizes, chips for the rest."
 msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1187
-#: modules/woofilters/admin-schema.php:138
+#: modules/woofilters/admin-schema.php:151
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:24
 msgid "Compact"
 msgstr ""
@@ -4564,8 +4595,8 @@ msgid "Dropdowns in a tight row. Saves space above the products."
 msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1373
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:192
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:935
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:197
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:997
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:914
 #: modules/woofilters/views/tpl/woofiltersEditTabOptions.php:644
 #: modules/woofilters/views/tpl/woofiltersEditTabOptions.php:790
@@ -4573,6 +4604,7 @@ msgid "Clear"
 msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1391
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:102
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:136
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:253
 msgid "Shop filter"
@@ -4612,6 +4644,7 @@ msgid "Your filter has been live for a week. Here is what we noticed."
 msgstr ""
 
 #: modules/setup/models/class-woobewoo-pf-setup-model.php:1671
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:347
 msgid "Open the builder"
 msgstr ""
 
@@ -4623,7 +4656,9 @@ msgstr ""
 msgid "Needs sane steps; a 0 to 10,000 slider with 1 unit steps is useless. We set the steps from your real prices."
 msgstr ""
 
+#. translators: Sample label in the small picture of a filter style.
 #: modules/setup/pros-cons.php:25
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:198
 msgid "Size"
 msgstr ""
 
@@ -4639,7 +4674,9 @@ msgstr ""
 msgid "Low with the variation index"
 msgstr ""
 
+#. translators: Sample label in the small picture of a filter style.
 #: modules/setup/pros-cons.php:31
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:204
 #: modules/swatches/class-woobewoo-pf-swatches.php:527
 #: modules/swatches/class-woobewoo-pf-swatches.php:548
 msgid "Colour"
@@ -4889,11 +4926,967 @@ msgstr ""
 msgid "Your shop page does not show filters by itself, so the preview placed this one above the products. To show it on the live shop, add its shortcode to that page."
 msgstr ""
 
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:85
+msgid "Use this filter"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:86
+msgid "Next: how should they look"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:87
+msgid "Next: on a phone"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:88
+msgid "Next: where it goes"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:89
+msgid "Next: speed and SEO"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:90
+msgid "Next: publish"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:91
+msgid "Publish to my shop"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:94
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2339
+msgid "Back"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:95
+msgid "Build my own"
+msgstr ""
+
+#. translators: Used in place of the theme name when it is not known.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:99
+msgid "your theme"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:100
+#: modules/setup/views/tpl/setupWizard.php:40
+msgid "Step 1 of 7 · We did the homework"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:101
+msgid "Step 1 of 7"
+msgstr ""
+
+#. translators: %s: a number (2, 3…), the suggested filter name when "Shop filter" is taken.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:104
+#, php-format
+msgid "Shop filter %s"
+msgstr ""
+
+#. translators: %s: theme name.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:106
+#, php-format
+msgid "Theme: %s, checking the product grid…"
+msgstr ""
+
+#. translators: %s: theme name.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:108
+#, php-format
+msgid "Theme: %s, product grid found"
+msgstr ""
+
+#. translators: %s: theme name.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:110
+#, php-format
+msgid "Theme: %s, store in coming soon mode, grid check skipped"
+msgstr ""
+
+#. translators: %s: theme name.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:112
+#, php-format
+msgid "Theme: %s, product grid not found yet"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:113
+msgid "Checking your shop page for the product grid…"
+msgstr ""
+
+#. translators: 1: CSS selector of the product grid, 2: theme name.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:115
+#, php-format
+msgid "Your product grid was found: %1$s on %2$s."
+msgstr ""
+
+#. translators: %s: page builder names, comma separated (e.g. Elementor, Divi).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:117
+#, php-format
+msgid "%s present."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:118
+msgid "No conflicts."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:119
+msgid "Your store is in coming soon mode, so we could not check the product grid. The usual selector is set; run the check again once the store is live."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:120
+msgid "We could not find the product grid. Paste the selector of your product list below and run the check again."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:121
+#: modules/setup/views/tpl/setupWizard.php:49
+msgid "Your real shop page · live"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:122
+#: modules/setup/views/tpl/setupWizard.php:62
+msgid "This is your shop with real products. Nothing is published yet."
+msgstr ""
+
 #: modules/setup/views/class-woobewoo-pf-setup-view.php:123
+msgid "The preview changes as you switch filters on and off."
+msgstr ""
+
+#. translators: %s: style name (e.g. Clean).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:125
+#, php-format
+msgid "Your real shop page · %s style"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:126
+msgid "Pick a card and the preview changes."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:127
+msgid "Your real shop page · phone"
+msgstr ""
+
+#. translators: %s: text on the filter button on phones (e.g. Filters).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:129
+#, php-format
+msgid "When the drawer is closed, a \"%s (2)\" button floats at the bottom."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:130
+msgid "On a phone, the blocks stack under each other."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:131
+msgid "The preview shows the filter in the spot you pick."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:132
+msgid "These switches do not change the look. They change speed and what Google sees."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:133
+msgid "Published. The preview shows how it looks once you place it. Your shop page is unchanged."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:134
+msgid "This is the draft. It shows only where you paste its shortcode or add its block."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:135
+msgid "Published. This is the live filter."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:136
+msgid "This is your shop with the draft. Publish puts it live."
+msgstr ""
+
+#. translators: 1: number of products, 2: kind of store (e.g. fashion).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:138
+#, php-format
+msgid "We looked at your %1$s products. Here is a filter built for a %2$s store."
+msgstr ""
+
+#. translators: %s: kind of store (e.g. fashion).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:140
+#, php-format
+msgid "We counted your sizes, colours, brands and prices, and compared them with what %s stores usually use. You can change anything later."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:141
+msgid "What we found"
+msgstr ""
+
+#. translators: %s: number of variations. Shown under the number of products.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:143
+#, php-format
+msgid "products, %s variations"
+msgstr ""
+
+#. translators: Shown under a number.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:145
+msgid "attributes worth a filter"
+msgstr ""
+
+#. translators: %s: kind of store (e.g. fashion). Shown under a percentage.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:147
+#, php-format
+msgid "sure it is a %s store"
+msgstr ""
+
+#. translators: %s: page builder names, comma separated (e.g. Elementor, Divi).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:149
+#, php-format
+msgid "%s present"
+msgstr ""
+
+#. translators: %s: number of filters (1).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:151
+#, php-format
+msgid "%s filter already placed"
+msgstr ""
+
+#. translators: %s: number of filters.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:153
+#, php-format
+msgid "%s filters already placed"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:154
+msgid "No filter placed yet"
+msgstr ""
+
+#. translators: %s: kind of store (e.g. fashion).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:157
+#, php-format
+msgid "Not a %s store?"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:158
+msgid "Kind of store"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:159
+msgid "Pick another kind"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:160
+msgid "Classic mode is on, so this filter runs the classic 3.x engine, like your other filters. You can turn Classic mode off on the Filters screen."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:161
+msgid "Nothing goes live until step 7."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:162
+msgid "Step 2 of 7 · One question"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:163
+msgid "Which filters do you want?"
+msgstr ""
+
+#. translators: %s: kind of store (e.g. fashion).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:165
+#, php-format
+msgid "We switched on the ones %s stores usually show. Each card says why, what to watch out for, and how many of your products have the value."
+msgstr ""
+
+#. translators: %s: kind of store (e.g. fashion).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:167
+#, php-format
+msgid "The percent on a card is what is typical for %s stores, a starting value. It is not measured on your store."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:168
+msgid "Needs Pro"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:169
+msgid "Every product has a price"
+msgstr ""
+
+#. translators: 1: number of products with a price, 2: number of products.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:171
+#, php-format
+msgid "%1$s of %2$s have a price"
+msgstr ""
+
+#. translators: %s: number of products.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:173
+#, php-format
+msgid "%s products are on sale"
+msgstr ""
+
+#. translators: %s: number of products.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:175
+#, php-format
+msgid "%s products are out of stock"
+msgstr ""
+
+#. translators: 1: number of products with reviews, 2: number of products.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:177
+#, php-format
+msgid "%1$s of %2$s have reviews"
+msgstr ""
+
+#. translators: 1: number of products with a tag, 2: number of products.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:179
+#, php-format
+msgid "%1$s of %2$s have a tag"
+msgstr ""
+
+#. translators: 1: number of products with a category, 2: number of products.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:181
+#, php-format
+msgid "%1$s of %2$s have a category"
+msgstr ""
+
+#. translators: 1: number of products with the value, 2: number of products, 3: attribute name in lower case (e.g. size).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:183
+#, php-format
+msgid "%1$s of %2$s have a %3$s"
+msgstr ""
+
+#. translators: 1: kind of store (e.g. fashion), 2: a percentage (e.g. 80%).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:185
+#, php-format
+msgid "Typical for %1$s stores (%2$s)"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:186
+msgid "Found in your products"
+msgstr ""
+
+#. translators: %s: filter name (e.g. Price).
+#. translators: %s: filter name
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:188
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
+#, php-format
+msgid "Switch off %s"
+msgstr ""
+
+#. translators: %s: filter name (e.g. Price).
+#. translators: %s: filter name
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:190
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
+#, php-format
+msgid "Switch on %s"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:191
+msgid "Why:"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:192
+msgid "Watch out:"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:193
+msgid "Fast, uses the index"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:194
+msgid "Fast"
+msgstr ""
+
+#. translators: 1: number of filters switched on, 2: number of filters.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:196
+#, php-format
+msgid "%1$s of %2$s filters on"
+msgstr ""
+
+#. translators: Sample label in the small picture of a filter style.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:200
+msgid "Red"
+msgstr ""
+
+#. translators: Sample label in the small picture of a filter style.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:202
+msgid "Under $120"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:207
+msgid "Lists with a tick box and a count. Calm, works everywhere."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:208
+msgid "Round buttons you tap. Great on phones."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:209
+msgid "Colours as colours, sizes as squares. Shoppers recognise, not read."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:210
+msgid "Dropdowns in one row. Saves space above the products."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:211
+msgid "Step 3 of 7 · Pick a picture, not a name"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:212
+msgid "How should the filter look?"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:213
+msgid "Colours come from your theme. Pick the shape. You can fine tune every part later in the builder."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:214
+msgid "Style"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:216
+msgid "Picked"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:217
+msgid "Colours from your theme"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:218
+msgid "Detected theme colours"
+msgstr ""
+
+#. translators: %s: theme name.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:220
+#, php-format
+msgid "Read from %s. Change them later in Look."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:221
+msgid "Step 4 of 7 · 7 of 10 shoppers are on a phone"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:222
+msgid "The phone drawer with its \"Filters\" button and the picked values as chips are part of Pro."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:223
+#: modules/woofilters/admin-schema.php:140
+msgid "Remember the last filters"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:224
+msgid "Next visit: \"You filtered by size 42 last time. Use it again?\" Saved on the shopper's phone only."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:225
+msgid "On a phone, the filter opens as a drawer."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:226
+msgid "A button stays at the bottom of the screen. Tap it, pick, see the count, tap \"Show results\". It is on for every new filter."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:227
+#: modules/woofilters/admin-schema.php:158
+#: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:31
+msgid "Open as a drawer on phones"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:228
+#: modules/woofilters/admin-schema.php:158
+msgid "Under 768px wide. Desktop keeps the sidebar."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:229
+#: modules/woofilters/admin-schema.php:159
+msgid "The button says"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:230
+#: modules/woofilters/admin-schema.php:160
+msgid "Show the count on the button"
+msgstr ""
+
+#. translators: %s: text on the filter button on phones (e.g. Filters).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:232
+#, php-format
+msgid "\"%s (3)\" when three things are picked."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:233
+#: modules/woofilters/admin-schema.php:161
+msgid "Show picked things as chips at the top"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:234
+#: modules/woofilters/admin-schema.php:161
+msgid "Each chip has an x to remove it."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:235
+#: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:91
+msgid "In the shop sidebar"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:236
+msgid "Next to the products. The classic spot shoppers expect."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:237
+#: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:90
+msgid "Above the products"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:238
+msgid "One row of dropdown buttons above the grid, with \"All filters\" for everything at once."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:239
+#: modules/woofilters/admin-schema.php:168
+msgid "Drawer only"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:240
+msgid "A \"Filters\" button on every screen size opens the drawer."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:241
+#: modules/woofilters/admin-schema.php:168
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:35
+msgid "Shortcode or block"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:242
+msgid "You place it yourself. We give you the code on the last step."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:243
+msgid "Step 5 of 7 · One question"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:244
+msgid "Where should the filter go?"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:245
+msgid "We looked at your shop page and found the product grid, so the filter can update it. Pick a spot; the preview shows it."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:246
+#: modules/setup/views/tpl/setupWizard.php:23
+msgid "Placement"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:248
+msgid "Run the check again"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:249
+#: modules/speed/views/class-woobewoo-pf-speed-view.php:40
+#: modules/speed/views/tpl/speedTab.php:32
+msgid "Fresh"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:250
+msgid "Will rebuild on publish"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:251
+msgid "Step 6 of 7 · Set for you"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:252
+msgid "Fast and found by Google, from day one."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:253
+msgid "Five things, all on."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:254
+msgid "Six things, all on."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:255
+msgid "Each one says what it does. You can change them later in Speed and SEO."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:256
+msgid "Index fresh"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:257
+msgid "A ready list of every product's sizes, prices and stock, so counts answer in under 50 ms."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:258
+msgid "Counts from cache"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:259
+msgid "Counts are reused until a product changes."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:260
+#: modules/speed/views/tpl/speedTab.php:57
+msgid "Clean links"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:261
+msgid "Helper parameters stay out of the address bar."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:262
+msgid "Canonical and noindex"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:263
+msgid "Filtered pages point Google to the plain page and ask not to be listed."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:264
+msgid "Bot speed limit"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:265
+msgid "A crawler may load 30 filtered pages a minute. More than that waits."
+msgstr ""
+
+#. translators: %d: pages per minute
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:266
+#: modules/speed/views/tpl/speedTab.php:68
+msgid "Allow AI shoppers"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:267
+msgid "ChatGPT, Claude, Perplexity and Google's AI get a clean door, not every link combination."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:268
+msgid "Nothing here changes how your shop looks. It changes how fast it answers and what Google sees."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:269
+msgid "Classic mode is on: the index belongs to the 4.0 engine, so it starts when Classic mode is off."
+msgstr ""
+
+#. translators: Where the filter shows, used in "in the sidebar of %s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:271
+msgid "your shop page"
+msgstr ""
+
+#. translators: Where the filter shows, used in "in the sidebar of %s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:273
+msgid "your category pages"
+msgstr ""
+
+#. translators: Where the filter shows, used in "in the sidebar of %s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:275
+msgid "your tag pages"
+msgstr ""
+
+#. translators: Where the filter shows, used in "in the sidebar of %s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:277
+msgid "your shop and category pages"
+msgstr ""
+
+#. translators: %s: where, e.g. "your shop page". Used in "Your filter is live %s."
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:279
+#, php-format
+msgid "in the sidebar of %s"
+msgstr ""
+
+#. translators: %s: where, e.g. "your shop page". Used in "Your filter is live %s."
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:281
+#, php-format
+msgid "above the products on %s"
+msgstr ""
+
+#. translators: 1: text on the filter button (e.g. Filters), 2: where, e.g. "your shop page". Used in "Your filter is live %s."
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:283
+#, php-format
+msgid "behind a \"%1$s\" button on %2$s"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:284
+msgid "Placed in the shop sidebar"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:285
+msgid "Placed above the products"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:286
+msgid "Placed as a drawer on every screen"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:287
+msgid "Shortcode or block, shows only where you put it"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:288
+msgid "Step 7 of 7 · Saved"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:289
+msgid "Step 7 of 7 · Live"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:290
+msgid "Step 7 of 7 · Ready"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:291
+msgid "Your filter is ready. Paste it where you want it."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:292
+msgid "Everything checks out. Publish when you are ready."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:293
+msgid "It shows only where you paste this shortcode, or where you add the Product Filter block or Elementor widget."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:294
+msgid "Publishing saves the filter. It shows nowhere until you paste its shortcode or add its block. You get the shortcode here right after publishing."
+msgstr ""
+
+#. translators: %s: where the filter shows, e.g. "in the sidebar of your shop page".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:297
+#, php-format
+msgid "Your filter is live %s."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:298
+msgid "Open Filters to edit it. To show it on another page too, use its shortcode or block."
+msgstr ""
+
+#. translators: %s: where the filter shows, e.g. "in the sidebar of your shop page".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:300
+#, php-format
+msgid "Publishing puts the filter %s. You can undo it from Filters, History, at any time."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:301
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:252
+#: modules/woofilters/views/tpl/woofiltersEditAdmin.php:78
+msgid "Filter name"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:302
+msgid "Only you see this name, on the Filters screen. Shoppers never see it."
+msgstr ""
+
+#. translators: %s: filter name.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:304
+#, php-format
+msgid "Name: %s"
+msgstr ""
+
+#. translators: 1: number of products, 2: number of variations.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:306
+#, php-format
+msgid "Catalogue scanned: %1$s products, %2$s variations"
+msgstr ""
+
+#. translators: 1: number of filters, 2: filter names, comma separated.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:308
+#, php-format
+msgid "%1$s filters chosen: %2$s"
+msgstr ""
+
+#. translators: %s: "drawer on", "drawer off" or "blocks stack".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:310
+#, php-format
+msgid "Looks good on a phone: %s"
+msgstr ""
+
+#. translators: Used in "Looks good on a phone: %s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:312
+msgid "drawer on"
+msgstr ""
+
+#. translators: Used in "Looks good on a phone: %s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:314
+msgid "drawer off"
+msgstr ""
+
+#. translators: Used in "Looks good on a phone: %s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:316
+msgid "blocks stack"
+msgstr ""
+
+#. translators: 1: placement (e.g. Placed in the shop sidebar), 2: CSS selector of the product grid.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:318
+#, php-format
+msgid "%1$s: product grid found (%2$s)"
+msgstr ""
+
+#. translators: 1: placement (e.g. Placed in the shop sidebar), 2: CSS selector of the product grid.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:320
+#, php-format
+msgid "%1$s: product grid set to %2$s"
+msgstr ""
+
+#. translators: 1: "classic engine", "index fresh" or "index rebuilding", 2: "cache on" or "cache off", 3: "clean links on" or "clean links off", 4: "bots calm" or "bots free".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:322
+#, php-format
+msgid "Speed and SEO: %1$s, %2$s, %3$s, %4$s"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:324
+msgid "classic engine"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:326
+msgid "index fresh"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:328
+msgid "index rebuilding"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:330
+msgid "cache on"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:332
+msgid "cache off"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:334
+msgid "clean links on"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:336
+msgid "clean links off"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:338
+msgid "bots calm"
+msgstr ""
+
+#. translators: Used in "Speed and SEO: %1$s, %2$s, %3$s, %4$s".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:340
+msgid "bots free"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:341
+msgid "Published"
+msgstr ""
+
+#. translators: %s: name of the paused filter.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:343
+#, php-format
+msgid "One page, one filter: we paused the older filter (%s) on the same pages. It still works where the shortcode is pasted. Undo from Filters, History."
+msgstr ""
+
+#. translators: 1: number of paused filters, 2: their names, comma separated.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:345
+#, php-format
+msgid "One page, one filter: we paused %1$s older filters (%2$s) on the same pages. They still work where the shortcode is pasted. Undo from Filters, History."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:346
+msgid "Open Filters"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:348
+msgid "See it on the shop"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:349
+msgid "Your first week card is scheduled"
+msgstr ""
+
+#. translators: %s: a date (e.g. 2 January).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:351
+#, php-format
+msgid "On %s we show what shoppers used and suggest the first small change, like \"nobody used On sale, remove it?\""
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:352
+msgid "Put it on a page"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:353
+msgid "Put it somewhere else too"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:354
+msgid "The filter shows only where you put it. Use one of these."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:355
+msgid "The shortcode is ready once you publish."
+msgstr ""
+
+#. translators: %s: where the filter shows, e.g. "in the sidebar of your shop page".
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:357
+#, php-format
+msgid "The filter is placed %s. For any other page, use one of these."
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:358
+msgid "Block: Product Filter"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:359
+msgid "Elementor: Product Filter widget"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:360
+msgid "Drag it in"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:361
+msgid "Speed and SEO, set for you"
+msgstr ""
+
+#. translators: %s: how long ago the index was built (e.g. 5 min ago).
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:363
+#, php-format
+msgid "Index fresh, %s"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:364
+msgid "Index rebuilding"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:365
+msgid "Change these in Speed and SEO"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:366
+msgid "On"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:367
+#: modules/woofilters/views/tpl/woofiltersAdmin.php:183
+msgid "Off"
+msgstr ""
+
+#. translators: %s: number of minutes.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:369
+#, php-format
+msgid "%s min ago"
+msgstr ""
+
+#. translators: %s: number of hours.
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:371
+#, php-format
+msgid "%s h ago"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:373
+msgid "Publishing…"
+msgstr ""
+
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:415
 msgid "Want multi-color swatches, buttons or every slider style?"
 msgstr ""
 
-#: modules/setup/views/class-woobewoo-pf-setup-view.php:124
+#: modules/setup/views/class-woobewoo-pf-setup-view.php:416
 msgid "Pro adds them to this filter, plus Insights on what shoppers looked for and could not find."
 msgstr ""
 
@@ -4916,9 +5909,9 @@ msgid "Welcome"
 msgstr ""
 
 #: modules/setup/views/tpl/setupWizard.php:21
-#: modules/woofilters/admin-schema.php:138
-#: modules/woofilters/admin-schema.php:379
-#: modules/woofilters/admin-schema.php:393
+#: modules/woofilters/admin-schema.php:151
+#: modules/woofilters/admin-schema.php:394
+#: modules/woofilters/admin-schema.php:408
 msgid "Look"
 msgstr ""
 
@@ -4928,10 +5921,6 @@ msgstr ""
 #: modules/woofilters/views/tpl/woofiltersEditTabOptions.php:22
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:28
 msgid "Phone"
-msgstr ""
-
-#: modules/setup/views/tpl/setupWizard.php:23
-msgid "Placement"
 msgstr ""
 
 #: modules/setup/views/tpl/setupWizard.php:24
@@ -4953,10 +5942,6 @@ msgstr ""
 msgid "Skip, I know what I am doing"
 msgstr ""
 
-#: modules/setup/views/tpl/setupWizard.php:40
-msgid "Step 1 of 7 · We did the homework"
-msgstr ""
-
 #: modules/setup/views/tpl/setupWizard.php:42
 msgid "Counting products, categories, sizes, colours, brands, prices and stock. Big stores run this in the background."
 msgstr ""
@@ -4967,10 +5952,6 @@ msgstr ""
 
 #: modules/setup/views/tpl/setupWizard.php:47
 msgid "Live preview of your shop"
-msgstr ""
-
-#: modules/setup/views/tpl/setupWizard.php:49
-msgid "Your real shop page · live"
 msgstr ""
 
 #: modules/setup/views/tpl/setupWizard.php:51
@@ -5003,10 +5984,6 @@ msgstr ""
 #: modules/setup/views/tpl/setupWizard.php:60
 #: modules/woofilters/views/tpl/woofiltersEditAdmin.php:157
 msgid "Updating the preview…"
-msgstr ""
-
-#: modules/setup/views/tpl/setupWizard.php:62
-msgid "This is your shop with real products. Nothing is published yet."
 msgstr ""
 
 #: modules/speed/class-woobewoo-pf-speed-controller.php:48
@@ -5083,7 +6060,7 @@ msgstr ""
 
 #. translators: %d: number of controls
 #: modules/speed/class-woobewoo-pf-speed.php:492
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2320
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2517
 msgid "Every control has a label"
 msgstr ""
 
@@ -5120,11 +6097,6 @@ msgstr ""
 #: modules/speed/views/class-woobewoo-pf-speed-view.php:39
 #: modules/speed/views/tpl/speedTab.php:32
 msgid "Rebuilding"
-msgstr ""
-
-#: modules/speed/views/class-woobewoo-pf-speed-view.php:40
-#: modules/speed/views/tpl/speedTab.php:32
-msgid "Fresh"
 msgstr ""
 
 #: modules/speed/views/class-woobewoo-pf-speed-view.php:41
@@ -5279,7 +6251,7 @@ msgid "Counts are reused until a product changes. Filters on the 4.0 engine alwa
 msgstr ""
 
 #: modules/speed/views/tpl/speedTab.php:48
-#: modules/woofilters/admin-schema.php:125
+#: modules/woofilters/admin-schema.php:136
 msgid "The back button still works."
 msgstr ""
 
@@ -5298,10 +6270,6 @@ msgstr ""
 #: modules/speed/views/tpl/speedTab.php:54
 #: modules/speed/views/tpl/speedTab.php:55
 msgid "Found by Google"
-msgstr ""
-
-#: modules/speed/views/tpl/speedTab.php:57
-msgid "Clean links"
 msgstr ""
 
 #: modules/speed/views/tpl/speedTab.php:57
@@ -5345,11 +6313,6 @@ msgstr ""
 #: modules/speed/views/tpl/speedTab.php:67
 #, php-format
 msgid "A crawler may load %d filtered pages a minute. More than that waits. Your host stays calm."
-msgstr ""
-
-#. translators: %d: pages per minute
-#: modules/speed/views/tpl/speedTab.php:68
-msgid "Allow AI shoppers"
 msgstr ""
 
 #. translators: %d: pages per minute
@@ -5599,12 +6562,12 @@ msgid "No colour"
 msgstr ""
 
 #: modules/swatches/class-woobewoo-pf-swatches.php:633
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2211
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2408
 msgid "Your session expired. Reload the page and try again."
 msgstr ""
 
 #: modules/swatches/class-woobewoo-pf-swatches.php:636
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2214
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2411
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -5745,10 +6708,6 @@ msgstr ""
 msgid "No thanks"
 msgstr ""
 
-#: modules/usage/class-woobewoo-pf-usage.php:82
-msgid "Sorry, you are not allowed to do that."
-msgstr ""
-
 #: modules/usage/class-woobewoo-pf-usage.php:104
 msgid "Usage sharing: on (turn off)"
 msgstr ""
@@ -5785,1091 +6744,1098 @@ msgstr ""
 msgid "Tag"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:118
-#: modules/woofilters/admin-schema.php:289
+#: modules/woofilters/admin-schema.php:105
+msgid "Perfect Brands"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:129
+#: modules/woofilters/admin-schema.php:304
 msgid "Yes, open"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:119
-#: modules/woofilters/admin-schema.php:289
+#: modules/woofilters/admin-schema.php:130
+#: modules/woofilters/admin-schema.php:304
 msgid "Yes, folded"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:124
+#: modules/woofilters/admin-schema.php:135
 msgid "Filter Title"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:124
+#: modules/woofilters/admin-schema.php:135
 msgid "Heading shown above the filter. Leave blank to show no heading."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:126
+#: modules/woofilters/admin-schema.php:137
 msgid "Apply as soon as shoppers pick"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:126
+#: modules/woofilters/admin-schema.php:137
 msgid "Off: shoppers press a \"Filter\" button first."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:127
+#: modules/woofilters/admin-schema.php:138
 msgid "Update the counts as shoppers pick"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:127
+#: modules/woofilters/admin-schema.php:138
 msgid "Choices that would lead to zero products are hidden or greyed out."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:128
+#: modules/woofilters/admin-schema.php:139
 msgid "Add a \"Clear all\" button"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:128
+#: modules/woofilters/admin-schema.php:139
 msgid "One tap removes every pick."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:129
-msgid "Remember the last filters"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:129
+#: modules/woofilters/admin-schema.php:140
 msgid "Next visit: \"You filtered by size 42 last time. Use it again?\" Saved on the shopper's device only."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:130
+#: modules/woofilters/admin-schema.php:141
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:653
 msgid "Show each variation as its own product"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:130
-msgid "Classic engine: a red 42 and a blue 42 become two cards in the grid. 4.0 engine: one card per product, with the photo and price of the variation that matches the picks."
+#: modules/woofilters/admin-schema.php:141
+msgid "Classic engine: a red 42 and a blue 42 become two cards in the grid. 4.0 engine: your choice below."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:131
+#: modules/woofilters/admin-schema.php:143
+msgid "Cards on the 4.0 engine"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:143
+msgid "One card per product, with the photo and price of the matching variation"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:143
+msgid "One card per matching variation"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:143
+msgid "Once a shopper picks something. Counts in the blocks still count products."
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:144
 msgid "Open the matching variation"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:131
+#: modules/woofilters/admin-schema.php:144
 msgid "Shoppers who picked size 42 land on the product with 42 already chosen."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:132
+#: modules/woofilters/admin-schema.php:145
 msgid "Show \"only 2 left\" on low stock"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:132
+#: modules/woofilters/admin-schema.php:145
 msgid "A small badge on choices that are nearly sold out."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:133
+#: modules/woofilters/admin-schema.php:146
 msgid "Low stock means fewer than"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:133
+#: modules/woofilters/admin-schema.php:146
 msgid "Items left before the badge shows."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:134
+#: modules/woofilters/admin-schema.php:147
 msgid "More products load by"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:134
+#: modules/woofilters/admin-schema.php:147
 msgid "Page links"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:134
+#: modules/woofilters/admin-schema.php:147
 msgid "A \"Load more\" button"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:134
+#: modules/woofilters/admin-schema.php:147
 msgid "Scrolling"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:137
+#: modules/woofilters/admin-schema.php:150
 msgid "Custom CSS / JavaScript still to check on 4.0"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:137
+#: modules/woofilters/admin-schema.php:150
 msgid "Set when this filter moved from the classic engine with custom code written for the old markup. Check the code against docs/engine-4-styling.md, then turn this off."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:139
+#: modules/woofilters/admin-schema.php:152
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:69
 msgid "Accent colour"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:139
+#: modules/woofilters/admin-schema.php:152
 msgid "Picked chips, the slider and the results button. Empty: the colour of your theme."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:140
+#: modules/woofilters/admin-schema.php:153
 msgid "Width of the whole filter"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:140
+#: modules/woofilters/admin-schema.php:153
 msgid "Empty: as wide as the space it sits in."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:141
+#: modules/woofilters/admin-schema.php:154
 msgid "Width of the filter column"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:141
+#: modules/woofilters/admin-schema.php:154
 msgid "In pixels, when the filter sits beside the products. Empty: the width of your theme's sidebar."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:142
+#: modules/woofilters/admin-schema.php:155
 msgid "Use the theme look instead of ours"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:142
+#: modules/woofilters/admin-schema.php:155
 msgid "The filter borrows fonts and colours from your theme."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:145
-#: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:31
-msgid "Open as a drawer on phones"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:145
-msgid "Under 768px wide. Desktop keeps the sidebar."
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:146
-msgid "The button says"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:147
-msgid "Show the count on the button"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:147
+#: modules/woofilters/admin-schema.php:160
 msgid "\"Filters (3)\" when three things are picked, and a \"Show N results\" button in the drawer."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:148
-msgid "Show picked things as chips at the top"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:148
-msgid "Each chip has an x to remove it."
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:149
+#: modules/woofilters/admin-schema.php:162
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:51
 msgid "Use the drawer on every screen size"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:149
+#: modules/woofilters/admin-schema.php:162
 msgid "Desktop gets the \"Filters\" button too."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:150
-#: modules/woofilters/admin-schema.php:193
+#: modules/woofilters/admin-schema.php:163
+#: modules/woofilters/admin-schema.php:208
 msgid "Different look on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:150
+#: modules/woofilters/admin-schema.php:163
 msgid "Off: phones use the same look as desktop. On: pick a look per block below."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:151
+#: modules/woofilters/admin-schema.php:164
 msgid "Blocks on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:151
+#: modules/woofilters/admin-schema.php:164
 msgid "Stacked, one under the other"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:151
+#: modules/woofilters/admin-schema.php:164
 msgid "Folded, one open at a time"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "Show on"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:24
 msgid "Shop and category pages"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "The Shop page only"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "Category pages only"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "Single product page"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "Every page (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "Only some pages (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:154
+#: modules/woofilters/admin-schema.php:167
 msgid "Only some categories (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:155
+#: modules/woofilters/admin-schema.php:167
+msgid "Brand pages (Pro)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:167
+msgid "Only some brands (Pro)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:168
 msgid "Where on the page"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:155
+#: modules/woofilters/admin-schema.php:168
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:33
 msgid "Sidebar"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:155
+#: modules/woofilters/admin-schema.php:168
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:32
 msgid "Above products"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:155
-msgid "Drawer only"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:155
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:35
-msgid "Shortcode or block"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:156
+#: modules/woofilters/admin-schema.php:169
 msgid "Show as a bar of dropdown buttons"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:156
+#: modules/woofilters/admin-schema.php:169
 msgid "One row: \"All filters\" opens every filter in a pop-up, and each filter has its own dropdown button. Phones keep the normal layout or the drawer."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:156
+#: modules/woofilters/admin-schema.php:169
 msgid "When the filter sits above the products"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:156
+#: modules/woofilters/admin-schema.php:169
 msgid "Never"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:157
+#: modules/woofilters/admin-schema.php:170
 msgid "Where your product list lives"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:157
+#: modules/woofilters/admin-schema.php:170
 msgid "A CSS selector. Empty: we find it (ul.products on most themes)."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:158
+#: modules/woofilters/admin-schema.php:171
 msgid "Use the same page rule for the shortcode"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:158
+#: modules/woofilters/admin-schema.php:171
 msgid "Off: the shortcode shows wherever you paste it."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:159
+#: modules/woofilters/admin-schema.php:172
 msgid "Which devices"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:159
+#: modules/woofilters/admin-schema.php:172
 msgid "Phones and desktop"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:159
+#: modules/woofilters/admin-schema.php:172
 msgid "Phones only"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:159
+#: modules/woofilters/admin-schema.php:172
 msgid "Desktop only"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:160
+#: modules/woofilters/admin-schema.php:173
 msgid "Hide the filter when a page has no products"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:163
+#: modules/woofilters/admin-schema.php:176
 msgid "Ask one question at a time"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:163
+#: modules/woofilters/admin-schema.php:176
 msgid "On phones the filter becomes a short quiz: \"What sport?\", \"What size?\", then the results."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:164
+#: modules/woofilters/admin-schema.php:177
 msgid "Show how many products each answer has"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:165
+#: modules/woofilters/admin-schema.php:178
 msgid "Order of questions"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:165
+#: modules/woofilters/admin-schema.php:178
 msgid "Drag to reorder. The question text is what shoppers read."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:169
+#: modules/woofilters/admin-schema.php:182
 msgid "Allow multiple selection"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:169
+#: modules/woofilters/admin-schema.php:182
 msgid "Size 42 or 43 shows both."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:170
+#: modules/woofilters/admin-schema.php:183
 msgid "\"42 (58)\". Counts come from the index, so this is fast."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:171
-#: modules/woofilters/admin-schema.php:373
+#: modules/woofilters/admin-schema.php:184
+#: modules/woofilters/admin-schema.php:388
 msgid "Hide choices with no products"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:171
+#: modules/woofilters/admin-schema.php:184
 msgid "Sold out sizes disappear instead of leading nowhere."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:172
-#: modules/woofilters/admin-schema.php:371
+#: modules/woofilters/admin-schema.php:186
+msgid "Hide when no product matches"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:186
+msgid "The block stays hidden on pages where no product is on sale (or featured)."
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:187
+#: modules/woofilters/admin-schema.php:386
 msgid "Which attribute"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:174
+#: modules/woofilters/admin-schema.php:189
 msgid "A parent also finds products in its subcategories"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:174
+#: modules/woofilters/admin-schema.php:189
 msgid "Off: \"Knives\" finds only products filed under Knives itself, not under its subcategories."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:175
+#: modules/woofilters/admin-schema.php:190
 msgid "Ways to sort"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:176
+#: modules/woofilters/admin-schema.php:191
 msgid "Stock states to offer"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:177
-#: modules/woofilters/admin-schema.php:374
+#: modules/woofilters/admin-schema.php:192
+#: modules/woofilters/admin-schema.php:389
 msgid "Label next to the switch"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:178
-#: modules/woofilters/admin-schema.php:376
+#: modules/woofilters/admin-schema.php:193
+#: modules/woofilters/admin-schema.php:391
 msgid "Which custom field"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:181
+#: modules/woofilters/admin-schema.php:196
 msgid "Display type"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:182
+#: modules/woofilters/admin-schema.php:197
 msgid "Show more after this many rows"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:182
+#: modules/woofilters/admin-schema.php:197
 msgid "0 shows everything. Above that, the rest sits behind a \"Show more\" link."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:183
+#: modules/woofilters/admin-schema.php:198
 msgid "Open this block on desktop"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:183
+#: modules/woofilters/admin-schema.php:198
 msgid "Off: the block starts folded under its title; shoppers open it with the arrow."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:185
+#: modules/woofilters/admin-schema.php:200
 msgid "Color or picture of each choice"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:185
+#: modules/woofilters/admin-schema.php:200
 msgid "Set it on the value itself: Products > Tags, or Products > Attributes > Configure terms. A value without one gets its color from its name."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:186
+#: modules/woofilters/admin-schema.php:201
 msgid "Show where most prices are"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:186
+#: modules/woofilters/admin-schema.php:201
 msgid "Little bars above the slider: tall where many products cost that much."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:187
+#: modules/woofilters/admin-schema.php:202
 msgid "Two to four choices become tabs"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:187
+#: modules/woofilters/admin-schema.php:202
 msgid "A short list such as \"Men · Women · Kids\" shows as one row of tabs, easy to tap."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:188
+#: modules/woofilters/admin-schema.php:203
 msgid "Show the most popular values first"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:188
+#: modules/woofilters/admin-schema.php:203
 msgid "How many values show before \"Show more\", most products first. 0 uses the rows setting above. Colour dots and category trees always use rows."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:189
+#: modules/woofilters/admin-schema.php:204
 msgid "The \"Show more\" link says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:189
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2149
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:282
+#: modules/woofilters/admin-schema.php:204
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2321
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:322
 msgid "Show more"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:192
+#: modules/woofilters/admin-schema.php:207
 msgid "Open this block on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:192
+#: modules/woofilters/admin-schema.php:207
 msgid "Shown first in the drawer, already open."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:193
+#: modules/woofilters/admin-schema.php:208
 msgid "Off: phones use the same look as desktop."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:196
-#: modules/woofilters/admin-schema.php:368
+#: modules/woofilters/admin-schema.php:211
+#: modules/woofilters/admin-schema.php:383
 msgid "Show the block title on desktop"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:212
+#: modules/woofilters/admin-schema.php:227
 msgid "Page links update without reloading"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:213
+#: modules/woofilters/admin-schema.php:228
 msgid "Always filter the whole catalogue"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:214
+#: modules/woofilters/admin-schema.php:229
 msgid "Read picks from the web address"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:214
+#: modules/woofilters/admin-schema.php:229
 msgid "Can slow big catalogues."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:215
+#: modules/woofilters/admin-schema.php:230
 msgid "Show picked choices in bold"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:216
+#: modules/woofilters/admin-schema.php:231
 msgid "Move picked choices to the top"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:217
+#: modules/woofilters/admin-schema.php:232
 msgid "The Apply button says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:217
+#: modules/woofilters/admin-schema.php:232
 msgid "Shown when \"Apply as soon as shoppers pick\" is off."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:218
-#: modules/woofilters/admin-schema.php:228
+#: modules/woofilters/admin-schema.php:233
+#: modules/woofilters/admin-schema.php:243
 #: modules/woofilters/class-woobewoo-pf-engine-migration.php:107
 msgid "Dim the products while loading"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:219
+#: modules/woofilters/admin-schema.php:234
 msgid "Products per row"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:220
+#: modules/woofilters/admin-schema.php:235
 msgid "Products per page"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:221
+#: modules/woofilters/admin-schema.php:236
 msgid "Use my own phone breakpoint"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:222
+#: modules/woofilters/admin-schema.php:237
 msgid "Phone layout kicks in below this width (px)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:223
+#: modules/woofilters/admin-schema.php:238
 msgid "Do not load the icon font"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:224
+#: modules/woofilters/admin-schema.php:239
 msgid "On a category page, show only its direct sub-categories"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:225
+#: modules/woofilters/admin-schema.php:240
 msgid "On a category page, show only its sub-categories (all levels)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:226
+#: modules/woofilters/admin-schema.php:241
 msgid "Include private products"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:227
+#: modules/woofilters/admin-schema.php:242
 msgid "Ignore the shortcode settings on standard shop pages"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:229
+#: modules/woofilters/admin-schema.php:244
 msgid "Show a spinner while loading"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:230
+#: modules/woofilters/admin-schema.php:245
 msgid "Show a word while loading"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:231
+#: modules/woofilters/admin-schema.php:246
 msgid "Leave out variations on backorder"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:232
-#: modules/woofilters/admin-schema.php:338
+#: modules/woofilters/admin-schema.php:247
+#: modules/woofilters/admin-schema.php:353
 msgid "A product must match"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:232
+#: modules/woofilters/admin-schema.php:247
 msgid "Any picked block"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:232
+#: modules/woofilters/admin-schema.php:247
 msgid "All picked blocks"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:233
+#: modules/woofilters/admin-schema.php:248
 msgid "Height of each block (px)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:234
+#: modules/woofilters/admin-schema.php:249
 msgid "Width of each block"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:235
+#: modules/woofilters/admin-schema.php:250
 msgid "Block width unit"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:236
+#: modules/woofilters/admin-schema.php:251
 msgid "Block width unit on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:237
+#: modules/woofilters/admin-schema.php:252
 msgid "Width of each block on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:238
+#: modules/woofilters/admin-schema.php:253
 msgid "Spinner colour"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:239
+#: modules/woofilters/admin-schema.php:254
 msgid "Spinner style"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:240
+#: modules/woofilters/admin-schema.php:255
 msgid "Spinner number"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:241
+#: modules/woofilters/admin-schema.php:256
 msgid "Show the spinner while the page loads"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:242
+#: modules/woofilters/admin-schema.php:257
 msgid "Grey out choices with no products"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:243
+#: modules/woofilters/admin-schema.php:258
 msgid "Update the price range as shoppers pick"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:244
+#: modules/woofilters/admin-schema.php:259
 msgid "Filter width unit"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:245
+#: modules/woofilters/admin-schema.php:260
 msgid "Filter width unit on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:246
+#: modules/woofilters/admin-schema.php:261
 msgid "Width of the whole filter on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:247
+#: modules/woofilters/admin-schema.php:262
 msgid "The \"Filter\" button says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:248
+#: modules/woofilters/admin-schema.php:263
 msgid "Use variation details when filtering"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:249
+#: modules/woofilters/admin-schema.php:264
 msgid "Show only this filter on the page"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:250
+#: modules/woofilters/admin-schema.php:265
 msgid "Use the theme product templates"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:251
+#: modules/woofilters/admin-schema.php:266
 msgid "Build the filter from the whole catalogue"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:252
+#: modules/woofilters/admin-schema.php:267
 msgid "Build attribute choices from variations"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:253
+#: modules/woofilters/admin-schema.php:268
 msgid "Fold a block when its title is clicked"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:254
+#: modules/woofilters/admin-schema.php:269
 msgid "Load the filter right away"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:255
+#: modules/woofilters/admin-schema.php:270
 msgid "Keep the price range after a reload"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:256
+#: modules/woofilters/admin-schema.php:271
 msgid "Button order"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:256
+#: modules/woofilters/admin-schema.php:271
 msgid "Filter, then Clear"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:256
+#: modules/woofilters/admin-schema.php:271
 msgid "Clear, then Filter"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:257
+#: modules/woofilters/admin-schema.php:272
 msgid "Where the buttons go"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:257
+#: modules/woofilters/admin-schema.php:272
 #: modules/woofilters/views/tpl/woofiltersEditTabOptions.php:675
 msgid "Top"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:257
+#: modules/woofilters/admin-schema.php:272
 #: modules/woofilters/views/tpl/woofiltersEditTabOptions.php:676
 msgid "Bottom"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:257
+#: modules/woofilters/admin-schema.php:272
 msgid "Top and bottom"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:258
+#: modules/woofilters/admin-schema.php:273
 msgid "Stay on the page when nothing matches"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:259
+#: modules/woofilters/admin-schema.php:274
 msgid "Dim colour"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:260
+#: modules/woofilters/admin-schema.php:275
 msgid "The loading word"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:261
+#: modules/woofilters/admin-schema.php:276
 msgid "Indent for sub-choices (px)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:262
+#: modules/woofilters/admin-schema.php:277
 msgid "Where to show the loading state (CSS selector)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:263
+#: modules/woofilters/admin-schema.php:278
 msgid "Rebuild the filter after each pick"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:264
+#: modules/woofilters/admin-schema.php:279
 msgid "Stop other plugins from changing the results"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:265
+#: modules/woofilters/admin-schema.php:280
 msgid "Clear every filter on the page"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:266
+#: modules/woofilters/admin-schema.php:281
 msgid "Add a \"Clear\" link to each block"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:267
+#: modules/woofilters/admin-schema.php:282
 msgid "The block \"Clear\" link says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:268
+#: modules/woofilters/admin-schema.php:283
 msgid "The \"Clear all\" button says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:269
+#: modules/woofilters/admin-schema.php:284
 msgid "Show the filter before it is ready"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:270
+#: modules/woofilters/admin-schema.php:285
 msgid "Shoppers press a \"Filter\" button"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:270
+#: modules/woofilters/admin-schema.php:285
 msgid "No, apply at once"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:270
+#: modules/woofilters/admin-schema.php:285
 msgid "Yes, show the button"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:271
+#: modules/woofilters/admin-schema.php:286
 msgid "Clean links with words (/size-42/) (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:272
+#: modules/woofilters/admin-schema.php:287
 msgid "Sort results by name after filtering"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:273
+#: modules/woofilters/admin-schema.php:288
 msgid "Message when nothing matches"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:274
+#: modules/woofilters/admin-schema.php:289
 msgid "Keep filters other plugins already applied"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:275
+#: modules/woofilters/admin-schema.php:290
 msgid "Narrow the category list to the current category"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:276
+#: modules/woofilters/admin-schema.php:291
 msgid "Use the block titles in the clear buttons"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:277
+#: modules/woofilters/admin-schema.php:292
 msgid "Storefront engine"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:277
+#: modules/woofilters/admin-schema.php:292
 msgid "4.0 is fast and phone first. Classic keeps the 3.x markup for custom CSS."
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:277
+#: modules/woofilters/admin-schema.php:292
 msgid "4.0 (recommended)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:277
+#: modules/woofilters/admin-schema.php:292
 #: modules/woofilters/views/tpl/woofiltersEditAdmin.php:113
 msgid "Classic 3.x"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:288
+#: modules/woofilters/admin-schema.php:303
 msgid "As they are"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:288
+#: modules/woofilters/admin-schema.php:303
 msgid "A to Z"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:288
+#: modules/woofilters/admin-schema.php:303
 msgid "Z to A"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:291
+#: modules/woofilters/admin-schema.php:306
 msgid "Block is on"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:292
+#: modules/woofilters/admin-schema.php:307
 msgid "Block type"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:293
-#: modules/woofilters/admin-schema.php:294
+#: modules/woofilters/admin-schema.php:308
+#: modules/woofilters/admin-schema.php:309
 msgid "Look (legacy key)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:295
+#: modules/woofilters/admin-schema.php:310
 msgid "Preselected range"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:296
+#: modules/woofilters/admin-schema.php:311
 msgid "Manual ranges (default)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:297
+#: modules/woofilters/admin-schema.php:312
 msgid "Manual ranges (values)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:298
+#: modules/woofilters/admin-schema.php:313
 msgid "A line under the title"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:299
+#: modules/woofilters/admin-schema.php:314
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersFeatured.php:38
 msgid "Custom title"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:300
+#: modules/woofilters/admin-schema.php:315
 msgid "Text after 1 to 4 stars"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:301
+#: modules/woofilters/admin-schema.php:316
 msgid "Text after 5 stars"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:302
+#: modules/woofilters/admin-schema.php:317
 msgid "Fold everything when a pick is removed"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:303
+#: modules/woofilters/admin-schema.php:318
 msgid "Currency symbol goes"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:303
+#: modules/woofilters/admin-schema.php:318
 msgid "Before the number"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:303
+#: modules/woofilters/admin-schema.php:318
 msgid "After the number"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:304
+#: modules/woofilters/admin-schema.php:319
 msgid "Show the currency as"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:304
+#: modules/woofilters/admin-schema.php:319
 msgid "Symbol ($)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:304
+#: modules/woofilters/admin-schema.php:319
 msgid "Code (USD)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:305
+#: modules/woofilters/admin-schema.php:320
 msgid "Group tags under headings"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:306
+#: modules/woofilters/admin-schema.php:321
 msgid "Tag group settings"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:307
+#: modules/woofilters/admin-schema.php:322
 msgid "A product must match (legacy key)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:307
-#: modules/woofilters/admin-schema.php:338
+#: modules/woofilters/admin-schema.php:322
+#: modules/woofilters/admin-schema.php:353
 msgid "Any picked choice"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:307
-#: modules/woofilters/admin-schema.php:338
+#: modules/woofilters/admin-schema.php:322
+#: modules/woofilters/admin-schema.php:353
 msgid "All picked choices"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:308
+#: modules/woofilters/admin-schema.php:323
 msgid "Show brand logos instead of names"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:309
-msgid "Logos run"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:309
-#: modules/woofilters/admin-schema.php:328
-msgid "Down, one per line"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:309
-#: modules/woofilters/admin-schema.php:328
-msgid "Across, side by side"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:310
-msgid "Heading tag"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:311
-msgid "First level heading"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:312
-msgid "Second level heading"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:313
-msgid "Third level heading"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:314
-msgid "First line in the dropdown"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:315
-msgid "Add a search box to the dropdown"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:316
-msgid "The dropdown search box says"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:317
-msgid "Choices to leave out (ids, comma separated)"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:318
-msgid "Picking a parent also picks its children"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:319
-msgid "Only show products from the chosen categories"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:320
-msgid "Start with these choices picked (and hide them)"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:321
-msgid "Start with these brands picked (and hide them)"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:322
-msgid "Start with these categories picked (and hide them)"
-msgstr ""
-
-#: modules/woofilters/admin-schema.php:323
-msgid "Start with these tags picked (and hide them)"
+#: modules/woofilters/admin-schema.php:324
+#: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:87
+msgid "Logo layout"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:324
-msgid "Hide this block when it has one choice"
+#: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:93
+msgid "Logo next to the name"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:324
+#: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:94
+msgid "Logo tiles (swatches)"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:325
-msgid "Also hide empty choices while filtering"
+msgid "Heading tag"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:326
-msgid "Hide the parent choice"
+msgid "First level heading"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:327
-msgid "Hide sub-choices"
+msgid "Second level heading"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:328
-msgid "Choices run"
+msgid "Third level heading"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:329
-msgid "Tallest a block can be before it scrolls (px)"
+msgid "First line in the dropdown"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:330
-msgid "Only these choices (ids)"
+msgid "Add a search box to the dropdown"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:331
-msgid "Include sub-choices of those"
+msgid "The dropdown search box says"
 msgstr ""
 
 #: modules/woofilters/admin-schema.php:332
+msgid "Choices to leave out (ids, comma separated)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:333
+msgid "Picking a parent also picks its children"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:334
+msgid "Only show products from the chosen categories"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:335
+msgid "Start with these choices picked (and hide them)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:336
+msgid "Start with these brands picked (and hide them)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:337
+msgid "Start with these categories picked (and hide them)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:338
+msgid "Start with these tags picked (and hide them)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:339
+msgid "Hide this block when it has one choice"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:340
+msgid "Also hide empty choices while filtering"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:341
+msgid "Hide the parent choice"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:342
+msgid "Hide sub-choices"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:343
+msgid "Choices run"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:343
+msgid "Down, one per line"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:343
+msgid "Across, side by side"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:344
+msgid "Tallest a block can be before it scrolls (px)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:345
+msgid "Only these choices (ids)"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:346
+msgid "Include sub-choices of those"
+msgstr ""
+
+#: modules/woofilters/admin-schema.php:347
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:596
 msgid "Fold subcategories under their parent"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:333
+#: modules/woofilters/admin-schema.php:348
 msgid "Levels that start open"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:334
+#: modules/woofilters/admin-schema.php:349
 msgid "A product counts when it is in"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:334
+#: modules/woofilters/admin-schema.php:349
 msgid "The parent or a child"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:334
+#: modules/woofilters/admin-schema.php:349
 msgid "A child only"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:334
+#: modules/woofilters/admin-schema.php:349
 msgid "The parent only"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:335
+#: modules/woofilters/admin-schema.php:350
 msgid "Custom names for the choices"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:336
+#: modules/woofilters/admin-schema.php:351
 msgid "Use the order set in WooCommerce"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:337
+#: modules/woofilters/admin-schema.php:352
 msgid "Show the price as a label instead of a box"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:339
+#: modules/woofilters/admin-schema.php:354
 msgid "Make price ranges automatically"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:340
+#: modules/woofilters/admin-schema.php:355
 msgid "Set price ranges by hand"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:341
+#: modules/woofilters/admin-schema.php:356
 msgid "The search box says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:342
+#: modules/woofilters/admin-schema.php:357
 msgid "Always show every choice"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:343
+#: modules/woofilters/admin-schema.php:358
 msgid "Always show every brand"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:344
+#: modules/woofilters/admin-schema.php:359
 msgid "Always show every category"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:345
+#: modules/woofilters/admin-schema.php:360
 msgid "Always show every tag"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:346
+#: modules/woofilters/admin-schema.php:361
 msgid "Parent counts include its children"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:347
+#: modules/woofilters/admin-schema.php:362
 msgid "Show as a tree"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:348
+#: modules/woofilters/admin-schema.php:363
 msgid "Let shoppers type a price"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:349
+#: modules/woofilters/admin-schema.php:364
 msgid "Show the currency in the price boxes"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:350
+#: modules/woofilters/admin-schema.php:365
 msgid "Show the price above the slider handles"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:351
+#: modules/woofilters/admin-schema.php:366
 msgid "Add a search box"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Slider style"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:367
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:291
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:114
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersPerfectBrand.php:98
@@ -6877,204 +7843,204 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Flat (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Big (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Modern (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Sharp (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Round (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Square (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Compact (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Circle (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Rail (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:352
+#: modules/woofilters/admin-schema.php:367
 msgid "Trolley (Pro)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:353
+#: modules/woofilters/admin-schema.php:368
 msgid "Sort the choices"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:354
+#: modules/woofilters/admin-schema.php:369
 msgid "Use my own stock words"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:356
+#: modules/woofilters/admin-schema.php:371
 msgid "Start with the sort below when the link names none"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:597
 msgid "Starting sort"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:292
 msgid "Popularity"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:294
 msgid "Newness"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:295
 msgid "Oldest first"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:296
 msgid "Price: low to high"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:297
 msgid "Price: high to low"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:298
 msgid "Random"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:299
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:115
 msgid "Name A to Z"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:300
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:116
 msgid "Name Z to A"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:301
 msgid "SKU ascending"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:357
+#: modules/woofilters/admin-schema.php:372
 #: modules/woofilters/models/class-woobewoo-pf-woofilters-model.php:302
 msgid "SKU descending"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:358
+#: modules/woofilters/admin-schema.php:373
 msgid "Leave out the category the page is about"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:359
+#: modules/woofilters/admin-schema.php:374
 msgid "Show a picture before each choice"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:360
+#: modules/woofilters/admin-schema.php:375
 msgid "Picture width (px)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:361
+#: modules/woofilters/admin-schema.php:376
 msgid "Picture height (px)"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:362
+#: modules/woofilters/admin-schema.php:377
 msgid "Price step"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:363
+#: modules/woofilters/admin-schema.php:378
 msgid "\"In stock\" says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:364
+#: modules/woofilters/admin-schema.php:379
 msgid "\"Out of stock\" says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:365
+#: modules/woofilters/admin-schema.php:380
 msgid "\"On backorder\" says"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:366
+#: modules/woofilters/admin-schema.php:381
 msgid "Unfold the tree when shoppers search"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:367
+#: modules/woofilters/admin-schema.php:382
 msgid "Columns of choices"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:369
+#: modules/woofilters/admin-schema.php:384
 msgid "Show the block title on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:375
+#: modules/woofilters/admin-schema.php:390
 msgid "Choices offered"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:377
+#: modules/woofilters/admin-schema.php:392
 msgid "Sort choice"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:378
+#: modules/woofilters/admin-schema.php:393
 msgid "Stock choice"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:380
+#: modules/woofilters/admin-schema.php:395
 msgid "Pick logic"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:381
+#: modules/woofilters/admin-schema.php:396
 msgid "Look on phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:390
+#: modules/woofilters/admin-schema.php:405
 msgid "How filtering works"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:391
+#: modules/woofilters/admin-schema.php:406
 msgid "Products"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:392
+#: modules/woofilters/admin-schema.php:407
 msgid "Pages"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:394
+#: modules/woofilters/admin-schema.php:409
 msgid "Phones"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:395
+#: modules/woofilters/admin-schema.php:410
 msgid "Buttons and words"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:396
+#: modules/woofilters/admin-schema.php:411
 msgid "Loading"
 msgstr ""
 
-#: modules/woofilters/admin-schema.php:397
+#: modules/woofilters/admin-schema.php:412
 msgid "Other"
 msgstr ""
 
@@ -7522,316 +8488,312 @@ msgstr ""
 msgid "Preview is not available (the setup module is off)."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:550
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:574
 msgid "settings cannot be read"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:552
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:576
 msgid "no blocks"
 msgstr ""
 
 #. translators: %s: number of products
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1606
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2135
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:926
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1763
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2307
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:988
 #, php-format
 msgid "%s product"
 msgid_plural "%s products"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1750
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:839
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1918
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:901
 msgid "Sold out"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:1750
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:840
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:1918
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:902
 msgid "On backorder"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2031
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2199
 msgid "Previous page"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2031
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2199
 msgid "Previous"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2046
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2214
 msgid "Next page"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2046
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2214
 msgid "Next"
 msgstr ""
 
 #. translators: %s: number of products
 #. translators: %s: number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2133
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2305
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:214
 #, php-format
 msgid "%s products"
 msgstr ""
 
 #. translators: %s: number of results
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2137
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2309
 #, php-format
 msgid "Show %s results"
 msgstr ""
 
 #. translators: %s: number of results
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2139
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2311
 #, php-format
 msgid "Show %s result"
 msgstr ""
 
 #. translators: %s: number of products
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2141
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2313
 #, php-format
 msgid "%s products match"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2144
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:168
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2316
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:171
 msgid "Close filters"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2145
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2317
 msgid "remove"
 msgstr ""
 
 #. translators: %s: list of the remembered filter choices
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2147
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2319
 #, php-format
 msgid "You filtered by %s last time."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2148
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2320
 msgid "Use it again?"
 msgstr ""
 
 #. translators: %s: name of the parent category
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2151
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2323
 #, php-format
 msgid "Show the subcategories of %s"
 msgstr ""
 
 #. translators: %s: name of the parent category
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2153
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2325
 #, php-format
 msgid "Hide the subcategories of %s"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2154
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2326
 #: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:207
 msgid "Loading…"
 msgstr ""
 
 #. translators: 1: current question number, 2: number of questions
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2163
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2335
 #, php-format
 msgid "Question %1$d of %2$d"
 msgstr ""
 
 #. translators: %s: title of the next question
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2165
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2337
 #, php-format
 msgid "Next: %s"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2166
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:170
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2338
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:173
 msgid "Show results"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2167
-msgid "Back"
-msgstr ""
-
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2168
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2340
 msgid "Skip to all products"
 msgstr ""
 
 #. translators: 1: number of items left in stock, 2: term name
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2175
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:363
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2347
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:409
 #, php-format
 msgid "%1$d left in %2$s"
 msgstr ""
 
 #. translators: %s: option label
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2177
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2349
 #, php-format
 msgid "%s, picked"
 msgstr ""
 
 #. translators: %d: step number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2179
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2351
 #, php-format
 msgid "Step %d done"
 msgstr ""
 
 #. translators: %d: step number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2181
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2353
 #, php-format
 msgid "Step %d, current"
 msgstr ""
 
 #. translators: %d: step number
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2183
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2355
 #, php-format
 msgid "Step %d"
 msgstr ""
 
 #. translators: 1: number of products matching so far
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2185
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2357
 #, php-format
 msgid "%1$s products so far. Pick one to narrow it down."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2186
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2358
 msgid "and"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2187
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2359
 msgid "In stock only"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2190
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2362
 msgid "Nothing left to pick here."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2219
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2416
 msgid "Unknown filter"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2283
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2285
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2480
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2482
 msgid "Uses the 4.0 storefront engine"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2283
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2480
 msgid "This filter runs the legacy engine. Switch it to engine 4 in the builder to get the tested markup."
 msgstr ""
 
 #. translators: %d: number of controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2320
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2517
 #, php-format
 msgid "%d controls have no label."
 msgstr ""
 
 #. translators: %d: number of controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2320
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2517
 #, php-format
 msgid "%d controls checked."
 msgstr ""
 
 #. translators: %d: number of buttons
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2332
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2529
 msgid "Every button has a name"
 msgstr ""
 
 #. translators: %d: number of buttons
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2332
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2529
 #, php-format
 msgid "%d buttons have no name."
 msgstr ""
 
 #. translators: %d: number of buttons
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2332
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2529
 #, php-format
 msgid "%d buttons checked."
 msgstr ""
 
 #. translators: %d: number of groups
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2343
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2540
 msgid "Every group of options has a heading (legend)"
 msgstr ""
 
 #. translators: %d: number of groups
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2343
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2540
 #, php-format
 msgid "%d groups checked."
 msgstr ""
 
 #. translators: %d: number of roles
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2360
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2557
 msgid "Roles carry their state (checked, modal, slider values)"
 msgstr ""
 
 #. translators: %d: number of roles
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2360
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2557
 #, php-format
 msgid "%d roles are incomplete."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2364
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2561
 msgid "A live region announces the product count"
 msgstr ""
 
 #. translators: %d: number of dialogs
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2375
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2572
 msgid "The drawer and the finder are labelled dialogs"
 msgstr ""
 
 #. translators: %d: number of dialogs
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2375
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2572
 #, php-format
 msgid "%d dialogs found."
 msgstr ""
 
 #. translators: %d: number of duplicate ids
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2388
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2585
 msgid "No duplicate ids"
 msgstr ""
 
 #. translators: %d: number of duplicate ids
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2388
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2585
 #, php-format
 msgid "%d duplicate ids."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2403
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2600
 msgid "Pictures have alt text and icons are hidden from screen readers"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2425
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2622
 msgid "Text contrast is at least 4.5:1 for the configured colours"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2430
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2627
 msgid "Keyboard focus is visible (3px ring)"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2431
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2628
 msgid "Tap targets are at least 44px"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2432
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2629
 msgid "Motion is reduced when the shopper asks for it"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2433
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2630
 msgid "The stylesheet has no !important rules"
 msgstr ""
 
 #. translators: %d: number of swatch controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2439
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2636
 msgid "Swatches and squares are keyboard operable controls"
 msgstr ""
 
 #. translators: %d: number of swatch controls
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2439
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2636
 #, php-format
 msgid "%d swatch controls checked."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2448
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2645
 msgid "Price sliders expose their values to screen readers"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-frontend4.php:2510
+#: modules/woofilters/class-woobewoo-pf-frontend4.php:2707
 msgid "Filter tested to WCAG 2.2 AA"
 msgstr ""
 
@@ -8062,16 +9024,16 @@ msgstr ""
 msgid "No filter with these ids."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:981
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2003
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2253
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2445
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2598
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2945
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3046
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3252
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3929
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:4403
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:991
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2006
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2256
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2448
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2601
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2948
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3049
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3255
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3932
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:4406
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAttribute.php:229
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersAuthor.php:67
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:69
@@ -8084,23 +9046,23 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:1029
+#: modules/woofilters/class-woobewoo-pf-woofilters-controller.php:1039
 msgid "Unknown list."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:3191
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3265
 msgid "Add New Filter"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:3206
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:3280
 msgid "Show All Filters"
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:5398
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:5477
 msgid "Select..."
 msgstr ""
 
-#: modules/woofilters/class-woobewoo-pf-woofilters.php:5589
+#: modules/woofilters/class-woobewoo-pf-woofilters.php:5668
 msgid "No products were found matching your selection."
 msgstr ""
 
@@ -8348,62 +9310,68 @@ msgstr ""
 msgid "Search ..."
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:167
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:170
 msgid "All filters"
 msgstr ""
 
 #. translators: %s: number of products
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:172
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:175
 #, php-format
 msgid "Show %s products"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:191
+#. translators: %s: number of products (always 1)
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:177
+#, php-format
+msgid "Show %s product"
+msgstr ""
+
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:196
 msgid "Show less"
 msgstr ""
 
 #. translators: 1: the "Show more" label, 2: number of hidden values
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:194
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:199
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:251
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:291
 msgid "Use your last filters again"
 msgstr ""
 
 #. translators: %s: filter block title
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:334
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:380
 #, php-format
 msgid "Show or hide %s"
 msgstr ""
 
 #. translators: %s: filter block title
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:744
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:806
 #, php-format
 msgid "Search %s"
 msgstr ""
 
 #. translators: %s: filter block title
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:744
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:806
 msgid "Search…"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:874
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:936
 msgid "On sale only"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:874
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:936
 msgid "Featured only"
 msgstr ""
 
 #. translators: %d: number of stars
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:894
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:924
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:956
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:986
 msgid "5 stars"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:994
+#: modules/woofilters/views/class-woobewoo-pf-frontend4-view.php:1056
 msgid "Search products"
 msgstr ""
 
@@ -8810,68 +9778,68 @@ msgstr ""
 msgid "The %s block is part of Pro since 4.1.4, as it was before 4.0. Shoppers do not see it now; the rest of the filter keeps working."
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1350
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1353
 msgid "clear"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1534
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3992
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1537
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3995
 msgid "Minimum Price"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1546
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3992
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1549
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3995
 msgid "Maximum Price"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1644
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1647
 msgid "Price range filter is empty. Please setup filter correctly."
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1766
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:1769
 msgid "Sort Products"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2003
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2006
 msgid "Product Categories"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2447
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2450
 msgid "Select tag"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2993
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2996
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersRating.php:107
 msgid "and up"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2994
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:2997
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersRating.php:126
 msgid "5 only"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3251
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3254
 msgid "Select"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3848
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3851
 msgid "Edit category name"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3911
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3914
 msgid "Under"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3912
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3915
 msgid "Over"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3924
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3970
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3927
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3973
 msgid "Price Range"
 msgstr ""
 
-#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3986
+#: modules/woofilters/views/class-woobewoo-pf-woofilters-view.php:3989
 msgid "Custom"
 msgstr ""
 
@@ -9059,10 +10027,6 @@ msgstr ""
 msgid "Switched off from this list. Its settings are kept; Switch on puts it back."
 msgstr ""
 
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:183
-msgid "Off"
-msgstr ""
-
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:185
 msgid "Paused by Smart setup so the shop shows one filter. Undo from History."
 msgstr ""
@@ -9115,18 +10079,6 @@ msgstr ""
 
 #. translators: %s: filter name
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:223
-#, php-format
-msgid "Switch on %s"
-msgstr ""
-
-#. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
-#, php-format
-msgid "Switch off %s"
-msgstr ""
-
-#. translators: %s: filter name
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:223
 msgid "Switch on"
 msgstr ""
 
@@ -9158,11 +10110,6 @@ msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersAdmin.php:251
 msgid "Shoppers never see this name. You add blocks in the builder next."
-msgstr ""
-
-#: modules/woofilters/views/tpl/woofiltersAdmin.php:252
-#: modules/woofilters/views/tpl/woofiltersEditAdmin.php:78
-msgid "Filter name"
 msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersEditAdmin.php:77
@@ -10070,18 +11017,6 @@ msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:80
 msgid "Uses the brand image set under Products > Brands (or the image stored by the filter index). Brands without an image show a plain tile."
-msgstr ""
-
-#: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:87
-msgid "Logo layout"
-msgstr ""
-
-#: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:93
-msgid "Logo next to the name"
-msgstr ""
-
-#: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:94
-msgid "Logo tiles (swatches)"
 msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersEditTabFiltersBrand.php:128
@@ -11308,14 +12243,6 @@ msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:89
 msgid "I place it myself (shortcode, widget or block)"
-msgstr ""
-
-#: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:90
-msgid "Above the products"
-msgstr ""
-
-#: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:91
-msgid "In the shop sidebar"
 msgstr ""
 
 #: modules/woofilters/views/tpl/woofiltersEditTabWbw.php:92
