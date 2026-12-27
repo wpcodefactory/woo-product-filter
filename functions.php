@@ -401,7 +401,7 @@ if ( ! function_exists( 'woobewoo_pf_is_pro_license_active' ) ) {
 /**
  * woobewoo_pf_pro_incompatible_notice.
  *
- * @version 3.4.6
+ * @version 4.2.0
  * @since   3.4.6
  */
 add_action( 'admin_notices', 'woobewoo_pf_pro_incompatible_notice' );
@@ -416,6 +416,21 @@ if ( ! function_exists( 'woobewoo_pf_pro_incompatible_notice' ) ) {
 		}
 		$plugin_data = get_file_data( $path_pro, array( 'Version' => 'Version' ) );
 		if ( version_compare( $plugin_data['Version'], WPF_PRO_REQUIRES, '>=' ) ) {
+			// 4.2.0: Pro 4.0.0 to 4.1.3 next to this version (WordPress updates Free on its own, Pro waits for the
+			// owner). Since 4.1.4 the chips, swatches, phone drawer and the other features that were Pro before 4.0
+			// are drawn by Pro 4.1.4 or newer, so with an older Pro the shop shows plain lists while the builder still
+			// offers those looks. Test builds (4.1.4-rcN) count as 4.1.4.
+			if ( version_compare( preg_replace( '/[^0-9.].*$/', '', (string) $plugin_data['Version'] ), '4.1.4', '<' ) ) {
+				echo '<div class="notice notice-warning wpf-pro-update-notice"><p>';
+				printf(
+					/* translators: 1: installed PRO version, 2: link start, 3: link end */
+					esc_html__( 'Update Product Filter Pro to 4.1.4 or newer. Chips, swatches, the phone drawer and other Pro features are drawn by Pro since 4.1.4. With Pro %1$s your shop shows plain lists instead, or leaves them out, until you update. %2$sGo to Plugins%3$s', 'woo-product-filter' ),
+					esc_html( $plugin_data['Version'] ),
+					'<a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">',
+					'</a>'
+				);
+				echo '</p></div>';
+			}
 			return;
 		}
 		if ( version_compare( $plugin_data['Version'], '3.4.0', '>=' ) ) {
